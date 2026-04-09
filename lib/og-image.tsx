@@ -4,102 +4,62 @@ import { join } from "node:path";
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
-const bg = {
-  background: "linear-gradient(165deg, #050d1a 0%, #0a1628 50%, #050d1a 100%)",
-  width: "100%",
-  height: "100%",
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  justifyContent: "center",
-  fontFamily:
-    "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
-} as const;
-
-/** WhatsApp / Facebook use `og:image` for the preview — not the favicon. Embed the same asset so shares match your tab icon branding. */
 export async function OgImageResponse() {
-  let logoDataUrl: string | null = null;
-  try {
-    const buf = await readFile(join(process.cwd(), "public", "favicon.png"));
-    logoDataUrl = `data:image/png;base64,${buf.toString("base64")}`;
-  } catch {
-    logoDataUrl = null;
-  }
-
-  if (logoDataUrl) {
-    return new ImageResponse(
-      (
-        <div style={bg}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "92%",
-              height: "72%",
-            }}
-          >
-            {/* Landscape logo: fixed box + contain avoids stretch */}
-            <img
-              src={logoDataUrl}
-              alt=""
-              width={1000}
-              height={360}
-              style={{ objectFit: "contain", width: "100%", height: "100%" }}
-            />
-          </div>
-          <div
-            style={{
-              marginTop: 12,
-              fontSize: 26,
-              color: "#7bacc4",
-            }}
-          >
-            akashsvora.dev
-          </div>
-        </div>
-      ),
-      { ...OG_SIZE }
-    );
-  }
-
+  const file = await readFile(
+    join(process.cwd(), "public", "world", "share.jpg"),
+  );
   return new ImageResponse(
-    (
-      <div style={bg}>
+    <div
+      style={{
+        display: "flex",
+        position: "relative",
+        width: "100%",
+        height: "100%",
+        background: "#040e29",
+        color: "#fff",
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={"data:image/jpeg;base64," + file.toString("base64")}
+        width={1200}
+        height={630}
+        alt=""
+      />
+      <div
+        style={{
+          position: "absolute",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          left: 0,
+          top: 0,
+          width: 760,
+          height: 630,
+          paddingLeft: 55,
+          background:
+            "linear-gradient(90deg,#041332 18%,rgba(4,19,50,.85) 55%,rgba(4,19,50,0) 100%)",
+        }}
+      >
+        <div style={{ fontSize: 24, letterSpacing: 4, color: "#94dfff" }}>
+          AKASH WORLD
+        </div>
         <div
           style={{
-            fontSize: 64,
-            fontWeight: 800,
-            color: "#e2f4ff",
-            letterSpacing: "-0.02em",
+            fontSize: 67,
+            fontWeight: 700,
+            marginTop: 12,
+            letterSpacing: -3,
           }}
         >
           Akash S Vora
         </div>
-        <div
-          style={{
-            fontSize: 32,
-            fontWeight: 500,
-            color: "#00d4ff",
-            marginTop: 16,
-          }}
-        >
-          Software Engineer
-        </div>
-        <div
-          style={{
-            fontSize: 22,
-            color: "#7bacc4",
-            marginTop: 28,
-            textAlign: "center",
-            maxWidth: 880,
-            lineHeight: 1.35,
-          }}
-        >
-          Portfolio · AI/ML · Masters @ UMD · Gold Medalist · Ex-Cisco
+        <div style={{ fontSize: 31, marginTop: 15 }}>Software Engineer</div>
+        <div style={{ fontSize: 23, marginTop: 14, color: "#b7ddff" }}>
+          AI, automation and backend systems
         </div>
       </div>
-    ),
-    { ...OG_SIZE }
+    </div>,
+    OG_SIZE,
   );
 }

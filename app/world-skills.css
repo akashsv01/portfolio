@@ -1,0 +1,221 @@
+.skillBrowser {
+  position: relative;
+}
+.skillMode {
+  grid-column: 1/-1;
+  text-align: left;
+  font-weight: 650;
+  color: var(--accent);
+  min-height: 44px;
+}
+.allSkills {
+  grid-column: 1/-1;
+}
+.allSkills h3,
+.connections h3 {
+  font-size: 21px;
+  margin-top: 25px;
+}
+.skills .allSkills p {
+  margin-top: 6px;
+}
+.symbols button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+  min-height: 48px;
+}
+.symbols button[aria-pressed="true"] {
+  color: var(--accent);
+  font-weight: 700;
+  background: var(--tint);
+}
+#toolset .connections a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 550;
+  margin: 0;
+  padding: 10px 0;
+}
+.connections a:hover {
+  color: var(--accent);
+}
+.chapter .skillBrowser {
+  margin-top: 10px;
+  gap: 8px;
+}
+.chapter .domains {
+  margin: 0;
+}
+.guideHeader[data-mood="thinking"] .orb {
+  animation: drift 0.55s alternate infinite;
+}
+.guideHeader[data-mood="error"] .eyes {
+  fill: #ffb265;
+}
+.guideHeader[data-mood="answer"] .eyes {
+  fill: #4effaa;
+}
+.guideHeader[data-mood="hello"] .orb {
+  transform: rotate(-10deg);
+}
+@media (max-width: 600px) {
+  .reader .wrap .symbols {
+    grid-template-columns: 1fr 1fr;
+    font-size: 14px;
+    gap: 8px;
+  }
+}
+
+[data-theme="dark"] .tile {
+  background-image: url(/world/blocks-night.webp);
+}
+#toolset .connections svg {
+  flex: none;
+}
+.chapter .skills,
+#toolset {
+  min-width: 0;
+}
+.chapter .symbols button {
+  overflow-wrap: anywhere;
+}
+.chapter .symbols li {
+  min-width: 0;
+}
+.chapter .wrap .symbols {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.chapter .skillMode {
+  grid-column: auto;
+}
+.popup button {
+  text-align: left;
+}
+@media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {
+  body:has(.inspecting) .portfolio-chat-root {
+    position: absolute;
+    bottom: 14px;
+    left: 5vw;
+  }
+  body:has(.inspecting) .portfolio-chat-fab-btn > span {
+    display: block;
+    background: var(--tint);
+  }
+  .world.inspecting .mapTools {
+    left: 8px;
+    right: auto;
+    top: 8px;
+  }
+  .world.inspecting .viewfinder {
+    height: min(62vw, 370px);
+  }
+  .world.inspecting .terrain {
+    height: auto;
+  }
+  .world .domainsFilter {
+    gap: 0 13px;
+  }
+  .world .domainsFilter button {
+    font-size: 13px;
+  }
+  .portfolio-chat-root .portfolio-chat-panel {
+    max-height: 90dvh;
+  }
+}
+@media (min-width: 901px) {
+  .portfolio-chat-panel {
+    left: 3vw;
+    right: auto;
+  }
+}
+@media (max-width: 375px) {
+  .world .domainsFilter {
+    gap: 0 10px;
+  }
+  .world .domainsFilter button {
+    font-size: 12px;
+  }
+  .chapter .symbols button {
+    font-size: 13px;
+  }
+}
+
+.readerIntro {
+  background:
+    linear-gradient(90deg, #fff9f1 5%, #fff9f1ea 40%, transparent 69%),
+    url(/world/day.webp) center 39% / cover;
+  border-radius: 20px;
+  padding: clamp(24px, 5vw, 70px);
+}
+[data-theme="dark"] .readerIntro {
+  background:
+    linear-gradient(90deg, #061026 5%, #061026e6 40%, transparent 69%),
+    url(/world/night.webp) center 39% / cover;
+}
+.readerIntro h1 {
+  margin: 0 0 14px;
+}
+.readerIntro p {
+  max-width: 44%;
+  font-size: clamp(17px, 1.5vw, 23px);
+}
+@media (max-width: 680px) {
+  .readerIntro,
+  [data-theme="dark"] .readerIntro {
+    background-position: 65% 62%;
+    padding: 24px;
+    background-image:
+      linear-gradient(#02102aaf, #031431e3), url(/world/night-small.webp);
+    color: white;
+  }
+  .readerIntro p {
+    max-width: 100%;
+  }
+  .reader header {
+    gap: 9px;
+  }
+}
+.finder .lookup button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+.lot.selected polygon {
+  fill: #fff4a60f;
+}
+@media (min-width: 901px) and (max-height: 735px) {
+  .signature {
+    top: 14%;
+  }
+  .signature .pitch {
+    font-size: clamp(16px, 1.29vw, 22px);
+  }
+  .signature h1 {
+    margin-bottom: 14px;
+  }
+  .signature .cta {
+    margin-top: 15px;
+  }
+}
+@media (min-width: 901px) and (min-aspect-ratio: 2/1) {
+  .world {
+    min-height: 50vw;
+  }
+}
+
+@media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {
+  .world .signature {
+    animation: none;
+  }
+  .terrain {
+    transition-duration: 0.42s;
+  }
+}

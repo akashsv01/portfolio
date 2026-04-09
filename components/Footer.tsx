@@ -1,29 +1,27 @@
+import Icon from "./ui/Icon";
+import { personal } from "@/lib/data";
 export default function Footer() {
   return (
-    <footer
-      style={{
-        padding: "32px",
-        textAlign: "center",
-        borderTop: "1px solid rgba(0, 212, 255, 0.06)",
-        position: "relative",
-        zIndex: 2,
-      }}
-    >
-      <p
-        style={{
-          fontFamily: "var(--font-dm-mono), monospace",
-          fontSize: 12,
-          color: "var(--muted)",
-          margin: 0,
-          letterSpacing: "0.5px",
-        }}
-      >
-        © 2026{" "}
-        <span style={{ color: "var(--accent)" }}>Akash S Vora</span>
-        {" "}·{" "}
-        Designed & Built with{" "}
-        <span style={{ color: "#e74c3c" }}>♥</span>
-      </p>
+    <footer className="wrap">
+      <div className="sectionTop">
+        <span>
+          © {new Date().getFullYear()} {personal.name}
+        </span>
+        <a href="#home" className="textLink">
+          Back to top{" "}
+          <span className="reverse">
+            <Icon name="down" />
+          </span>
+        </a>
+      </div>
+      <svg aria-hidden viewBox="0 0 1000 110" fill="none" stroke="currentColor">
+        {Array.from({ length: 22 }, (_, i) => (
+          <path
+            key={i}
+            d={`M0 ${106 - i * 3} Q 240 ${100 - i * 7} 480 ${100 - i} T 1000 ${106 - i * 4}`}
+          />
+        ))}
+      </svg>
     </footer>
   );
 }

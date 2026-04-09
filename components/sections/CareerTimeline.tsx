@@ -1,111 +1,49 @@
-"use client";
-
-import { motion } from "framer-motion";
-import SectionLabel from "@/components/ui/SectionLabel";
-import GlowOrb from "@/components/ui/GlowOrb";
-import { careerTimeline } from "@/lib/data";
-
-const kindLabel: Record<(typeof careerTimeline)[number]["kind"], string> = {
-  education: "Education",
-  internship: "Internship",
-  fulltime: "Experience",
-};
-
-export default function CareerTimeline() {
+import { experiences, education } from "@/lib/data";
+import { GitBranch, GitCommitHorizontal } from "lucide-react";
+import Icon from "@/components/ui/Icon";
+export default function CareerTimeline({
+  academic = false,
+}: {
+  academic?: boolean;
+}) {
   return (
-    <section
-      id="experience"
-      className="career-path-section"
-      style={{
-        padding: "120px 0 110px",
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      <GlowOrb top="12%" left="-4%" color="rgba(0,212,255,0.07)" size={520} />
-      <GlowOrb bottom="5%" right="-8%" color="rgba(167,139,250,0.06)" size={440} />
-
-      <div
-        style={{
-          maxWidth: 920,
-          margin: "0 auto",
-          padding: "0 clamp(20px, 4vw, 40px)",
-          position: "relative",
-          zIndex: 2,
-        }}
-      >
-        <SectionLabel text="Career Timeline" />
-        <h2
-          style={{
-            fontFamily: "var(--font-syne), sans-serif",
-            fontWeight: 800,
-            fontSize: "clamp(26px, 4vw, 36px)",
-            color: "var(--text)",
-            margin: "14px 0 44px",
-            letterSpacing: "-0.8px",
-            lineHeight: 1.15,
-          }}
-        >
-          From undergrad to{" "}
-          <span className="gradient-text">graduate school</span>
-        </h2>
-
-        {/* Timeline rail + steps */}
-        <div className="career-path-rail">
-          {careerTimeline.map((node, i) => (
-            <motion.article
-              key={node.id}
-              className="career-path-step"
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.45, delay: Math.min(i * 0.07, 0.35) }}
-            >
-              <div className="career-path-step__marker" aria-hidden>
-                <span
-                  className="career-path-step__dot"
-                  style={{
-                    background: node.color,
-                    boxShadow: `0 0 0 4px ${node.color}22, 0 0 28px ${node.color}55`,
-                  }}
-                />
-              </div>
-
-              <div
-                className="career-path-step__card"
-                style={{
-                  borderColor: `${node.color}28`,
-                  background: `linear-gradient(145deg, ${node.color}08, rgba(0,212,255,0.02))`,
-                }}
-              >
-                <div className="career-path-step__meta">
-                  <span
-                    className="career-path-step__kind"
-                    style={{
-                      color: node.color,
-                      borderColor: `${node.color}35`,
-                      background: `${node.color}10`,
-                    }}
-                  >
-                    {kindLabel[node.kind]}
-                  </span>
-                  <time
-                    className="career-path-step__period"
-                    style={{ fontFamily: "var(--font-dm-mono), monospace" }}
-                  >
-                    {node.period}
-                  </time>
-                </div>
-
-                <h3 className="career-path-step__title">{node.title}</h3>
-                <p className="career-path-step__subtitle" style={{ color: node.color }}>
-                  {node.subtitle}
-                </p>
-                <p className="career-path-step__summary">{node.summary}</p>
-              </div>
-            </motion.article>
-          ))}
+    <section id={academic ? "education" : "experience"} className="wrap split">
+      <div>
+        <h2>{academic ? "Education" : "Experience"}</h2>
+        <div className="branch">
+          <a aria-current={!academic ? "page" : undefined} href="#experience">
+            <GitBranch size={16} />
+            Work
+          </a>
+          <a aria-current={academic ? "page" : undefined} href="#education">
+            <GitCommitHorizontal size={16} />
+            Education
+          </a>
         </div>
+      </div>
+      <div className="timeline">
+        {(academic ? education : experiences).map((item) => (
+          <details
+            id={item.id}
+            key={item.id}
+            open={item.id === "cisco-fte" || academic}
+          >
+            <summary>
+              <small>{item.period}</small>
+              <strong>{item.company}</strong>
+              {item.role}
+              <Icon name="plus" size={22} />
+            </summary>
+            <div>
+              <small>{item.location}</small>
+              <ul>
+                {item.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        ))}
       </div>
     </section>
   );
