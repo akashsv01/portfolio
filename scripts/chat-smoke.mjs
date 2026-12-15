@@ -1,6 +1,6 @@
 /**
  * Smoke-test /api/chat locally. Run: node scripts/chat-smoke.mjs
- * Requires `npm run dev` and GROQ_API_KEY.
+ * Requires `npm run dev`. With GROQ_API_KEY the model phrases answers; without it, answers are local.
  */
 const BASE = process.env.CHAT_SMOKE_URL ?? "http://localhost:3000";
 
@@ -25,7 +25,7 @@ for (const q of questions) {
   });
   const j = await r.json();
   console.log("\n=== Q:", q);
-  console.log("status:", r.status, "source:", j.source, j.cached ? "(cached)" : "");
+  console.log("status:", r.status, "mode:", j.mode, j.notice ?? "");
   if (j.error) console.log("ERROR:", j.error);
-  else console.log("A:", j.reply);
+  else console.log("A:", j.answer, "\nactions:", (j.actions ?? []).map((a) => a.label).join(" | "));
 }

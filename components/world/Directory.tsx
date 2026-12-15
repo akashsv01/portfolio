@@ -178,7 +178,7 @@ export function Directory({
       aria-label="Project District"
     >
       <div className="districtTop">
-        <a href="#home">← Island</a>
+        <a href="#projects">← Project City</a>
         <button onClick={() => change(!list)}>
           {list ? <LayoutGrid size={17} /> : <List size={18} />}
           {list ? "Buildings" : "List view"}

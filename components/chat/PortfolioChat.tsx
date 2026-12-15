@@ -1,190 +1,159 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { stopTitle, tours } from "@/lib/world";
 import Image from "next/image";
 import { ChatIcon } from "./ChatIcon";
 import Icon from "@/components/ui/Icon";
-import { answer, type GuideReply } from "@/lib/chat/guide";
-import { ridges, sendSignal } from "@/lib/landscape";
+import { respond, type Reply, type Turn, type Action } from "@/lib/assistant/engine";
+import { command } from "@/lib/worldBus";
 import { studies } from "@/lib/studies";
-import { personal, navSections } from "@/lib/data";
+import { personal } from "@/lib/data";
 
-type Message = GuideReply & { question: string };
-const prompts = [
-  "What did Akash build at Cisco?",
-  "Show me his strongest projects",
-  "What are his technical skills?",
-  "Is he looking for work?",
-  "Download résumé",
+type Exchange = { question: string; reply: Reply & { mode?: string; notice?: string } };
+type Mood = "greeting" | "idle" | "listening" | "thinking" | "responding" | "error";
+const starters = [
+  "Who is Akash?",
+  "What did he build at Cisco?",
+  "Which projects show backend engineering?",
+  "Compare KickOff26 and OmniPitch",
+  "Take me on a tour",
 ];
-const sections: Record<string, string> = {
-  experience: "Experience",
-  automation: "AI & automation",
-  education: "Education",
-  projects: "Projects",
-  skills: "Skills",
-  contact: "Contact",
-  honors: "Recognition",
-  about: "About",
-  tours: "Guided tours",
-  certifications: "Credentials",
-  testimonials: "Recommendations",
-};
 
-export default function PortfolioChat({
-  open,
-  close,
-}: {
-  open: boolean;
-  close: () => void;
-}) {
+/** Turn plain text with "• " bullets and blank lines into readable blocks. */
+function Answer({ text }: { text: string }) {
+  const blocks = text.split(/\n{2,}/);
+  return (
+    <div className="answer">
+      {blocks.map((b, i) => {
+        const lines = b.split("\n");
+        const bullets = lines.filter((l) => /^(•|\d+\.)\s/.test(l));
+        if (bullets.length >= 2 && bullets.length >= lines.length - 1) {
+          const lead = lines.find((l) => !/^(•|\d+\.)\s/.test(l));
+          return (
+            <div key={i}>
+              {lead && <p>{lead}</p>}
+              <ul>
+                {bullets.map((l, k) => (
+                  <li key={k}>{l.replace(/^(•|\d+\.)\s/, "")}</li>
+                ))}
+              </ul>
+            </div>
+          );
+        }
+        return <p key={i}>{b}</p>;
+      })}
+    </div>
+  );
+}
+
+export default function PortfolioChat({ open, close }: { open: boolean; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
-  const [history, set] = useState<Message[]>([]);
-  const [loading, wait] = useState(false);
-  const [input, type] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const abort = useRef<AbortController | null>(null);
+  const [history, setHistory] = useState<Exchange[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [text, setText] = useState("");
+  const [focused, setFocused] = useState(false);
   useEffect(() => {
     const el = dialog.current!;
-    if (open) el.showModal();
-    else el.close();
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
   }, [open]);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [history, loading, open]);
-  async function ask(value: string) {
-    const question = value.trim();
-    if (!question || loading) return;
-    type("");
-    const place =
-      document.querySelector<HTMLElement>(".world")?.dataset.location ?? "home";
-    const tour = document.querySelector<HTMLElement>(".world")?.dataset.journey;
-    const selection = studies.find((p) => p.slug === place);
-    const route = tours.find((t) => t.name === tour);
-    const here =
-      place === "home"
-        ? "the island overview"
-        : (sections[place] ?? stopTitle(place));
-    let result: GuideReply | null = /where am i|current location/i.test(
-      question,
-    )
-      ? {
-          id: place === "home" ? "about" : place,
-          text:
-            "You’re at " +
-            here +
-            "." +
-            (tour ? " You’re following " + tour + "." : ""),
-        }
-      : /tour|where (next|should)|show me around/i.test(question)
-        ? {
-            id: "tours",
-            text: route
-              ? route.name +
-                " visits " +
-                route.steps.map(stopTitle).join(", ") +
-                ". Use the tour controls to continue or change stops."
-              : "Choose a guided route through the island, or focus on AI, full-stack development or backend systems.",
-          }
-        : selection && /this project|this building|this case/i.test(question)
-          ? {
-              id: place,
-              text: selection.name + ". " + selection.decision,
-              projects: [place],
-            }
-          : answer(question);
-    if (!result) {
-      wait(true);
-      try {
-        const messages = [
-          ...history.slice(-5).flatMap((h) => [
-            { role: "user", content: h.question },
-            { role: "assistant", content: h.text },
-          ]),
-          { role: "user", content: question },
-        ];
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages }),
-          signal: AbortSignal.timeout(20000),
-        });
-        if (!res.ok) throw Error();
-        const { reply } = (await res.json()) as { reply: string };
-        const id =
-          navSections.find((n) => reply.includes("‹" + n + "›")) ?? "about";
-        result = {
-          id,
-          text: reply
-            .replaceAll("**", "")
-            .replace(/‹([^›]+)›/g, (_, id) => sections[id] || id),
-          projects: studies
-            .filter((p) => reply.includes(p.name))
-            .map((p) => p.slug),
-        };
-      } catch {
-        result = {
-          id: "tours",
-          text: "I couldn’t retrieve a verified answer. Try Cisco, projects or skills, or choose a guided tour.",
-        };
-      } finally {
-        wait(false);
+  }, [history, busy]);
+
+  const last = history.at(-1);
+  const mood: Mood = busy
+    ? "thinking"
+    : last?.reply.notice && last.reply.mode === "local" && last.reply.intent === "out-of-scope"
+      ? "error"
+      : focused
+        ? "listening"
+        : last
+          ? "responding"
+          : history.length
+            ? "idle"
+            : "greeting";
+
+  async function ask(raw: string) {
+    const question = raw.trim();
+    if (!question || busy) return;
+    setText("");
+    const turns: Turn[] = history.flatMap((h) => [
+      { role: "user" as const, content: h.question },
+      { role: "assistant" as const, content: h.reply.answer, focus: h.reply.focus },
+    ]);
+    setBusy(true);
+    const ctrl = new AbortController();
+    abort.current = ctrl;
+    let reply: Exchange["reply"];
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [...turns.slice(-12), { role: "user", content: question }] }),
+        signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20000)]),
+      });
+      if (res.status === 429) throw Object.assign(new Error("rate"), { rate: true });
+      if (!res.ok) throw new Error("server");
+      reply = await res.json();
+    } catch (e) {
+      if (ctrl.signal.aborted) {
+        setBusy(false);
+        return;
       }
+      // Offline or server trouble: answer from the same verified knowledge locally.
+      reply = { ...respond(question, turns), mode: "local", notice: (e as { rate?: boolean }).rate ? "rate-limited" : "offline" };
+    } finally {
+      abort.current = null;
     }
-    sendSignal(result.id === "certifications" ? "honors" : result.id);
-    set((prev) => [...prev, { ...result, question }]);
+    setBusy(false);
+    setHistory((h) => [...h, { question, reply }]);
+    // A navigation the visitor explicitly asked for is carried out.
+    if (reply.navigate) command({ type: "go", id: reply.navigate });
+    else if (reply.projects[0]) command({ type: "highlight", id: reply.projects[0] });
   }
-  function visit(id: string) {
-    const target = document.getElementById(id);
-    close();
-    if (target instanceof HTMLDetailsElement) target.open = true;
-    sendSignal(id);
+  function act(a: Action) {
+    if (a.type === "go") {
+      command({ type: "go", id: a.id });
+      close();
+    } else if (a.type === "tour") {
+      command({ type: "tour", tour: a.tour });
+      close();
+    }
   }
   return (
     <dialog
-      className="portfolio-chat-panel"
+      className="portfolio-chat-panel asv"
       ref={dialog}
-      aria-label="ASV.ai portfolio guide"
-      onCancel={close}
+      aria-label="ASV.ai, Akash’s portfolio guide"
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
       onKeyDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         if (e.target === dialog.current) close();
       }}
     >
       <div className="guide">
-        <div
-          className="guideHeader"
-          data-mood={
-            loading
-              ? "thinking"
-              : history.at(-1)?.text.startsWith("I couldn’t")
-                ? "error"
-                : history.length
-                  ? "answer"
-                  : "hello"
-          }
-        >
+        <div className="guideHeader" data-mood={mood}>
           <ChatIcon size={37} />
           <strong>ASV.ai</strong>
-          <span>Island guide</span>
-          <button aria-label="Close guide" onClick={close}>
+          <span className="moodLabel" aria-live="polite">
+            {mood === "thinking" ? "Checking the portfolio…" : mood === "listening" ? "Listening" : "Portfolio guide"}
+          </span>
+          <button aria-label="Close ASV.ai" onClick={close}>
             <Icon name="close" />
           </button>
         </div>
-        <div
-          className="guideLog"
-          ref={log}
-          role="log"
-          aria-label="Conversation"
-        >
-          {!history.length && !loading && (
+        <div className="guideLog" ref={log} role="log" aria-label="Conversation" aria-live="polite">
+          {!history.length && !busy && (
             <div className="welcome">
               <h2>What would you like to know about Akash?</h2>
-              <p className="privacy">
-                Common questions stay on this device. Other messages and recent
-                chat context go to the AI provider. Please leave out private
-                details.
-              </p>
-              {[...prompts, "Where am I?", "Show me around"].map((q) => (
+              <p className="privacy">Answers come from his verified résumé and project records. Please leave out private details.</p>
+              {starters.map((q) => (
                 <button key={q} onClick={() => ask(q)}>
                   {q}
                   <Icon name="arrow" size={16} />
@@ -192,68 +161,97 @@ export default function PortfolioChat({
               ))}
             </div>
           )}
-          {history.map(({ question, id, text, projects, resume }, i) => (
-            <div key={i} className="exchange">
-              <strong>{question}</strong>
-              <p>{text}</p>
-              {projects?.map((slug) => {
-                const p = studies.find((p) => p.slug === slug);
-                return (
-                  p && (
-                    <a
-                      className="askProject"
-                      key={slug}
-                      href={"#" + slug}
-                      onClick={() => visit(slug)}
-                    >
-                      <Image
-                        src={p.thumbnail}
-                        alt=""
-                        width={54}
-                        height={40}
-                        unoptimized
-                      />
-                      {p.name} <Icon name="arrow" size={16} />
-                    </a>
-                  )
-                );
-              })}
-              {resume ? (
-                <a href={personal.resumePath} download>
-                  Download PDF <Icon name="down" size={16} />
-                </a>
-              ) : (
-                <a href={"#" + id} onClick={() => visit(id)}>
-                  Go to{" "}
-                  {sections[id] ??
-                    ridges.find((n) => n.id === id)?.hint ??
-                    stopTitle(id)}
-                  <Icon name="down" size={16} />
-                </a>
+          {history.map(({ question, reply }, i) => (
+            <article key={i} className="exchange">
+              <p className="asked">{question}</p>
+              <Answer text={reply.answer} />
+              {reply.notice && (
+                <p className="notice">
+                  {reply.notice === "rate-limited"
+                    ? "The AI service is busy, so this answer comes straight from the verified records."
+                    : reply.notice === "offline"
+                      ? "Answered from the verified records on this device."
+                      : null}
+                </p>
               )}
-            </div>
+              {reply.projects.length > 0 && (
+                <div className="previews">
+                  {reply.projects.slice(0, 3).map((slug) => {
+                    const p = studies.find((s) => s.slug === slug);
+                    return (
+                      p && (
+                        <button key={slug} className="askProject" onClick={() => act({ type: "go", id: slug, label: "" })}>
+                          <Image src={p.thumbnail} alt="" width={54} height={40} unoptimized />
+                          <span>
+                            {p.name}
+                            <small>{p.domain}</small>
+                          </span>
+                        </button>
+                      )
+                    );
+                  })}
+                </div>
+              )}
+              <div className="actions">
+                {reply.actions.map((a, k) =>
+                  a.type === "resume" ? (
+                    <a key={k} href={personal.resumePath} target="_blank" rel="noopener">
+                      {a.label} <Icon name="down" size={15} />
+                    </a>
+                  ) : a.type === "email" ? (
+                    <a key={k} href={"mailto:" + personal.email}>
+                      {a.label} <Icon name="mail" size={15} />
+                    </a>
+                  ) : (
+                    <button key={k} onClick={() => act(a)}>
+                      {a.label} <Icon name="arrow" size={15} />
+                    </button>
+                  ),
+                )}
+              </div>
+              {i === history.length - 1 && reply.followUps.length > 0 && (
+                <div className="followUps" aria-label="Suggested questions">
+                  {reply.followUps.map((f) => (
+                    <button key={f} onClick={() => ask(f)}>
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </article>
           ))}
-          {loading && <p role="status">Checking the portfolio…</p>}
+          {busy && (
+            <p className="thinking" role="status">
+              <span aria-hidden="true" />
+              Checking the portfolio…
+            </p>
+          )}
         </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            ask(input);
+            ask(text);
           }}
         >
           <input
+            ref={input}
             aria-label="Ask about Akash"
-            placeholder="Ask about Akash…"
-            value={input}
+            placeholder="Ask about projects, experience, skills…"
+            value={text}
             maxLength={1000}
-            onChange={(e) => type(e.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onChange={(e) => setText(e.target.value)}
           />
-          <button
-            disabled={!input.trim() || loading}
-            aria-label="Send question"
-          >
-            <Icon name="arrow" />
-          </button>
+          {busy ? (
+            <button type="button" aria-label="Stop" onClick={() => abort.current?.abort()}>
+              <Icon name="close" />
+            </button>
+          ) : (
+            <button disabled={!text.trim()} aria-label="Send question">
+              <Icon name="arrow" />
+            </button>
+          )}
         </form>
       </div>
     </dialog>
