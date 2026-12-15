@@ -175,7 +175,7 @@ export async function POST(request: Request) {
     isIdentityQuery(lastUser.content) &&
       "This question is about who Akash is. Answer as a short bio: lead with his M.S. at UMD and focus areas; mention prior work only briefly. Do not lead with Cisco or list unrelated school repos.",
     isHiringRecruitingAvailabilityQuery(lastUser.content) &&
-      "Recruiting / hiring / availability question — treat as a warm lead from a potential employer. Answer enthusiastically and informatively using hiring-availability and profile context: UMD M.S., stated goals (e.g. internships and SWE roles), Cisco and S&P highlights, strengths, Gold Medal / top graduate when in context. Make the next step obvious: Contact section on this page, LinkedIn, email. Do not sound generic, evasive, or like a dead-end fallback.",
+      "Recruiting / hiring / availability question — treat as a warm lead from a potential employer. Answer enthusiastically and informatively using hiring-availability and profile context: UMD M.S., 2027 new graduate software and AI engineering goals, Cisco and S&P highlights, strengths, Gold Medal when in context. Make the next step obvious: Contact section on this page, LinkedIn, email. Do not sound generic, evasive, or like a dead-end fallback.",
     isExperienceCareerQuery(lastUser.content) &&
       "Several work-experience sources are below — mention every role (company, title, period) in crisp bullets, not only one internship. If Role/Company/Period/Highlights appear in the context, summarize them directly; do not say you lack details or tell the user to open the Experience section.",
     extraChunks.length > 0 &&

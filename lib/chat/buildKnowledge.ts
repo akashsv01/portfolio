@@ -6,10 +6,14 @@ import {
   careerTimeline,
   ciscoCombinedTenureSummary,
   experiences,
+  education,
   githubProjects,
   skillsNetworkGroups,
 } from "@/lib/data";
-import { certificationSummariesForProfile, certifications } from "@/lib/certifications";
+import {
+  certificationSummariesForProfile,
+  certifications,
+} from "@/lib/certifications";
 import { honors } from "@/lib/honors";
 
 export type KnowledgeChunk = {
@@ -90,16 +94,16 @@ export function buildKnowledgeChunksFromSite(): KnowledgeChunk[] {
       "Purpose: Recruiter and employer intent — hiring, availability, internships, full-time, how to reach Akash.",
       "",
       `Stated availability on this portfolio: ${personal.status}`,
-      "Akash is pursuing his M.S. in Software Engineering at the University of Maryland, College Park, with coursework and research interests spanning software engineering and AI/ML.",
+      "Akash is pursuing his M.S. in Software Engineering at the University of Maryland, College Park, with expected graduation in May 2027.",
       "",
-      "What he is targeting:",
-      "- Summer 2026 internships and software engineering roles (including full-time pipelines where relevant); strong fit for teams that care about production quality and AI/ML applied responsibly.",
+      "Engineering interests:",
+      "- Software engineering roles; strong fit for teams that care about production quality and AI/ML applied responsibly.",
       "",
       "Professional experience (summary for recruiters):",
-      "- Cisco — Technical Consulting Engineer: GenAI/RAG-style troubleshooting systems, automation ambassador work, Cisco IOS XR at large scale (see Experience chunks for responsibilities and metrics).",
+      "- Cisco — Technical Consulting Engineer: GenAI log analysis and troubleshooting systems, automation ambassador work, Cisco IOS XR at large scale (see Experience chunks for responsibilities and metrics).",
       "- Cisco — Technical Undergraduate Intern: automation and platform-oriented work; CCNA and Cisco DevNet certifications completed during the program.",
-      "- S&P Global — Software Engineering Intern: data pipeline / visualization and Angular dashboard work.",
-      "- Undergraduate: Gold Medalist and top graduate — Vasavi College of Engineering (details in timeline and honors).",
+      "- S&P Global — Software Engineer Intern: data pipeline / visualization and Angular dashboard work.",
+      "- Undergraduate: Gold Medalist — Vasavi College of Engineering (details in timeline and honors).",
       "",
       "Strengths often relevant to employers: full-stack development, AI/ML engineering, cloud and data systems, networking platforms, and shipping reliable software under operational pressure.",
       "",
@@ -120,19 +124,21 @@ export function buildKnowledgeChunksFromSite(): KnowledgeChunk[] {
   chunks.push({
     id: "education-gpa",
     label: "GPA grades academic performance CGPA score university rank topper",
-    text: "Akash graduated as the Gold Medalist (University Rank 1) from Vasavi College of Engineering, Hyderabad with a 9.78 GPA in B.E. Computer Science & Engineering (2019-2023 batch). He is currently pursuing his M.S. in Software Engineering at the University of Maryland, College Park.",
+    text: education
+      .map((e) => [e.role, e.company, e.period, ...e.points].join(" "))
+      .join("\n"),
   });
 
   for (const t of careerTimeline) {
     chunks.push({
       id: `timeline-${t.id}`,
-      label: `${t.title} (${t.period})`,
+      label: `${t.role} (${t.period})`,
       text: [
         `Kind: ${t.kind}`,
         `Period: ${t.period}`,
-        `Title: ${t.title}`,
-        `Place: ${t.subtitle}`,
-        `Summary: ${t.summary}`,
+        `Title: ${t.role}`,
+        `Place: ${t.company}, ${t.location}`,
+        `Summary: ${t.points.join(" ")}`,
       ].join("\n"),
     });
   }
@@ -165,6 +171,9 @@ export function buildKnowledgeChunksFromSite(): KnowledgeChunk[] {
       text: [
         `Title: ${p.title}`,
         `Description: ${p.desc}`,
+        `Scope: ${p.role}. ${p.contribution}`,
+        `Implementation: ${p.decision}`,
+        `Result: ${p.outcome}`,
         `Tech / skills: ${p.skills.join(", ")}`,
         `Repository: ${p.url}`,
       ].join("\n"),
@@ -178,9 +187,7 @@ export function buildKnowledgeChunksFromSite(): KnowledgeChunk[] {
     text: [
       "This is the complete skills list as shown in the Skills Network on this portfolio. Use every category below when summarizing Akash's skills.",
       "",
-      ...skillsNetworkGroups.map(
-        (g) => `${g.label}: ${g.items.join(", ")}`
-      ),
+      ...skillsNetworkGroups.map((g) => `${g.label}: ${g.items.join(", ")}`),
     ].join("\n"),
   });
 
@@ -206,7 +213,7 @@ export function buildKnowledgeChunksFromSite(): KnowledgeChunk[] {
       ...githubProjects.map((p, i) => {
         return [
           `${i + 1}. ${p.title}`,
-          `   Summary: ${p.desc}`,
+          `   Summary: ${p.role}. ${p.desc}`,
           `   Tech: ${p.skills.join(", ")}`,
           `   Repo: ${p.url}`,
         ].join("\n");
@@ -220,7 +227,7 @@ export function buildKnowledgeChunksFromSite(): KnowledgeChunk[] {
     id: "certifications-licenses",
     label: "Licenses and certifications (Cisco / Credly)",
     text: [
-      "Akash holds the following credentials (verify on Credly where linked):",
+      "Akash earned the following credentials (verify on Credly where linked):",
       "",
       ...certifications.map((c) =>
         [
@@ -229,7 +236,7 @@ export function buildKnowledgeChunksFromSite(): KnowledgeChunk[] {
           `  Issued: ${c.issued}`,
           `  Skills / topics: ${c.skills.join(", ")}`,
           `  Credential URL: ${c.credentialUrl}`,
-        ].join("\n")
+        ].join("\n"),
       ),
     ].join("\n\n"),
   });
@@ -246,7 +253,7 @@ export function buildKnowledgeChunksFromSite(): KnowledgeChunk[] {
           `  Organization: ${h.organization}`,
           `  Context: ${h.dateLine}`,
           `  Description: ${h.description}`,
-        ].join("\n")
+        ].join("\n"),
       ),
     ].join("\n\n"),
   });
@@ -256,7 +263,7 @@ export function buildKnowledgeChunksFromSite(): KnowledgeChunk[] {
     id: "portfolio-sections-overview",
     label: "Portfolio sections — overview and key names",
     text: [
-      "Main sections on this single-page portfolio: home (hero), about, experience (timeline), projects, skills, terminal, certifications, testimonials, honors, contact.",
+      "Main sections on this single-page portfolio: home (hero), about, experience (timeline), projects, skills, certifications, testimonials, honors, contact.",
       "",
       "Testimonials — LinkedIn-style recommendations on this site are from:",
       "- Jagadeesan Subramani (Leader, Customer Delivery, Cisco Systems India Pvt Ltd)",
@@ -264,15 +271,8 @@ export function buildKnowledgeChunksFromSite(): KnowledgeChunk[] {
       "- Naresh Tikader (Software Engineering Technical Leader)",
       "",
       "Certifications (Cisco / Credly) highlighted on this site:",
-      "- Cisco Generative AI Blue Belt 2024",
-      "- DevNet Associate (CCNA Automation)",
-      "- CCNA",
-      "",
-      "Honors & awards highlighted on this site:",
-      "- Gold Medal / Academic Excellence (first in class, Vasavi College of Engineering)",
-      "- Young Leader Award (Vasavi College of Engineering)",
-      "- Outstanding Student Volunteer (Computer Society of India, Hyderabad Chapter)",
-      "",
+      certificationSummariesForProfile(),
+      ...honors.map((h) => h.title),
       `Contact: see Profile chunk for email, phone, LinkedIn, and GitHub (${personal.github}).`,
     ].join("\n"),
   });
@@ -303,8 +303,11 @@ export function chunksFromExtendedMarkdown(markdown: string): KnowledgeChunk[] {
     const block = parts[i]!.trim();
     const firstLineEnd = block.indexOf("\n");
     const title =
-      firstLineEnd === -1 ? block.slice(0, 80) : block.slice(0, firstLineEnd).trim();
-    const body = firstLineEnd === -1 ? "" : block.slice(firstLineEnd + 1).trim();
+      firstLineEnd === -1
+        ? block.slice(0, 80)
+        : block.slice(0, firstLineEnd).trim();
+    const body =
+      firstLineEnd === -1 ? "" : block.slice(firstLineEnd + 1).trim();
     out.push({
       id: `extended-${i}-${title.slice(0, 24).replace(/\W+/g, "-")}`,
       label: title || `Section ${i + 1}`,

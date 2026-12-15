@@ -1,0 +1,373 @@
+.world {
+  --nav: clamp(72px, 9vh, 96px);
+  --pad: 4.1vw;
+  --ink: #071836;
+  --link: #094fd1;
+  --btn: #081c41;
+  --on: #fff;
+  --coast: linear-gradient(
+    160deg,
+    #ffeede 5%,
+    #89c8ff 40%,
+    #32b7e3 70%,
+    #05639a
+  );
+  --haze: radial-gradient(
+    ellipse 46% 73% at 1% 27%,
+    #fff8ee 1%,
+    #fff4ebed 38%,
+    #fff7efba 60%,
+    transparent 85%
+  );
+  --sky: linear-gradient(180deg, #a5cdff 0%, transparent 22%);
+  --art: url(/world/day.webp);
+  height: 100dvh;
+  min-height: 620px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--coast);
+}
+[data-theme="dark"] .world {
+  --ink: #f8faff;
+  --link: #8cdeff;
+  --btn: #e4f4ff;
+  --on: #041634;
+  --coast: linear-gradient(#010920, #03264f 62%, #003766);
+  --sky: linear-gradient(180deg, #020922, transparent 19%);
+  --haze: radial-gradient(
+    ellipse 46% 78% at 2% 29%,
+    #041333 3%,
+    #041333d9 43%,
+    transparent 85%
+  );
+  --art: url(/world/night.webp);
+}
+.worldHeader,
+.worldHeader nav,
+.worldActions,
+.worldActions > *,
+.cta,
+.cta a,
+.pin,
+.mapTools,
+.sheetBar,
+.placesNav,
+.tourBar,
+.tourBar a,
+.mobilePlaces a,
+.fullLink,
+.reader header,
+.reader nav,
+.branch {
+  display: flex;
+  align-items: center;
+}
+.worldHeader {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 9;
+  padding: 0 var(--pad);
+  justify-content: space-between;
+  height: var(--nav);
+  gap: 26px;
+}
+.logo {
+  font:
+    400 42px/0.95 var(--font-jersey),
+    monospace;
+  letter-spacing: -0.02em;
+}
+.logo span,
+.signature h1 span {
+  color: var(--link);
+}
+.worldHeader nav {
+  gap: clamp(19px, 2vw, 41px);
+  padding-left: 5vw;
+}
+.worldHeader a,
+.worldHeader button:not(.logo) {
+  font-weight: 590;
+  font-size: clamp(14px, 1.01vw, 18px);
+  white-space: nowrap;
+}
+.worldHeader a,
+.worldHeader button {
+  min-height: 44px;
+  align-content: center;
+}
+.worldHeader nav a:hover,
+.worldHeader a[aria-current],
+.recruitButton:hover,
+.worldHeader button:hover,
+.popup a:hover {
+  color: var(--link);
+}
+.worldActions {
+  gap: 6px;
+}
+.worldActions button {
+  min-width: 42px;
+  justify-content: center;
+}
+.worldActions .recruitButton {
+  padding: 0 12px;
+}
+.worldActions .download,
+.cta a {
+  background: var(--btn);
+  color: var(--on);
+  gap: 9px;
+  justify-content: center;
+  padding: 0 23px;
+  border-radius: 40px;
+  min-height: 46px;
+}
+.worldActions .download {
+  margin-left: 8px;
+}
+.worldActions .download:hover,
+.cta a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px #15345225;
+}
+.worldActions .mobileMenu,
+.mobilePlaces {
+  display: none;
+}
+.ocean,
+.viewfinder,
+.viewfinder:after,
+.streets,
+.skyline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.viewfinder {
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  outline-offset: -5px;
+}
+.viewfinder:after {
+  content: "";
+  pointer-events: none;
+  background: var(--haze), var(--sky);
+  transition: opacity 0.42s;
+}
+.terrain {
+  position: absolute;
+  width: 94%;
+  height: 90%;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  transform: translate3d(6vw, 10dvh, 0);
+  transition: transform 0.62s var(--ease);
+}
+.moving .terrain {
+  transition: none;
+  cursor: grabbing;
+}
+.skyline {
+  background-image: var(--art);
+  background-size: 100% 100%;
+  mask-image:
+    linear-gradient(90deg, transparent, black 22%),
+    linear-gradient(transparent, black 13%);
+  mask-composite: intersect;
+}
+.life {
+  pointer-events: none;
+}
+.lot polygon {
+  fill: #ffefaa00;
+  stroke: #fff0;
+  stroke-width: 2;
+  transition:
+    fill 0.3s,
+    stroke 0.3s;
+}
+.lot.lit polygon,
+.lot:focus-visible polygon {
+  fill: #fff8c536;
+  stroke: #ffffffb0;
+}
+.pin {
+  position: absolute;
+  transform-origin: bottom center;
+  gap: 7px;
+  white-space: nowrap;
+  border-radius: 10px;
+  font-size: clamp(13px, 1vw, 19px);
+  line-height: 1.15;
+  font-weight: 600;
+  color: #fff;
+  padding: 10px 14px;
+  background: #081c40ef;
+  box-shadow:
+    0 3px 12px #0615353d,
+    inset 0 0 0 1px #ffffff30;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.pin strong {
+  font-weight: 600;
+}
+.pin:before,
+.pin:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  box-shadow: 0 0 5px #25c7ff;
+}
+.pin:before {
+  height: 15px;
+  width: 1.5px;
+  top: 100%;
+}
+.pin:after {
+  width: 6px;
+  height: 6px;
+  top: calc(100% + 12px);
+  border-radius: 50%;
+}
+.pin.hot,
+.pin:hover {
+  background: #fff;
+  color: #092051;
+}
+.pin.hot:after {
+  box-shadow:
+    0 0 0 6px #47bfff60,
+    0 0 15px 6px #4adfff;
+}
+.signature {
+  position: absolute;
+  top: 16%;
+  left: var(--pad);
+  animation: cityIn 0.65s var(--ease);
+  pointer-events: none;
+}
+.signature .role {
+  font-size: clamp(14px, 1.12vw, 22px);
+  text-transform: uppercase;
+  font-weight: 730;
+  letter-spacing: 0.145em;
+}
+.signature h1,
+.reader h1 {
+  font-size: min(4.88vw, 9.6vh);
+  letter-spacing: -0.067em;
+  line-height: 0.96;
+  font-weight: 690;
+  margin: 1.05vw 0 1.4vw -0.045em;
+}
+.signature .pitch {
+  font-size: clamp(17px, 1.33vw, 26px);
+  line-height: 1.42;
+  letter-spacing: -0.024em;
+  font-weight: 500;
+  max-width: 23vw;
+  text-wrap: pretty;
+}
+.cta {
+  gap: 12px;
+  margin-top: 2vw;
+  pointer-events: auto;
+}
+.cta a {
+  min-height: clamp(46px, 3.18vw, 64px);
+  font-size: clamp(14px, 1vw, 20px);
+  font-weight: 590;
+  padding: 0 1.38vw;
+}
+.cta a + a {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 65%, transparent);
+}
+.mapTools {
+  position: absolute;
+  right: 2.5vw;
+  bottom: 4vh;
+  align-items: flex-end;
+  gap: 6px;
+}
+.mini,
+.zoomer {
+  background: #071e41b8;
+  color: white;
+  border: 1px solid #ffffff9c;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px #021b3433;
+}
+.mini {
+  width: 122px;
+  height: 74px;
+}
+.zoomer button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+.zoomer button + button {
+  border-top: 1px solid #ffffff40;
+}
+.zoomer svg {
+  width: 17px;
+}
+.zoomer button:enabled:hover {
+  background: #234c79;
+}
+.inspecting .mapTools {
+  right: auto;
+  left: 2.5vw;
+  bottom: 128px;
+}
+:is(.zoomed, .inspecting) .worldHeader {
+  background: var(--top);
+  color: var(--text);
+  box-shadow: 0 1px 0 #788dad33;
+}
+:is(.zoomed, .inspecting) .viewfinder:after {
+  opacity: 0;
+}
+:is(.zoomed, .inspecting) .skyline {
+  mask: none;
+}
+.zoomed .viewfinder {
+  cursor: grab;
+}
+.inspecting .ocean {
+  top: var(--nav);
+  height: calc(100% - var(--nav));
+}
+.popup {
+  position: absolute;
+  top: 93%;
+  right: 3vw;
+  display: grid;
+  background: var(--panel);
+  color: var(--text);
+  padding: 12px 24px;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  max-height: 76dvh;
+  overflow: auto;
+}
+.fallback {
+  position: fixed;
+  z-index: 90;
+  padding: 15px;
+  background: var(--panel);
+}

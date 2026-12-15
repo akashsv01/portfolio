@@ -1,0 +1,226 @@
+.portfolio-chat-fab-btn {
+  position: fixed;
+  right: 3vw;
+  bottom: 3vh;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  z-index: 65;
+  color: white;
+  background: #081b39;
+  padding: 4px 6px 4px 19px;
+  border: 1px solid #aacfff80;
+  border-radius: 48px;
+  font-size: 14px;
+  font-weight: 580;
+  box-shadow: 0 8px 30px #0002;
+}
+.orb {
+  color: #a6e5ff;
+  transition: transform 0.7s var(--ease);
+}
+.orb path {
+  animation: breathe 4s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+.orb path:nth-child(even) {
+  animation-delay: -2s;
+}
+@keyframes breathe {
+  from {
+    transform: scaleX(0.88);
+  }
+  to {
+    transform: scaleX(1.04);
+  }
+}
+.portfolio-chat-fab-btn:hover .orb {
+  transform: rotate(28deg);
+}
+.portfolio-chat-panel {
+  position: fixed;
+  inset: auto 3vw 3vh auto;
+  padding: 0;
+  width: min(400px, 92vw);
+  height: min(590px, 86dvh);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  margin: 0;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.portfolio-chat-panel[open] {
+  animation: enter 0.32s var(--ease);
+}
+.portfolio-chat-panel::backdrop {
+  background: #071c3d16;
+}
+.guide {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  text-align: left;
+  font-size: 15px;
+}
+.guideHeader,
+.guide form,
+.guide button,
+.guide a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.guide button {
+  position: static;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  justify-content: center;
+  background: none;
+  border-radius: 0;
+}
+.guideHeader {
+  padding: 15px 16px 15px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.guideHeader .orb {
+  color: var(--accent);
+}
+.guideHeader strong {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+.guideHeader span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.guideHeader button {
+  margin-left: auto;
+}
+.guideLog {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px;
+}
+.welcome h2 {
+  font-size: 27px;
+  max-width: 17ch;
+  margin: 8px 0 22px;
+}
+.welcome button {
+  font-weight: 540;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  text-align: left;
+  padding: 11px 0;
+}
+.welcome button:hover,
+.guide a,
+.guideHeader button:hover {
+  color: var(--accent);
+}
+.exchange {
+  animation: enter 0.38s var(--ease);
+}
+.exchange + .exchange {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 22px;
+}
+.exchange strong {
+  font-weight: 620;
+  font-size: 18px;
+}
+.exchange p {
+  margin: 12px 0;
+  white-space: pre-line;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.guide a {
+  font-weight: 560;
+  min-height: 42px;
+}
+.guide form {
+  margin: 0 16px 16px;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--muted);
+  border-radius: 14px;
+}
+.guide input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 8px;
+  font-size: 16px;
+}
+.guide input:focus-visible {
+  outline: none;
+}
+.guide form:focus-within {
+  outline: 2px solid var(--accent);
+}
+.guide form button {
+  background: var(--pop);
+  color: var(--onPop);
+  border-radius: 10px;
+}
+.guide input::placeholder {
+  color: var(--muted);
+}
+.mast.docked ~ .portfolio-chat-root .portfolio-chat-fab-btn {
+  padding: 4px;
+}
+.mast.docked ~ .portfolio-chat-root .portfolio-chat-fab-btn span {
+  display: none;
+}
+@media (max-width: 900px) {
+  .portfolio-chat-fab-btn {
+    right: 12px;
+    bottom: 12px;
+    padding: 3px;
+  }
+  .portfolio-chat-fab-btn span {
+    display: none;
+  }
+  .portfolio-chat-fab-btn .orb {
+    width: 40px;
+    height: 40px;
+  }
+  body:has(.mast.docked) .portfolio-chat-fab-btn {
+    right: 0;
+    border-radius: 14px 0 0 14px;
+    padding: 2px;
+  }
+  body:has(#contact :focus, .more[aria-expanded="true"])
+    .portfolio-chat-fab-btn {
+    visibility: hidden;
+  }
+  .portfolio-chat-panel {
+    right: 4vw;
+    bottom: 3dvh;
+  }
+  .guideLog {
+    padding: 18px;
+  }
+}
+@media (min-width: 1000px) {
+  body:has(.mast:not(.docked)) .portfolio-chat-panel {
+    right: auto;
+    left: 5vw;
+    bottom: 10vh;
+  }
+}
+@media (max-width: 700px) {
+  body:has(.mast:not(.docked)) .portfolio-chat-panel {
+    height: 48svh;
+    min-height: 270px;
+    top: 3svh;
+    bottom: auto;
+  }
+}

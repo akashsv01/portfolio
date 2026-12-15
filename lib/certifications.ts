@@ -27,7 +27,7 @@ export const certifications: Certification[] = [
   },
   {
     id: "devnet-associate",
-    name: "DevNet Associate (CCNA Automation)",
+    name: "Cisco Certified DevNet Associate",
     issuer: "Cisco",
     issuerUrl: "https://www.cisco.com/",
     issued: "Jun 2023",

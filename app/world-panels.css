@@ -1,0 +1,497 @@
+.citySheet {
+  background: var(--bg);
+  color: var(--text);
+  width: min(500px, 46%);
+  position: absolute;
+  inset: 0 0 0 auto;
+  box-shadow: -14px 0 50px #0a394738;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none !important;
+  scroll-padding-top: 65px;
+  animation: sheetIn 0.48s var(--ease);
+}
+@keyframes cityIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sheetIn {
+  from {
+    opacity: 0.4;
+    transform: translateX(40px);
+  }
+}
+.sheetBar {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  height: 62px;
+  border-bottom: 1px solid var(--line);
+  z-index: 3;
+  padding: 0 18px;
+  justify-content: space-between;
+}
+.sheetBar button,
+.placesNav a,
+.recruitActions a,
+.shortcuts a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 620;
+  border-radius: 6px;
+}
+.sheetBar button:last-child {
+  width: 44px;
+  justify-content: center;
+}
+.placesNav {
+  gap: 4px 15px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  border-top: 1px solid var(--line);
+}
+.placesNav a:hover,
+.shortcuts a:hover {
+  color: var(--accent);
+}
+.chapter {
+  padding: 30px clamp(20px, 2.3vw, 36px) 54px;
+}
+.chapter .split,
+.chapter .cover,
+.chapter .badges,
+.chapter .skillBrowser {
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 22px;
+}
+.chapter section.wrap,
+.chapter .band,
+.chapter .wrap {
+  padding: 0;
+  width: 100%;
+  background: transparent;
+}
+.chapter h2 {
+  font-size: 35px;
+  letter-spacing: -0.04em;
+}
+.chapter h2 br {
+  display: none;
+}
+.chapter .timeline {
+  padding-left: 22px;
+}
+.chapter .timeline strong {
+  font-size: 21px;
+}
+.chapter .timeline ul {
+  padding-left: 15px;
+}
+.chapter p,
+.chapter .wrap p,
+.chapter .wrap ul {
+  font-size: 16px;
+  line-height: 1.58;
+}
+.chapter .wrap .lead {
+  font-size: 23px;
+  line-height: 1.28;
+}
+.chapter .wrap .symbols {
+  grid-template-columns: 1fr 1fr;
+  font-size: 14px;
+  gap: 0 12px;
+}
+.chapter .symbols li {
+  gap: 8px;
+  min-height: 62px;
+}
+.chapter .symbols img,
+.chapter .symbols svg {
+  width: 28px;
+  height: 28px;
+}
+.chapter .domains {
+  flex-direction: row;
+  gap: 4px;
+  margin-top: 20px;
+}
+.chapter .domains button {
+  padding: 8px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.chapter .domains svg {
+  display: none;
+}
+.chapter .award {
+  grid-template-columns: 1fr 25%;
+}
+.chapter .award h3 {
+  font-size: 21px;
+}
+.chapter .sectionTop {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.chapter blockquote {
+  font-size: 20px;
+  margin: 20px 0;
+}
+.chapter #contact form {
+  margin-top: 16px;
+}
+.chapter #contact .addresses {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.recruitActions,
+.directory a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.directory {
+  margin-top: 18px;
+}
+.directory a {
+  min-height: 82px;
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+}
+.directory a img {
+  width: 80px;
+  aspect-ratio: 1.4;
+  object-fit: cover;
+  height: auto;
+  border-radius: 8px;
+}
+.directory a svg {
+  margin-left: auto;
+  flex: none;
+}
+.directory b {
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  font-weight: 620;
+}
+.directory a:hover b {
+  color: var(--accent);
+}
+.directory small,
+.recruit > small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.recruit h2 {
+  margin: 12px 0 22px;
+  font-size: 44px;
+}
+.recruit p {
+  margin: 14px 0;
+}
+.recruit h3 {
+  font-size: 24px;
+}
+.recruitActions {
+  margin: 18px 0 30px;
+}
+.recruitActions a {
+  border: 1px solid var(--line);
+  padding: 0 18px;
+}
+.recruitActions a:first-child {
+  background: var(--text);
+  color: var(--bg);
+}
+.shortcuts {
+  margin-top: 25px;
+}
+.shortcuts a {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.shortcuts svg {
+  width: 17px;
+}
+
+.citySheet {
+  z-index: 3;
+}
+.sheetBar small {
+  font-weight: 570;
+  color: var(--muted);
+}
+.placesNav,
+.tourBar {
+  justify-content: space-between;
+}
+.tourBar {
+  min-height: 46px;
+  padding-inline: 18px;
+  font-size: 14px;
+  background: var(--tint);
+  color: var(--text);
+}
+.tourBar button,
+.tourBar a,
+.fullLink {
+  min-height: 44px;
+  gap: 4px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.fullLink {
+  margin-top: 12px;
+}
+.preview img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.branch {
+  margin-top: 20px;
+  gap: 18px;
+  font: 14px var(--mono);
+}
+.branch a {
+  padding: 8px 0;
+}
+.branch [aria-current] {
+  color: var(--accent);
+  border-bottom: 2px solid;
+}
+.timeline li::marker {
+  content: "+  ";
+  color: var(--accent);
+}
+.chapter #certifications {
+  margin-top: 46px;
+}
+.finder {
+  margin: auto;
+  width: min(540px, 92vw);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 17px;
+  box-shadow: var(--shadow);
+  animation: cityIn 0.32s var(--ease);
+}
+.finder::backdrop {
+  background: #03143287;
+  backdrop-filter: blur(5px);
+}
+.lookup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 44px;
+}
+.lookup input {
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  font-size: 16px;
+}
+.lookup:focus-within {
+  border-color: var(--accent);
+}
+.finder .lookup {
+  border-radius: 0;
+  min-height: 64px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.finder .results {
+  padding: 8px 20px 24px;
+  max-height: 52dvh;
+  overflow: auto;
+}
+.results :is(a, button) {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+  font-size: 17px;
+  line-height: 1.32;
+  font-weight: 615;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.results small,
+.blocks small,
+.streetsList small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 450;
+  margin-top: 4px;
+}
+.results :is(a, button):hover,
+.district a:hover,
+.district button:hover,
+.reader a:hover {
+  color: var(--accent);
+}
+.district {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  color: var(--text);
+  padding: 20px 5vw 88px;
+  outline: none !important;
+  overflow: auto;
+  animation: cityIn 0.48s var(--ease);
+}
+.hasSheet .district {
+  right: min(500px, 46%);
+  padding-inline: 3vw;
+}
+.districtTitle,
+.districtTop,
+.domainsFilter,
+.districtTop button,
+.streetsList a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.districtTop a,
+.districtTop button,
+.domainsFilter button {
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 44px;
+}
+.districtTitle {
+  margin-block: 16px;
+}
+.districtTitle h2 {
+  font-size: clamp(32px, 3.6vw, 68px);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+.domainsFilter {
+  justify-content: start;
+  gap: 24px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.domainsFilter button {
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.domainsFilter button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.8vw 1.6vw;
+}
+.blocks a,
+.streetsList a {
+  font-size: clamp(16px, 1.2vw, 24px);
+  font-weight: 640;
+  letter-spacing: -0.018em;
+  line-height: 1.25;
+}
+.blocks a {
+  text-align: center;
+}
+.tile {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background-image: url(/world/blocks.webp);
+  background-size: 400% 300%;
+  border-radius: 16px;
+  transition: transform 0.46s var(--ease);
+  background-repeat: no-repeat;
+}
+.blocks .tile {
+  margin: auto auto 14px;
+  width: min(100%, 16vw);
+}
+.blocks a:hover .tile {
+  transform: translateY(-6px);
+}
+.blocks [aria-current] .tile {
+  outline: 3px solid var(--accent);
+}
+.streetsList .tile {
+  width: 84px;
+  flex: none;
+  border-radius: 9px;
+}
+.streetsList a {
+  padding: 15px 4px;
+  border-bottom: 1px solid var(--line);
+  gap: 20px;
+  justify-content: start;
+}
+.streetsList svg {
+  margin-left: auto;
+  flex: none;
+}
+.hasSheet .blocks {
+  grid-template-columns: repeat(3, 1fr);
+}
+.hasSheet .districtTitle {
+  flex-wrap: wrap;
+}
+.hasSheet .blocks .tile {
+  width: min(100%, 160px);
+}
+.reader header,
+.reader nav {
+  gap: 22px;
+  flex-wrap: wrap;
+  text-transform: capitalize;
+  font-weight: 600;
+  margin-block: 28px;
+}
+.reader header a:first-child {
+  margin-right: auto;
+}
+.reader h1 {
+  margin-top: 78px;
+  font-size: clamp(40px, 5vw, 82px);
+}
+.reader > p {
+  font-size: 21px;
+  max-width: 56ch;
+}
+.reader .wrap {
+  width: 100%;
+  padding-block: 60px;
+  border-top: 1px solid var(--line);
+}
+.reader .results small {
+  max-width: 78ch;
+  font-size: 16px;
+}
+.reader .results {
+  margin-top: 24px;
+}
