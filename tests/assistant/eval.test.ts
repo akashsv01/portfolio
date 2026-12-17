@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { respond, type Turn } from "../../lib/assistant/engine";
+import { respond, isValidDestination, type Turn } from "../../lib/assistant/engine";
 import { cases, type Case } from "./cases";
+import { corpus } from "../../lib/assistant/corpus";
+import { tours } from "../../lib/world";
 
 /** Run a case: earlier turns become history carrying each reply's focus. */
 export function run(c: Case) {
@@ -28,7 +30,13 @@ export function check(c: Case): string[] {
     if (!ok) fails.push(`action ${c.action} missing (${r.actions.map((a) => a.type + ("id" in a ? ":" + a.id : "")).join(",")})`);
   }
   if (c.grounded !== undefined && r.grounded !== c.grounded) fails.push(`grounded ${r.grounded}`);
-  // Global invariants: actions must point at real destinations; no secrets.
+  // Validate each original case against the actual portfolio registries.
+  if (r.grounded && !/^(navigate|tour|thanks|greeting)/.test(r.intent) && !r.sources.length) fails.push("no evidence");
+  if (r.sources.some((id) => !corpus.docs.some((d) => d.id === id))) fails.push("unregistered source");
+  if (r.destinations.some((id) => !isValidDestination(id))) fails.push("unregistered destination");
+  if (r.actions.some((a) => (a.type === "go" && !isValidDestination(a.id)) || (a.type === "tour" && !tours[a.tour])))
+    fails.push("invalid action");
+  if (r.followUps.length > 2 || r.followUps.some((s) => c.turns.includes(s))) fails.push("repeated or excessive follow-ups");
   if (/gsk_|GROQ_API_KEY/.test(r.answer)) fails.push("leaked configuration");
   return fails;
 }

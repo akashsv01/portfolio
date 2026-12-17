@@ -1,0 +1,467 @@
+/* Shared type and navigation for the two maps and their exhibits. */
+:root {
+  --type-destination: clamp(44px, 4.15vw, 56px);
+  --type-project: clamp(36px, 3.55vw, 48px);
+  --type-section: clamp(28px, 2.4vw, 36px);
+  --type-exhibit: clamp(22px, 1.85vw, 28px);
+  --type-intro: clamp(18px, 1.48vw, 22px);
+  --type-body: clamp(16px, 1.2vw, 18px);
+  --type-nav: clamp(14px, 1.1vw, 16px);
+  --type-meta: clamp(13px, 0.96vw, 14px);
+}
+.world.v2 {
+  --nav: 72px;
+  --reserve: 136px;
+}
+.worldHeader {
+  z-index: 15;
+  gap: 16px;
+}
+.worldHeader nav {
+  padding-left: 1vw;
+  gap: clamp(14px, 1.65vw, 34px);
+}
+.worldActions .tourLink {
+  gap: 7px;
+  padding: 0 12px;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  min-height: 38px;
+  border-radius: 28px;
+}
+.worldActions .tourLink:hover,
+.worldActions .tourLink:focus-visible {
+  background: var(--btn);
+  color: var(--on);
+}
+.world.v2 .worldActions .recruitButton {
+  display: none;
+}
+.world.v2.away .worldActions .recruitButton {
+  display: flex;
+}
+.world.v2 .logo {
+  line-height: 0.9;
+}
+.world.v2 .worldHeader .portfolio-chat-root {
+  position: static;
+}
+.world.v2 .worldHeader .portfolio-chat-fab-btn.compact {
+  position: static;
+  gap: 4px;
+}
+.worldHeader .portfolio-chat-fab-btn.compact .orb {
+  width: 36px;
+  height: 40px;
+  animation: none;
+}
+.world.v2 .worldHeader .portfolio-chat-fab-btn.compact span {
+  font-size: 14px;
+  background: none;
+  box-shadow: none;
+  display: block;
+  padding: 0 7px 0 0;
+}
+.signature {
+  top: clamp(108px, 15.2vh, 18vh);
+}
+.signature h1 {
+  font-size: clamp(64px, min(5.55vw, 10.3vh), 96px);
+  letter-spacing: -0.068em;
+  line-height: 1;
+  font-weight: 715;
+}
+.signature .pitch {
+  max-width: clamp(325px, 27vw, 460px);
+  font-size: var(--type-intro);
+  line-height: 1.45;
+}
+.world.v2 .cta > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: var(--type-nav);
+  font-weight: 625;
+  padding: 0 clamp(18px, 1.6vw, 32px);
+  border-radius: 999px;
+  transition:
+    transform 0.23s,
+    box-shadow 0.23s;
+}
+.cta button {
+  background: var(--btn);
+  color: var(--on);
+}
+.world.v2 .cta a {
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, currentColor 52%, transparent);
+}
+.cta > *:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px #17295325;
+}
+.v2 .pin,
+.plate {
+  font:
+    625 var(--type-meta)/1.15 var(--font-dm-sans),
+    sans-serif;
+  letter-spacing: -0.01em;
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+.v2 .pin-education {
+  left: 88% !important;
+}
+.v2 .plate.yield:is(:focus-visible, .lit) {
+  pointer-events: auto;
+  opacity: 1;
+  z-index: 5;
+}
+.v2 .plate:not(.yield) {
+  transition:
+    box-shadow 0.2s,
+    background-color 0.2s,
+    opacity 0.24s;
+}
+.v2 .guideIntro,
+.v2 .tourDialogue {
+  align-items: center;
+}
+.v2 .portrait {
+  image-rendering: auto;
+  border-radius: 50%;
+}
+.v2 .guideIntro {
+  bottom: 5vh;
+  background: var(--panel);
+  box-shadow: 0 12px 36px #03224c25;
+  max-width: min(405px, 33vw);
+  padding: 17px 19px;
+  gap: 15px;
+}
+.guideIntro p,
+.tourDialogue .line,
+.chooserHead p {
+  font-size: 16px;
+}
+.guideIntro .portrait {
+  background: linear-gradient(145deg, #fbdb9d, #f7b84b);
+}
+.v2 .introActions {
+  flex-wrap: wrap;
+}
+.v2 .introActions button {
+  gap: 4px;
+  padding: 0 12px;
+  line-height: 1.2;
+}
+.v2 .cityTitle {
+  font-family: inherit;
+  top: clamp(18px, 4vh, 60px);
+  max-width: min(24vw, 300px);
+  pointer-events: none;
+  color: white;
+  text-shadow: 0 2px 8px #04193760;
+  transition: opacity 0.3s;
+}
+.v2 .cityTitle h2 {
+  font-size: var(--type-project);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.v2 .cityTitle small {
+  font: 600 12px/1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.v2 .cityTitle p {
+  font-size: 16px;
+  line-height: 1.45;
+  max-width: 23ch;
+  text-wrap: balance;
+}
+.scene-city .ocean {
+  background: linear-gradient(#71cce6, #1486ad 60%, #066696);
+}
+[data-theme="dark"] .scene-city .ocean {
+  background: linear-gradient(#183762, #092844 60%, #071934);
+}
+.v2 .cityFrame {
+  margin: 0;
+  mask: none;
+  isolation: isolate;
+}
+.v2 .cityFrame:after {
+  display: block;
+  background: radial-gradient(
+    ellipse 43% 55% at left top,
+    #032952be,
+    transparent 96%
+  );
+  opacity: 1;
+  transition: opacity 0.34s;
+}
+.v2 .cityFrame.moving:after,
+.v2[data-opening] .cityFrame:after,
+.v2.touring .cityFrame:after {
+  opacity: 0;
+}
+.v2[data-opening] :is(.mapDock, .cityTitle, .pin, .plate),
+.v2:is([data-tour="travelling"], [data-tour="arriving"])
+  :is(.pin, .plate, .cityTitle) {
+  opacity: 0;
+  pointer-events: none;
+}
+.v2 .tourTransfer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: radial-gradient(ellipse at center, #e4f8ffa6, #528dccbd);
+  backdrop-filter: blur(14px) saturate(1.3);
+  opacity: 0;
+  transition: opacity 0.175s ease-out;
+  pointer-events: none;
+}
+.v2 .tourTransfer.covered {
+  opacity: 1;
+}
+[data-theme="dark"] .v2 .tourTransfer {
+  background: radial-gradient(ellipse at center, #529dc66b, #051534bf);
+}
+.threshold {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #081934;
+  color: white;
+  border-radius: 12px;
+  min-height: 56px;
+  padding: 6px 7px 6px 18px;
+  box-shadow: 0 10px 30px #00112942;
+  animation: sheetIn 0.32s var(--ease);
+}
+.threshold button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-radius: 8px;
+  background: #ffdb93;
+  color: #081934;
+  font-weight: 650;
+  font-size: 14px;
+  padding: 12px;
+  white-space: nowrap;
+}
+.v2[data-opening] .viewfinder:before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 23%,
+    #03153160 81%,
+    #06163095
+  );
+  animation: approach 1.11s both;
+}
+@keyframes approach {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+    background-color: #0a1b3355;
+  }
+  58% {
+    background-color: transparent;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.v2 .tourDialogue {
+  z-index: 10;
+  max-height: 66dvh;
+  overflow: auto;
+  align-items: center;
+}
+.v2 .tourDialogue .say {
+  flex-wrap: wrap;
+  row-gap: 5px;
+  column-gap: 6px;
+}
+.v2 .tourDialogue .say button {
+  min-height: 40px;
+  padding: 0 12px;
+}
+.v2 .tourDialogue .line {
+  line-height: 1.41;
+}
+.v2 .tourDialogue.expanded {
+  box-shadow: 0 10px 45px #0005;
+  background: #0a1932;
+}
+.v2.inside.touring .interior,
+.v2.touring .sideSheet {
+  bottom: var(--reserve);
+}
+.v2.inside.touring .ocean {
+  background: #0a1932;
+}
+.v2.inside .tourDialogue {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  border-radius: 0;
+  background: #0a1932;
+  padding: 14px var(--pad);
+  height: var(--reserve);
+  box-shadow: none;
+  border-top: 1px solid #ffffff26;
+}
+.v2.inside .tourDialogue.expanded {
+  height: auto;
+  max-height: 65dvh;
+}
+.v2.inside .tourDialogue .talk {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 30px;
+  align-items: center;
+}
+.v2.inside .tourDialogue .who {
+  justify-content: flex-start;
+  gap: 20px;
+}
+.v2.inside .tourDialogue .line {
+  max-width: 72ch;
+  margin: 6px 0;
+}
+.v2.inside .tourDialogue .say {
+  grid-area: 1/2/4;
+  max-width: 38vw;
+  justify-content: flex-end;
+}
+.v2.inside .tourDialogue .dots {
+  margin: 0;
+}
+.v2.inside .moreControls {
+  grid-column: 1/-1;
+}
+.v2 .chooser {
+  z-index: 10;
+}
+.v2 .chooserHead h2 {
+  font-size: var(--type-section);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.v2 .routes b {
+  font-size: 18px;
+}
+.v2 .routes span {
+  font-size: 15px;
+}
+.v2 .routes em {
+  font-size: 13px;
+}
+.v2 .interior.painted {
+  background: var(--bg);
+  animation: studioIn 0.45s var(--ease) both;
+}
+@keyframes studioIn {
+  from {
+    clip-path: inset(15% 21% round 30%);
+    opacity: 0.16;
+  }
+  to {
+    clip-path: inset(0 round 0);
+    opacity: 1;
+  }
+}
+.v2 .studio .scene {
+  background: radial-gradient(
+    ellipse at 50% 58%,
+    #fff7e5,
+    #d6e2ee 74%,
+    #bfd0e1
+  );
+}
+[data-theme="dark"] .v2 .studio .scene {
+  background: radial-gradient(ellipse at 54% 54%, #123766, #050f28 82%);
+}
+.v2 .rundown h2 {
+  font-size: var(--type-project);
+  line-height: 1.05;
+  letter-spacing: -0.052em;
+}
+.v2 .rundown h3 {
+  font-size: var(--type-exhibit);
+  line-height: 1.18;
+}
+.v2 .segment p,
+.v2 .segment li,
+.v2 .segment dd {
+  font-size: var(--type-body);
+  line-height: 1.55;
+}
+.v2 .segment .nowShowing,
+.v2 .rundown small {
+  font-size: var(--type-meta);
+}
+.v2 .painted .interiorBar .where {
+  visibility: visible;
+  font-size: var(--type-meta);
+  letter-spacing: 0.005em;
+}
+.v2 :is(button, a, input, summary, select):focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--bg);
+}
+.world.v2 .viewfinder[inert] {
+  pointer-events: none;
+}
+.v2 .mapDock .mini {
+  width: 108px;
+  height: 64px;
+}
+.asv .answerSources {
+  margin: 8px 0 10px;
+  color: inherit;
+  font-size: 14px;
+}
+.asv .answerSources summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 6px 0;
+}
+.asv .answerSources :is(a, button) {
+  display: block;
+  text-align: left;
+  min-height: 32px;
+  padding: 6px 0;
+  color: inherit;
+  font-size: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.asv .answerSources :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

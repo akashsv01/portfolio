@@ -7,6 +7,7 @@ import { personal, experiences, education, aboutParagraphs } from "../data";
 import { studies, type Study } from "../studies";
 import { skillsNetworkGroups } from "../skills";
 import { certifications } from "../certifications";
+import { buildings, matchesSkill } from "../world";
 import { honors } from "../honors";
 import { testimonials } from "../../public/data/testimonials.json";
 
@@ -19,11 +20,11 @@ export type Entity = {
   /** world destination this entity lives at */
   destination: string;
 };
-export type Doc = { id: string; entity: string; title: string; text: string };
+export type Doc = { id: string; entity: string; title: string; text: string; keywords?: string };
 
 const lc = (s: string) => s.toLowerCase();
 const projectAliases: Record<string, string[]> = {
-  kickoff: ["kickoff", "kick off", "kickoff 26", "world cup app", "stadium"],
+  kickoff: ["kickoff", "kick off", "kick off 26", "kick-off26", "kickoff 26", "world cup app", "stadium"],
   tidewell: ["tide well", "tidewell", "marine station", "voice check-in"],
   omnipitch: ["omni pitch", "omnipitch", "broadcast studio", "football replay"],
   terp: ["terp planner", "terpplanner", "terp", "course planner", "planning office"],
@@ -34,7 +35,7 @@ const projectAliases: Record<string, string[]> = {
   biteright: ["bite right", "biteright", "restaurant", "food app"],
   "movie-mania": ["movie mania", "moviemania", "cinema", "movie booking"],
   "delightful-drips": ["delightful drips", "greenhouse", "irrigation", "drips"],
-  "traffic-signs": ["traffic sign", "traffic signs", "sign classifier", "traffic lab"],
+  "traffic-signs": ["traffic-sign", "traffic sign", "traffic signs", "sign classifier", "traffic lab"],
 };
 /** Plain-language topic words implied by each project's verified description. */
 const topics: Record<string, string> = {
@@ -90,7 +91,7 @@ export function buildCorpus() {
       id,
       type: "role",
       name: e.company + " " + e.role,
-      aliases: [lc(e.company), lc(e.role)].concat(e.company === "S&P Global" ? ["s&p", "s and p", "sp global", "s&p global"] : []),
+      aliases: [lc(e.company), lc(e.role)].concat(e.company === "S&P Global" ? ["s&p", "s & p", "s and p", "sp global", "s&p global", "s and p global"] : []),
       destination: "experience",
     });
     docs.push({ id: "doc:" + id, entity: id, title: e.company + " · " + e.role, text: [e.role, e.company, e.location, e.period, ...e.points].join(" ") });
@@ -103,7 +104,7 @@ export function buildCorpus() {
       name: e.role + ", " + e.company,
       aliases:
         e.id === "masters"
-          ? ["umd", "maryland", "university of maryland", "masters", "master's", "m.s.", "ms degree", "graduate school", "grad school"]
+          ? ["inst346", "course assistant", "umd", "maryland", "university of maryland", "masters", "master's", "m.s.", "ms degree", "graduate school", "grad school"]
           : ["vasavi", "osmania", "bachelor", "bachelors", "bachelor's", "b.e.", "undergrad", "undergraduate"],
       destination: "education",
     });
@@ -115,19 +116,23 @@ export function buildCorpus() {
       id,
       type: "project",
       name: p.name,
-      aliases: [lc(p.name), lc(p.repo), ...(projectAliases[p.slug] ?? [])],
+      aliases: [...new Set([lc(p.name), lc(p.repo), p.slug, ...buildings.filter((b) => b.slug === p.slug).map((b) => lc(b.site)), ...(projectAliases[p.slug] ?? [])])],
       destination: p.slug,
     });
     docs.push({
       id: "doc:" + id,
       entity: id,
       title: p.name,
-      text: [p.name, p.domain, topics[p.slug] ?? "", p.role, String(p.year), p.desc, p.problem, p.decision, p.contribution, p.outcome, p.skills.join(", "), ...p.flow.map(([a, b]) => a + ": " + b)].join(" "),
+      keywords: topics[p.slug],
+      text: [p.name, p.domain, p.role, String(p.year), p.desc, p.problem, p.decision, p.contribution, p.outcome, p.skills.join(", "), p.url, p.demo ?? "", ...p.flow.map(([a, b]) => a + ": " + b)].join(" "),
     });
   }
   const skillNames = new Set<string>([...skillsNetworkGroups.flatMap((g) => g.items), ...studies.flatMap((p) => p.skills)]);
+  docs.push({ id: "doc:skills", entity: "skills", title: "Technical skills", text: skillsNetworkGroups.map((g) => g.label + " — " + g.items.join(", ")).join(". ") });
   for (const s of skillNames) {
     const id = "skill:" + s;
+    const projects = studies.filter((p) => matchesSkill(p, s)).map((p) => p.name);
+    docs.push({ id: "doc:" + id, entity: id, title: s, text: projects.length ? s + " appears in " + projects.join(", ") + "." : s + " is listed as a skill." });
     entities.push({ id, type: "skill", name: s, aliases: [lc(s), ...(skillAliases[s] ?? [])], destination: "skills" });
   }
   for (const c of certifications) {
@@ -143,7 +148,7 @@ export function buildCorpus() {
   }
   for (const h of honors) {
     const id = "honor:" + h.id;
-    entities.push({ id, type: "honor", name: h.title, aliases: [lc(h.title)], destination: "honors" });
+    entities.push({ id, type: "honor", name: h.title, aliases: [lc(h.title), ...(h.id === "sih" ? ["smart india hackathon", "sih"] : h.id === "vce-gold-medal" ? ["gold medal", "gold medalist"] : h.id === "csi-volunteer" ? ["student volunteer", "csi volunteer"] : ["young leader"])], destination: "honors" });
     docs.push({ id: "doc:" + id, entity: id, title: h.title, text: [h.title, h.organization, h.dateLine, h.description].join(" ") });
   }
   for (const t of testimonials) {

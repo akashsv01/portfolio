@@ -1,19 +1,32 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import Image from "next/image";
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import Icon from "@/components/ui/Icon";
 import { studies, type Study } from "@/lib/studies";
-import { painted, type PaintedDestination, type HotspotKind } from "@/lib/destinations";
+import {
+  painted,
+  type PaintedDestination,
+  type HotspotKind,
+} from "@/lib/destinations";
 import { buildCity } from "@/lib/projectCity";
 import { drawGuide, facingFor, type Facing, type Pose } from "../engine/guide";
 import { useLatest } from "../engine/useLatest";
 
 const city = buildCity();
-export type Rect = { x: number; y: number; w: number; h: number };
 
 /** Shortest path on the studio floor graph (a handful of nodes). */
-function floorRoute(d: PaintedDestination, from: string, to: string): [number, number][] {
+function floorRoute(
+  d: PaintedDestination,
+  from: string,
+  to: string,
+): [number, number][] {
   const { nodes, edges } = d.floor;
   const prev = new Map<string, string>();
   const seen = new Set([from]);
@@ -31,12 +44,21 @@ function floorRoute(d: PaintedDestination, from: string, to: string): [number, n
     }
   }
   const path = [to];
-  while (path[0] !== from && prev.has(path[0])) path.unshift(prev.get(path[0])!);
+  while (path[0] !== from && prev.has(path[0]))
+    path.unshift(prev.get(path[0])!);
   return path.map((n) => nodes[n]);
 }
 
 /** Ambient life and the guide, drawn over the painting in its own pixels. */
-function AmbientLayer({ d, night, target }: { d: PaintedDestination; night: boolean; target: { stand: string; x: number; y: number; at: number } }) {
+function AmbientLayer({
+  d,
+  night,
+  target,
+}: {
+  d: PaintedDestination;
+  night: boolean;
+  target: { stand: string; x: number; y: number; at: number };
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const targetRef = useLatest(target);
   useEffect(() => {
@@ -58,8 +80,22 @@ function AmbientLayer({ d, night, target }: { d: PaintedDestination; night: bool
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
-    const players = Array.from({ length: 14 }, (_, k) => ({ u: ((k * 37) % 100) / 100, v: ((k * 53) % 100) / 100, team: k % 2, sp: 0.03 + ((k * 7) % 5) * 0.01, ph: k }));
-    const g = { x: d.floor.nodes.door[0], y: d.floor.nodes.door[1], node: "door", route: [] as [number, number][], facing: "nw" as Facing, arrivedAt: 0, seenAt: -1 };
+    const players = Array.from({ length: 14 }, (_, k) => ({
+      u: ((k * 37) % 100) / 100,
+      v: ((k * 53) % 100) / 100,
+      team: k % 2,
+      sp: 0.03 + ((k * 7) % 5) * 0.01,
+      ph: k,
+    }));
+    const g = {
+      x: d.floor.nodes.door[0],
+      y: d.floor.nodes.door[1],
+      node: "door",
+      route: [] as [number, number][],
+      facing: "nw" as Facing,
+      arrivedAt: 0,
+      seenAt: -1,
+    };
     const draw = (now: number) => {
       raf = 0;
       if (now - last < 30) {
@@ -106,7 +142,14 @@ function AmbientLayer({ d, night, target }: { d: PaintedDestination; night: bool
       } else {
         g.facing = facingFor(tg.x - g.x, tg.y - g.y, g.facing);
         const since = (now - g.arrivedAt) / 1000;
-        pose = tg.at === 0 ? (t < 2.2 ? "wave" : "idle") : since < 2.4 ? "point" : "idle";
+        pose =
+          tg.at === 0
+            ? t < 2.2
+              ? "wave"
+              : "idle"
+            : since < 2.4
+              ? "point"
+              : "idle";
       }
       const k = el.width / d.art.w;
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -114,7 +157,8 @@ function AmbientLayer({ d, night, target }: { d: PaintedDestination; night: bool
       c.setTransform(k, 0, 0, k, 0, 0);
       for (const a of d.ambient) {
         if (a.kind === "tally") {
-          if (Math.sin((t / a.period) * Math.PI * 2 + a.phase) <= -0.2) continue;
+          if (Math.sin((t / a.period) * Math.PI * 2 + a.phase) <= -0.2)
+            continue;
           c.fillStyle = "rgba(255,40,40,0.95)";
           c.fillRect(a.x - 2, a.y - 2, 4, 4);
           const gr = c.createRadialGradient(a.x, a.y, 0, a.x, a.y, 12);
@@ -135,11 +179,23 @@ function AmbientLayer({ d, night, target }: { d: PaintedDestination; night: bool
           const w = a.x1 - a.x0,
             h = a.y1 - a.y0;
           const pos = players.map((p) => ({
-            x: a.x0 + w * (0.08 + 0.84 * (0.5 + 0.45 * Math.sin(t * p.sp * 6 + p.ph * 1.7 + p.u * 6))),
-            y: a.y0 + h * (0.12 + 0.76 * (0.5 + 0.45 * Math.cos(t * p.sp * 5 + p.ph + p.v * 6))),
+            x:
+              a.x0 +
+              w *
+                (0.08 +
+                  0.84 *
+                    (0.5 +
+                      0.45 * Math.sin(t * p.sp * 6 + p.ph * 1.7 + p.u * 6))),
+            y:
+              a.y0 +
+              h *
+                (0.12 +
+                  0.76 *
+                    (0.5 + 0.45 * Math.cos(t * p.sp * 5 + p.ph + p.v * 6))),
             team: p.team,
           }));
-          const pass = ((Math.floor(t / 2.4) % pos.length) + pos.length) % pos.length;
+          const pass =
+            ((Math.floor(t / 2.4) % pos.length) + pos.length) % pos.length;
           const from = pos[pass],
             to = pos[(pass + 3) % pos.length];
           const u = (t % 2.4) / 2.4;
@@ -148,7 +204,10 @@ function AmbientLayer({ d, night, target }: { d: PaintedDestination; night: bool
           c.lineWidth = 1.4;
           c.beginPath();
           c.moveTo(from.x, from.y);
-          c.lineTo(from.x + (to.x - from.x) * Math.min(1, u * 1.6), from.y + (to.y - from.y) * Math.min(1, u * 1.6));
+          c.lineTo(
+            from.x + (to.x - from.x) * Math.min(1, u * 1.6),
+            from.y + (to.y - from.y) * Math.min(1, u * 1.6),
+          );
           c.stroke();
           c.setLineDash([]);
           for (const p of pos) {
@@ -158,8 +217,13 @@ function AmbientLayer({ d, night, target }: { d: PaintedDestination; night: bool
             c.fillRect(p.x - 1, p.y - 1, 2, 2);
           }
         } else if (a.kind === "flicker") {
-          const n = Math.sin(t * (1.3 + a.seed * 0.37) + a.seed * 9) * Math.sin(t * 0.7 + a.seed);
-          c.fillStyle = n > 0 ? `rgba(255,255,255,${n * 0.14})` : `rgba(0,10,40,${-n * 0.18})`;
+          const n =
+            Math.sin(t * (1.3 + a.seed * 0.37) + a.seed * 9) *
+            Math.sin(t * 0.7 + a.seed);
+          c.fillStyle =
+            n > 0
+              ? `rgba(255,255,255,${n * 0.14})`
+              : `rgba(0,10,40,${-n * 0.18})`;
           c.fillRect(a.x0, a.y0, a.x1 - a.x0, a.y1 - a.y0);
         } else if (a.kind === "wave") {
           c.fillStyle = "rgba(4,24,30,0.85)";
@@ -168,12 +232,31 @@ function AmbientLayer({ d, night, target }: { d: PaintedDestination; night: bool
           const bars = 14,
             bw = (a.x1 - a.x0) / bars;
           for (let i = 0; i < bars; i++) {
-            const hgt = (0.2 + 0.8 * Math.abs(Math.sin(t * 6 + i * 0.9) * Math.sin(t * 2.3 + i))) * (a.y1 - a.y0 - 4);
-            c.fillRect(a.x0 + i * bw + 1, (a.y0 + a.y1) / 2 - hgt / 2, bw - 2, hgt);
+            const hgt =
+              (0.2 +
+                0.8 *
+                  Math.abs(Math.sin(t * 6 + i * 0.9) * Math.sin(t * 2.3 + i))) *
+              (a.y1 - a.y0 - 4);
+            c.fillRect(
+              a.x0 + i * bw + 1,
+              (a.y0 + a.y1) / 2 - hgt / 2,
+              bw - 2,
+              hgt,
+            );
           }
         }
       }
-      drawGuide(c, g.x, g.y, d.guide.height, g.facing, pose, Math.floor(clock * 9), night, 0.6);
+      drawGuide(
+        c,
+        g.x,
+        g.y,
+        d.guide.height,
+        g.facing,
+        pose,
+        Math.floor(clock * 9),
+        night,
+        0.6,
+      );
       if (visible && !document.hidden) raf = requestAnimationFrame(draw);
     };
     const io = new IntersectionObserver(([e]) => {
@@ -197,18 +280,36 @@ function FlowDiagram({ p }: { p: Study }) {
   const n = p.flow.length;
   return (
     <div className="flowDiagram">
-      <svg viewBox={`0 0 ${n * 120} 80`} role="img" aria-label={"Architecture: " + p.flow.map((f) => f[0]).join(" to ")}>
+      <svg
+        viewBox={`0 0 ${n * 120} 80`}
+        role="img"
+        aria-label={"Architecture: " + p.flow.map((f) => f[0]).join(" to ")}
+      >
         {p.flow.map(([title], i) => (
           <g key={title}>
             {i < n - 1 && (
               <>
-                <line x1={i * 120 + 98} y1="40" x2={i * 120 + 126} y2="40" className="wire" />
+                <line
+                  x1={i * 120 + 98}
+                  y1="40"
+                  x2={i * 120 + 126}
+                  y2="40"
+                  className="wire"
+                />
                 <circle r="3.5" className="packet">
-                  <animateMotion dur="1.6s" begin={i * 0.4 + "s"} repeatCount="indefinite" path={`M${i * 120 + 98},40 L${i * 120 + 126},40`} />
+                  <animateMotion
+                    dur="1.6s"
+                    begin={i * 0.4 + "s"}
+                    repeatCount="indefinite"
+                    path={`M${i * 120 + 98},40 L${i * 120 + 126},40`}
+                  />
                 </circle>
               </>
             )}
-            <g className={"node" + (i === step ? " on" : "")} onClick={() => setStep(i)}>
+            <g
+              className={"node" + (i === step ? " on" : "")}
+              onClick={() => setStep(i)}
+            >
               <rect x={i * 120 + 6} y="14" width="92" height="52" rx="8" />
               <text x={i * 120 + 52} y="35" textAnchor="middle" className="num">
                 {String(i + 1).padStart(2, "0")}
@@ -262,8 +363,28 @@ function Segment({ p, id }: { p: Study; id: HotspotKind }) {
       return (
         <>
           <figure className="evidence onAir">
-            {p.screen ? <Image src={p.screen} alt={(p.caption ?? p.name) + " screen"} width={640} height={400} unoptimized /> : <Image src={p.image} alt="" width={640} height={426} unoptimized />}
-            <figcaption>{p.screen ? "Real product screen · " + p.caption : "Concept illustration, not a product screen"}</figcaption>
+            {p.screen ? (
+              <Image
+                src={p.screen}
+                alt={(p.caption ?? p.name) + " screen"}
+                width={640}
+                height={400}
+                unoptimized
+              />
+            ) : (
+              <Image
+                src={p.image}
+                alt=""
+                width={640}
+                height={426}
+                unoptimized
+              />
+            )}
+            <figcaption>
+              {p.screen
+                ? "Real product screen · " + p.caption
+                : "Concept illustration, not a product screen"}
+            </figcaption>
           </figure>
           {p.demo && (
             <a className="inline" href={p.demo} target="_blank" rel="noopener">
@@ -323,49 +444,38 @@ function Segment({ p, id }: { p: Study; id: HotspotKind }) {
   }
 }
 
-export function PaintedInterior({ slug, night, onBack, from }: { slug: string; night: boolean; onBack: () => void; from?: Rect | null }) {
+export function PaintedInterior({
+  slug,
+  night,
+  onBack,
+}: {
+  slug: string;
+  night: boolean;
+  onBack: () => void;
+}) {
   const d = painted[slug];
   const p = studies.find((s) => s.slug === slug)!;
   const site = city.buildings.find((b) => b.slug === slug);
   const [sel, setSel] = useState<HotspotKind>("desk");
   const [hover, setHover] = useState<HotspotKind | null>(null);
-  const [seen, setSeen] = useState<Set<HotspotKind>>(() => new Set<HotspotKind>(["desk"]));
-  const [target, setTarget] = useState({ stand: "door", x: d.hotspots[0].x, y: d.hotspots[0].y, at: 0 });
+  const [seen, setSeen] = useState<Set<HotspotKind>>(
+    () => new Set<HotspotKind>(["desk"]),
+  );
+  const [target, setTarget] = useState({
+    stand: "door",
+    x: d.hotspots[0].x,
+    y: d.hotspots[0].y,
+    at: 0,
+  });
   const [phase, setPhase] = useState<"start" | "open">("start");
   const ref = useRef<HTMLElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
 
-  // Entrance: the cutaway grows out of the building's place in Project City.
+  // The live city handles the approach. Reveal the studio directly in place.
   useLayoutEffect(() => {
-    const el = frame.current;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (el && from && !reduce) {
-      const r = el.getBoundingClientRect();
-      const k = r.width / d.art.w;
-      const sx = d.shell.x * k,
-        sy = d.shell.y * k,
-        sw = d.shell.w * k;
-      const s = from.w / sw;
-      el.style.transition = "none";
-      el.style.transformOrigin = "0 0";
-      el.style.transform = `translate(${from.x - r.left - sx * s}px, ${from.y - r.top - sy * s}px) scale(${s})`;
-    }
     ref.current?.focus({ preventScroll: true });
-    let id2 = 0;
-    const id = requestAnimationFrame(() => {
-      id2 = requestAnimationFrame(() => {
-        if (el) {
-          el.style.transition = "";
-          el.style.transform = "";
-        }
-        setPhase("open");
-      });
-    });
-    return () => {
-      cancelAnimationFrame(id);
-      cancelAnimationFrame(id2);
-    };
-  }, [d, from]);
+    const id = requestAnimationFrame(() => setPhase("open"));
+    return () => cancelAnimationFrame(id);
+  }, [d]);
 
   const order = studies.map((s) => s.slug);
   const idx = order.indexOf(slug);
@@ -385,39 +495,80 @@ export function PaintedInterior({ slug, night, onBack, from }: { slug: string; n
     "--fy": (current.y / d.art.h) * 100 + "%",
   } as CSSProperties;
   return (
-    <article ref={ref} className={"interior painted " + phase + (target.at ? " engaged" : "") + (from ? " fromCity" : "")} style={style} tabIndex={-1} aria-label={p.name + " · " + d.room}>
+    <article
+      ref={ref}
+      className={"interior painted " + phase + (target.at ? " engaged" : "")}
+      style={style}
+      tabIndex={-1}
+      aria-label={p.name + " · " + d.room}
+    >
       <div className="interiorBar">
         <button onClick={onBack}>
           <ChevronLeft size={18} />
           Project City
         </button>
         <span className="where">
-          {site?.quarter} · {site?.name}
+          Akash World / Project City / {p.name} / {current.title}
         </span>
         <nav aria-label="Neighbouring buildings">
-          <a href={"#" + prev.slug} aria-label={"Previous building: " + prev.name}>
+          <a
+            href={"#" + prev.slug}
+            aria-label={"Previous building: " + prev.name}
+          >
             <ChevronLeft size={17} />
           </a>
           <a href={"#" + next.slug}>
             {next.name} <ChevronRight size={17} />
           </a>
         </nav>
-        <button className="closeRoom" aria-label="Leave building" onClick={onBack}>
+        <button
+          className="closeRoom"
+          aria-label="Leave building"
+          onClick={onBack}
+        >
           <X size={19} />
         </button>
       </div>
       <div className="studio">
         <div className="scene">
-          <div className="frame" ref={frame} style={{ aspectRatio: d.art.w + " / " + d.art.h }}>
+          <div
+            className="frame"
+            style={{ aspectRatio: d.art.w + " / " + d.art.h }}
+          >
             <div className="lens">
               <picture>
-                <source media="(max-width: 900px)" srcSet={night ? d.art.small.night : d.art.small.day} />
-                <img className="art" src={night ? d.art.night : d.art.day} alt={"Cutaway of the " + d.room + ": " + d.hotspots.map((h) => h.object.toLowerCase()).join(", ")} width={d.art.w} height={d.art.h} />
+                <source
+                  media="(max-width: 900px)"
+                  srcSet={night ? d.art.small.night : d.art.small.day}
+                />
+                <img
+                  className="art"
+                  src={night ? d.art.night : d.art.day}
+                  alt={
+                    "Cutaway of the " +
+                    d.room +
+                    ": " +
+                    d.hotspots.map((h) => h.object.toLowerCase()).join(", ")
+                  }
+                  width={d.art.w}
+                  height={d.art.h}
+                />
               </picture>
               <AmbientLayer d={d} night={night} target={target} />
-              <svg className="objects" viewBox={`0 0 ${d.art.w} ${d.art.h}`} aria-label="Exhibits in the studio" role="group">
+              <svg
+                className="objects"
+                viewBox={`0 0 ${d.art.w} ${d.art.h}`}
+                aria-label="Exhibits in the studio"
+                role="group"
+              >
                 <defs>
-                  <filter id="objGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <filter
+                    id="objGlow"
+                    x="-20%"
+                    y="-20%"
+                    width="140%"
+                    height="140%"
+                  >
                     <feGaussianBlur stdDeviation="6" />
                   </filter>
                 </defs>
@@ -426,7 +577,11 @@ export function PaintedInterior({ slug, night, onBack, from }: { slug: string; n
                   return (
                     <g
                       key={h.id}
-                      className={"obj" + (lit === h.id ? " lit" : "") + (sel === h.id ? " sel" : "")}
+                      className={
+                        "obj" +
+                        (lit === h.id ? " lit" : "") +
+                        (sel === h.id ? " sel" : "")
+                      }
                       role="button"
                       tabIndex={0}
                       aria-pressed={sel === h.id}
@@ -443,9 +598,15 @@ export function PaintedInterior({ slug, night, onBack, from }: { slug: string; n
                         }
                       }}
                     >
-                      <polygon points={pts} className="halo" filter="url(#objGlow)" />
+                      <polygon
+                        points={pts}
+                        className="halo"
+                        filter="url(#objGlow)"
+                      />
                       <polygon points={pts} className="edge" />
-                      {!seen.has(h.id) && <circle cx={h.x} cy={h.y} r="5" className="hint" />}
+                      {!seen.has(h.id) && (
+                        <circle cx={h.x} cy={h.y} r="5" className="hint" />
+                      )}
                     </g>
                   );
                 })}
@@ -454,7 +615,12 @@ export function PaintedInterior({ slug, night, onBack, from }: { slug: string; n
                 <span
                   key={h.id}
                   className={"objLabel" + (lit === h.id ? " show" : "")}
-                  style={{ left: (h.x / d.art.w) * 100 + "%", top: (Math.min(...h.area.map((q) => q[1])) / d.art.h) * 100 + "%" }}
+                  style={{
+                    left: (h.x / d.art.w) * 100 + "%",
+                    top:
+                      (Math.min(...h.area.map((q) => q[1])) / d.art.h) * 100 +
+                      "%",
+                  }}
                   aria-hidden="true"
                 >
                   {h.object}
@@ -486,7 +652,10 @@ export function PaintedInterior({ slug, night, onBack, from }: { slug: string; n
             <ol>
               {d.hotspots.map((h, k) => (
                 <li key={h.id}>
-                  <button aria-current={sel === h.id ? "true" : undefined} onClick={(e) => choose(h.id, e.timeStamp)}>
+                  <button
+                    aria-current={sel === h.id ? "true" : undefined}
+                    onClick={(e) => choose(h.id, e.timeStamp)}
+                  >
                     <span>{String(k + 1).padStart(2, "0")}</span>
                     <b>{h.title}</b>
                     <em>{h.object}</em>

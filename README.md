@@ -1,5 +1,7 @@
 # Akash S Vora — Portfolio
 
+The [development handover](docs/DEVELOPMENT_HANDOVER.md) covers the two maps, twelve buildings, professional exhibits, tour state, local assistant, artwork tools and production checks. See the [design review](docs/design-v4/README.md) for the original audit and [verification report](docs/design-v4/results.md) for the current limits. For a preview without external model calls, set `ASV_OFFLINE=1` in the server environment.
+
 Personal portfolio site: Akash World is an illustrated island with a career archive, technology explorer, engineering case studies, a portfolio guide and a [direct recruiter view](http://localhost:3000/recruiter). Built with [Next.js](https://nextjs.org) (App Router), React, TypeScript, and Tailwind CSS.
 
 ## Run locally

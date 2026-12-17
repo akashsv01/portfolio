@@ -12,7 +12,8 @@ const { chromium, devices } = require("playwright");
 
 const BASE = `http://127.0.0.1:${process.env.PORT ?? 3042}`;
 let browser;
-before(async () => (browser = await chromium.launch()));
+before(async () => (browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL})));
+test.afterEach(async () => { for(const ctx of browser.contexts()) await ctx.close() });
 after(async () => browser?.close());
 
 async function page(opts = {}) {
@@ -74,16 +75,15 @@ test("C · guided tour: guide travels, camera is free mid-walk, pause and skip w
   await p.getByRole("button", { name: /^Island tour/ }).click();
   assert.equal((await state(p)).tour, "travelling");
   const a = await transform(p, ".terrain");
-  await p.waitForTimeout(700);
+  await p.getByRole("button", { name: /^Pause$/ }).waitFor();
   // manual drag during travel
   await p.mouse.move(700, 400);
   await p.mouse.down();
   await p.mouse.move(500, 300, { steps: 6 });
   await p.mouse.up();
-  await p.waitForTimeout(300);
+  await p.getByRole("button", { name: "Follow the guide" }).waitFor({timeout:2000});
   assert.notEqual(await transform(p, ".terrain"), a);
   assert.equal(await p.getByRole("button", { name: "Follow the guide" }).count() > 0, true, "recenter offered after manual move");
-  await p.getByRole("button", { name: "More" }).click();
   await p.getByRole("button", { name: /^Pause$/ }).click();
   assert.equal((await state(p)).tour, "paused");
   await p.getByRole("button", { name: /Keep walking/ }).click();

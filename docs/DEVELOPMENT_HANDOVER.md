@@ -1,6 +1,65 @@
-# Akash World — development handover
+# Akash World development handover
 
-Last updated: December 15, 2026 (slice refinement round 2). Committed on branch `main-g6b362` at the owner's request; **not pushed or deployed**.
+## 16 December 2026 · World, journey and concierge
+
+Starting checkpoint `c23ab88e4f674249de8787d53fe7fc3081f4da07` on `main-g6b362`. The working tree was clean at the audit. The changes from this pass remain local. No new checkpoint, push, deployment or paid calls. Keep the approved 17 November PDF. Its SHA-256 digest matches `public/resume.pdf` byte for byte. See [public repository review](github-audit.md), [prioritized audit and concept boards](design-v4/README.md) and [test results and open work](design-v4/results.md). The archived notes at the end describe an earlier slice.
+
+### Visitor experience
+
+- A first visit offers a guided route and free exploration. The header always offers tours, including from a building. Pick Island tour for the six-stop overview. The ending and the refreshed Contact page both offer replay. Recruiter view and the standalone `/recruiter` route give direct access to professional information. The résumé is a static PDF. This implementation requires no database.
+- The island and Project City are two illustrated environments. The camera, actor and journey code work in map coordinates. Individual building art, lighting, moving water, vehicles, residents and a guide give depth on a 2D canvas. This is a constrained, illustrated camera. There is no arbitrary 3D orbit.
+- The seven professional destinations use district close-ups and interactive exhibits. Project City has twelve buildings. OmniPitch retains the painted studio, six object interactions and the supplied Azure link. The other projects use an annotated product or system study with project-specific steps. Product captures and conceptual illustrations have separate captions. They share layouts. Unique painted interiors for all destinations remain an art task.
+
+### Files to start with
+
+| Change | Files and constraints |
+| --- | --- |
+| Update career information | `lib/data.ts` and `public/resume.pdf`. Keep role IDs stable. Match experience numbers to their original job. |
+| Edit a project | `lib/studies.ts` drives reading pages and exhibits. Check `lib/assistant/projects.ts` and the source records for changed facts. Use stable slugs. Check the sitemap, recruiter route and live URL. |
+| Place a building | `scripts/art/headland.json` contains footprints, shore, connected street lines, entries and the plaza. `lib/projectCity.ts` maps slugs to sprite cells and names. Update both paired atlases and the roof clearance in `components/world/city/ProjectCity.tsx`. Match labels to the taller outline. Rebuild the two bay textures with `npm run art:city`. |
+| Update terrain or guide | `lib/islandNav.ts`, `components/world/engine/{camera,guide,walker,debugPaths}.ts`. Open `/?paths=1` in development to check registration. Inspect the pose sheets in `docs/design-v4`. |
+| Change the itinerary | `lib/world.ts`, `components/world/tour/{journey,controller,progress,useTour}.ts` and `TourDock.tsx`. A short walk can have a departure and an approach separated by a visual cut. Manual pan overrides camera tracking until the visitor asks to follow. |
+| Add a room or workflow | `components/world/interiors/` contains the painted studio, district scenes, project scenes and workflow controls. `World.tsx` owns routes and overlays. `useDoor.ts` owns cancellable free-exploration approaches. |
+| Style | `app/world.css` imports the map layers. The last three stylesheets are `destinations.css`, `coastal.css` and `coastal-mobile.css`. Use the fluid type tokens. Keep island pins separate from the text gradient. |
+| Change a concierge answer | `lib/assistant` resolves references, retrieves verified facts and validates action IDs. `app/api/chat` validates the request and selects the optional provider. `components/chat/PortfolioChat.tsx` presents the answer and sources. Missing evidence calls for an explicit limitation. |
+
+Tour progress lives in session storage under `asv-tour-v3`. This restores a refresh in the same tab. New tabs do not share a durable user account. Resume intentions, completed routes and intro dismissal have distinct lifetimes. Camera snapshots use `asv-camera-v4`. Keep migrations and corrupt-state tests when changing either format.
+
+### Local verification in PowerShell
+
+Use the locked development dependencies. Set the offline switch before starting a preview or running integration tests. Development defaults to local answers. A production build with an existing Groq key can contact the provider unless explicitly disabled. No provider credential is needed for the offline site.
+
+```powershell
+npm ci
+$env:ASV_OFFLINE = "1"
+npm run dev
+```
+
+For a release check, run these commands from the repository. Use a second shell for browser checks after the production server is listening.
+
+```powershell
+$env:ASV_OFFLINE = "1"
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+npm run start -- -H 127.0.0.1 -p 3042
+```
+
+```powershell
+$env:PORT = "3042"
+$env:BROWSER_CHANNEL = "chrome"
+npm run test:smoke
+npm run test:e2e
+```
+
+Chrome is the locally installed test browser. With Playwright Chromium installed, leave BROWSER_CHANNEL unset. The live concierge probe is deliberately separate from the default suite. Verify usage authorization and cost before running it.
+
+---
+
+## Historical handover · 15 December 2026
+
+The following notes preserve the previous implementation and its known issues for comparison. The December 16 section and test report supersede its status and commands.
 
 ## Product vision
 

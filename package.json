@@ -9,6 +9,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test tests/navigation/*.test.ts tests/tour/*.test.ts tests/assistant/*.test.ts tests/exhibits/*.test.tsx",
+    "test:e2e": "node --test --test-concurrency=1 --test-timeout=65000 tests/e2e/*.test.mjs",
+    "art:city": "node scripts/art/coast.cjs",
     "test:assistant": "tsx --test tests/assistant/*.test.ts",
     "test:smoke": "node --test tests/world.test.mjs"
   },
@@ -29,12 +32,16 @@
     "vanilla-tilt": "^1.8.1"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "axe-core": "^4.14.1",
     "eslint": "^9",
     "eslint-config-next": "16.2.2",
+    "playwright": "^1.61.1",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
     "typescript": "^5"

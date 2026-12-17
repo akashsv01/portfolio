@@ -4,7 +4,8 @@ import { memo, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { places, height, width } from "@/lib/world";
 import { islandOccluders } from "@/lib/islandNav";
-import { doors } from "../scene/coordinates";
+import { islandNodes as doors } from "@/lib/islandNav";
+import { debugPaths } from "../engine/debugPaths";
 import { DistrictIcon } from "../MapScene";
 import type { WorldCamera, Fit } from "../engine/camera";
 import { drawGuide } from "../engine/guide";
@@ -15,20 +16,45 @@ const LivingScene = dynamic(() => import("../scene/LivingScene"), {
   ssr: false,
 });
 
+const compactArt =
+  "(max-width:900px),(max-width:1149px) and (max-aspect-ratio:5/4)";
+
+// Match the head preload and CSS on the very first effect. The React theme
+// observer may still be hydrating, especially on a dark-mode phone.
+function watchPainting(image: HTMLImageElement) {
+  const media = matchMedia(compactArt);
+  const update = () => {
+    const tone =
+      document.documentElement.dataset.theme === "dark" ? "night" : "day";
+    image.src = "/world/" + tone + (media.matches ? "-small" : "") + ".webp";
+  };
+  update();
+  media.addEventListener("change", update);
+  return () => {
+    media.removeEventListener("change", update);
+    image.onload = image.onerror = null;
+  };
+}
+
 export const isPhone = (w: number, h: number) =>
   w <= 900 || (w < 1150 && (h <= 370 || h > w * 0.75));
 /** Island framing: right/bottom aligned rest view, uniform scale. */
 export const fitIsland: Fit = (w, h) => {
   if (isPhone(w, h)) {
-    const s = (w * 1.31) / width;
+    const s = Math.max((w * 1.31) / width, h / height);
     return {
       s,
-      home: { x: width - w / 2 / s, y: height / 2, z: 1 },
+      home: {
+        x: Math.min(width - w / 2 / s, Math.max(785, width - w / 2 / s - 6)),
+        y: height / 2,
+        z: 1,
+      },
       minZ: 1,
       maxZ: 2.6,
     };
   }
-  const s = Math.max(w / width, (h * 0.92) / height);
+  // Preserve the clear western sky for the headline on taller desktops.
+  const s = w / width;
   return {
     s,
     home: { x: width - w / 2 / s, y: height - h / 2 / s, z: 1 },
@@ -61,15 +87,15 @@ function Actors({ cam, night }: { cam: WorldCamera; night: boolean }) {
     if (!el) return;
     const c = el.getContext("2d");
     if (!c) return;
-    const small = matchMedia(
-      "(max-width:900px),(max-width:1149px) and (max-aspect-ratio:5/4)",
-    ).matches;
     const art = new Image();
-    art.src = "/world/" + (night ? "night" : "day") + (small ? "-small" : "") + ".webp";
+    const unwatch = watchPainting(art);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     let raf = 0,
+      visible = true,
       last = performance.now();
+    let previous = "";
     const fit = () => {
+      previous = "";
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       el.width = Math.round(el.clientWidth * dpr);
       el.height = Math.round(el.clientHeight * dpr);
@@ -83,6 +109,29 @@ function Actors({ cam, night }: { cam: WorldCamera; night: boolean }) {
       last = now;
       if (guide.scene === "island") stepGuide(reduce.matches ? 0 : dt, false);
       const m = camRef.current.metrics;
+      const view = camRef.current.getView();
+      if (!guide.moving && m) {
+        const key = [
+          view.x,
+          view.y,
+          view.z,
+          m.s,
+          guide.scene,
+          guide.visible,
+          guide.alpha,
+          guide.x,
+          guide.y,
+          guide.pose,
+          guide.facing,
+          guide.frame,
+          art.complete,
+        ].join("/");
+        if (previous === key) {
+          if (!document.hidden && visible) raf = requestAnimationFrame(frame);
+          return;
+        }
+        previous = key;
+      } else previous = "";
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, el.width, el.height);
       if (m && guide.scene === "island" && guide.visible) {
@@ -98,7 +147,17 @@ function Actors({ cam, night }: { cam: WorldCamera; night: boolean }) {
           dpr * (el.clientHeight / 2 - v.y * sz),
         );
         c.globalAlpha = guide.alpha;
-        drawGuide(c, guide.x, guide.y, 24, guide.facing, guide.pose, guide.frame, night, 0.9);
+        drawGuide(
+          c,
+          guide.x,
+          guide.y,
+          Math.max(31, (guide.moving ? 50 : 36) / sz),
+          guide.facing,
+          guide.pose,
+          guide.frame,
+          night,
+          0.9,
+        );
         c.globalAlpha = 1;
         // Redraw painted occluders over the guide when it walks behind them.
         if (art.complete && art.naturalWidth)
@@ -111,9 +170,13 @@ function Actors({ cam, night }: { cam: WorldCamera; night: boolean }) {
             if (guide.x < gx0 - 12 || guide.x > gx1 + 12) continue;
             c.save();
             c.beginPath();
-            o.poly.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y)));
+            o.poly.forEach(([x, y], k) =>
+              k ? c.lineTo(x, y) : c.moveTo(x, y),
+            );
             c.closePath();
             c.clip();
+            // Keep a visible silhouette through foreground foliage.
+            c.globalAlpha = 0.46;
             const kx = art.naturalWidth / width,
               ky = art.naturalHeight / height;
             const y0 = Math.min(...ys);
@@ -130,20 +193,28 @@ function Actors({ cam, night }: { cam: WorldCamera; night: boolean }) {
             );
             c.restore();
           }
+        if (process.env.NODE_ENV === "development") debugPaths(c, false);
       }
-      if (!document.hidden) raf = requestAnimationFrame(frame);
+      if (!document.hidden && visible) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     const vis = () => {
-      if (!document.hidden && !raf) {
+      if (visible && !document.hidden && !raf) {
         last = performance.now();
         raf = requestAnimationFrame(frame);
       }
     };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      vis();
+    });
+    io.observe(el);
     document.addEventListener("visibilitychange", vis);
     return () => {
       cancelAnimationFrame(raf);
+      unwatch();
       ro.disconnect();
+      io.disconnect();
       document.removeEventListener("visibilitychange", vis);
     };
   }, [night, camRef]);
@@ -151,6 +222,7 @@ function Actors({ cam, night }: { cam: WorldCamera; night: boolean }) {
 }
 
 type Props = {
+  inactive?: boolean;
   cam: WorldCamera;
   active?: string;
   hot: string;
@@ -159,13 +231,22 @@ type Props = {
   night: boolean;
   onEnter: (id: string, from?: { x: number; y: number }) => void;
 };
-function IslandScene({ cam, active, hot, hover, paused, night, onEnter }: Props) {
+function IslandScene({
+  inactive,
+  cam,
+  active,
+  hot,
+  hover,
+  paused,
+  night,
+  onEnter,
+}: Props) {
   const [failed, mark] = useState(false);
   useEffect(() => {
     const img = new Image();
     img.onload = () => mark(false);
     img.onerror = () => mark(true);
-    img.src = "/world/" + (night ? "night" : "day") + ".webp";
+    return watchPainting(img);
   }, [night]);
   const s = cam.metrics?.s ?? 0;
   const moving = cam.snap.moving;
@@ -173,6 +254,7 @@ function IslandScene({ cam, active, hot, hover, paused, night, onEnter }: Props)
   return (
     <div
       className={"viewfinder" + (moving ? " moving" : "")}
+      inert={inactive}
       role="region"
       aria-label="Island map. Drag or use arrow keys to move, plus and minus to zoom, 0 to reset."
       ref={cam.setFrame}
@@ -210,7 +292,13 @@ function IslandScene({ cam, active, hot, hover, paused, night, onEnter }: Props)
                 aria-hidden="true"
                 className="doorRing"
               >
-                <ellipse rx="13" ry="5" fill="#1268dd70" stroke="#fff" strokeWidth="1.7" />
+                <ellipse
+                  rx="13"
+                  ry="5"
+                  fill="#1268dd70"
+                  stroke="#fff"
+                  strokeWidth="1.7"
+                />
                 <ellipse rx="7" ry="2.8" fill="#8dffff" />
               </g>
             )}
@@ -219,7 +307,9 @@ function IslandScene({ cam, active, hot, hover, paused, night, onEnter }: Props)
                 key={p.id}
                 href={"#" + p.id}
                 className={
-                  "lot" + (hot === p.id ? " lit" : "") + (active === p.id ? " selected" : "")
+                  "lot" +
+                  (hot === p.id ? " lit" : "") +
+                  (active === p.id ? " selected" : "")
                 }
                 aria-label={p.name + " · " + p.site}
                 onClick={(e) => {
@@ -230,7 +320,14 @@ function IslandScene({ cam, active, hot, hover, paused, night, onEnter }: Props)
                   if (e.pointerType === "mouse" && !moving) hover(p.id);
                 }}
                 onPointerLeave={() => hover("")}
-                onFocus={() => hover(p.id)}
+                onFocus={(e) => {
+                  hover(p.id);
+                  if (
+                    e.currentTarget.matches(":focus-visible") &&
+                    cam.snap.z > 1.06
+                  )
+                    cam.focus(p.x, p.y);
+                }}
                 onBlur={() => hover("")}
               >
                 <polygon points={p.area} />
@@ -254,8 +351,15 @@ function IslandScene({ cam, active, hot, hover, paused, night, onEnter }: Props)
                   if (e.pointerType === "mouse") hover(p.id);
                 }}
                 onPointerLeave={() => hover("")}
-                className={"pin pin-" + p.id + (hot === p.id || active === p.id ? " hot" : "")}
-                style={{ left: (x / width) * 100 + "%", top: (y / height) * 100 + "%" }}
+                className={
+                  "pin pin-" +
+                  p.id +
+                  (hot === p.id || active === p.id ? " hot" : "")
+                }
+                style={{
+                  left: (x / width) * 100 + "%",
+                  top: (y / height) * 100 + "%",
+                }}
               >
                 <DistrictIcon id={p.id} />
                 <strong>{p.name}</strong>
@@ -264,13 +368,19 @@ function IslandScene({ cam, active, hot, hover, paused, night, onEnter }: Props)
           })}
         </div>
       )}
-      <Actors cam={cam} night={night} />
+      {!inactive && <Actors cam={cam} night={night} />}
     </div>
   );
 }
 export default memo(IslandScene);
 
-export function MiniMap({ cam, onPick }: { cam: WorldCamera; onPick: (x: number, y: number) => void }) {
+export function MiniMap({
+  cam,
+  onPick,
+}: {
+  cam: WorldCamera;
+  onPick: (x: number, y: number) => void;
+}) {
   const m = cam.metrics,
     v = cam.snap;
   if (!m) return null;
@@ -283,7 +393,11 @@ export function MiniMap({ cam, onPick }: { cam: WorldCamera; onPick: (x: number,
       onClick={(e) => {
         const b = e.currentTarget.getBoundingClientRect();
         if (!e.detail) cam.reset();
-        else onPick((width * (e.clientX - b.left)) / b.width, (height * (e.clientY - b.top)) / b.height);
+        else
+          onPick(
+            (width * (e.clientX - b.left)) / b.width,
+            (height * (e.clientY - b.top)) / b.height,
+          );
       }}
     >
       <svg viewBox="0 0 1200 675" aria-hidden>
@@ -297,7 +411,14 @@ export function MiniMap({ cam, onPick }: { cam: WorldCamera; onPick: (x: number,
           <circle key={p.id} cx={p.x} cy={p.y} r={28} fill="#fff" />
         ))}
         {guide.visible && guide.scene === "island" && (
-          <circle cx={guide.x} cy={guide.y} r={26} fill="#ffb347" stroke="#0b1328" strokeWidth="8" />
+          <circle
+            cx={guide.x}
+            cy={guide.y}
+            r={26}
+            fill="#ffb347"
+            stroke="#0b1328"
+            strokeWidth="8"
+          />
         )}
         <rect
           x={v.x - vw / 2}

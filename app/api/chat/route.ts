@@ -1,48 +1,56 @@
 import { NextResponse } from "next/server";
-import OpenAI from "openai";
-import { serve, type Provider } from "@/lib/assistant/serve";
+import { serve } from "@/lib/assistant/serve";
+import { isFocusId, type Turn } from "@/lib/assistant/context";
 import { checkRateLimit } from "@/lib/chat/rateLimit";
-import { CHAT_MAX_MESSAGE_CHARS, DEFAULT_CHAT_MODEL } from "@/lib/chat/constants";
+import { CHAT_MAX_MESSAGE_CHARS } from "@/lib/chat/constants";
+import { providerOptions } from "./provider";
 
 export const runtime = "nodejs";
 
-type Msg = { role: "user" | "assistant"; content: string; focus?: string[] };
+const MAX_BYTES = 96 * 1024;
+const MAX_QUESTION = 1000; // Same as the chat input and offline engine.
 
 function clientIp(request: Request) {
   const xf = request.headers.get("x-forwarded-for");
   return xf ? xf.split(",")[0]!.trim() : (request.headers.get("x-real-ip") ?? "unknown");
 }
-function sanitize(raw: unknown): Msg[] | null {
-  if (!Array.isArray(raw)) return null;
-  const out: Msg[] = [];
-  for (const m of raw.slice(-14)) {
-    if (!m || typeof m !== "object") continue;
-    const { role, content, focus } = m as Msg;
-    if ((role !== "user" && role !== "assistant") || typeof content !== "string" || !content.trim()) continue;
-    out.push({
-      role,
-      content: content.slice(0, CHAT_MAX_MESSAGE_CHARS),
-      focus: Array.isArray(focus) ? focus.filter((f) => typeof f === "string" && f.length < 60).slice(0, 4) : undefined,
-    });
+
+function sanitize(raw: unknown): Turn[] | null {
+  if (!Array.isArray(raw) || raw.at(-1)?.role !== "user") return null;
+  const turns: Turn[] = [];
+  for (const m of raw.slice(-13)) {
+    if (!m || typeof m !== "object") return null;
+    const { role, content, focus } = m as Turn;
+    if ((role !== "user" && role !== "assistant") || typeof content !== "string" || !content.trim()) return null;
+    if (role === "user" && content.length > MAX_QUESTION) return null;
+    const ids = role === "assistant" && Array.isArray(focus)
+      ? focus.slice(0, 4).filter((id) => typeof id === "string" && isFocusId(id)) : undefined;
+    turns.push({ role, content: content.slice(0, CHAT_MAX_MESSAGE_CHARS), focus: ids });
   }
-  return out.some((m) => m.role === "user") ? out : null;
+  return turns;
 }
-/** Groq through the OpenAI-compatible API. The key stays on the server. */
-function groq(apiKey: string, model: string): Provider {
-  const client = new OpenAI({ apiKey, baseURL: "https://api.groq.com/openai/v1", maxRetries: 0 });
-  return async ({ system, user, maxTokens }) => {
-    const r = await client.chat.completions.create({
-      model,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-      temperature: 0.2,
-      max_tokens: maxTokens,
-      response_format: { type: "json_object" },
-    });
-    return r.choices[0]?.message?.content ?? "";
-  };
+
+// Limit streamed bodies as well as requests declaring a Content-Length.
+async function readBody(request: Request) {
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let text = "", size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_BYTES) {
+        await reader.cancel();
+        throw new RangeError("too-large");
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    return JSON.parse(text + decoder.decode()) as { messages?: unknown } | null;
+  } finally {
+    reader.releaseLock();
+  }
 }
 
 export async function POST(request: Request) {
@@ -52,17 +60,18 @@ export async function POST(request: Request) {
       { error: "rate-limited", retryAfter: limited.retryAfterSec },
       { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } },
     );
-  let body: unknown;
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
+    return NextResponse.json({ error: "bad-request" }, { status: 415 });
+  if (Number(request.headers.get("content-length")) > MAX_BYTES)
+    return NextResponse.json({ error: "too-large" }, { status: 413 });
+  let messages: Turn[] | null;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "bad-request" }, { status: 400 });
+    messages = sanitize((await readBody(request))?.messages);
+  } catch (error) {
+    if (error instanceof RangeError) return NextResponse.json({ error: "too-large" }, { status: 413 });
+    messages = null;
   }
-  const messages = sanitize((body as { messages?: unknown })?.messages);
   if (!messages) return NextResponse.json({ error: "bad-request" }, { status: 400 });
-  const apiKey = process.env.GROQ_API_KEY?.trim();
-  const model = process.env.GROQ_MODEL?.trim() || DEFAULT_CHAT_MODEL;
-  // Without a key the assistant still answers from verified local knowledge.
-  const reply = await serve(messages, { provider: apiKey ? groq(apiKey, model) : undefined, model });
-  return NextResponse.json(reply);
+  const reply = await serve(messages, { ...providerOptions(), signal: request.signal });
+  return NextResponse.json(reply, { headers: { "Cache-Control": "no-store", "X-ASV-Mode": reply.mode } });
 }

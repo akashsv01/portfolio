@@ -30,6 +30,9 @@ export type GuideState = {
   hold: boolean;
 };
 type Listener = (e: "arrive" | "change") => void;
+// Scene loops cap ambient simulation at 50 ms. Keep a separate, bounded
+// clock for the guide so a lower frame rate doesn't stretch a short walk.
+let lastStep = 0;
 const listeners = new Set<Listener>();
 export const guide: GuideState = {
   scene: "island",
@@ -69,23 +72,29 @@ export function placeGuide(scene: SceneId, p: Pt, facing: Facing = "sw") {
     along: 0,
     moving: false,
     pose: "idle",
+    poseUntil: 0,
+    pace: 0,
+    hold: false,
     visible: true,
     alpha: 1,
   });
   emit("change");
 }
 export function walk(route: Pt[], speed: number) {
-  if (route.length < 2) {
+  const first = { x: guide.x, y: guide.y };
+  const pts = [first];
+  for (const p of route) {
+    const prev = pts[pts.length - 1];
+    if (Math.hypot(p.x - prev.x, p.y - prev.y) > 0.001) pts.push(p);
+  }
+  if (pts.length < 2) {
     guide.moving = false;
+    guide.route = [];
+    guide.pose = "idle";
     emit("arrive");
     return;
   }
-  // Start from wherever the guide stands, never jump to the route start.
-  const first = { x: guide.x, y: guide.y };
-  const pts =
-    Math.hypot(route[0].x - first.x, route[0].y - first.y) < 0.5
-      ? route
-      : [first, ...route];
+  lastStep = performance.now();
   Object.assign(guide, {
     route: pts,
     seg: 0,
@@ -119,6 +128,16 @@ export function remaining() {
 }
 /** Advance by dt seconds. Returns true when something visible changed. */
 export function stepGuide(dt: number, paused: boolean) {
+  if (guide.moving) {
+    const now = performance.now();
+    const elapsed = (now - lastStep) / 1000;
+    lastStep = now;
+    if (paused || guide.hold) {
+      guide.pose = "idle";
+      return false;
+    }
+    if (dt >= 0.05 && elapsed < 0.5) dt = Math.max(dt, Math.min(0.15, elapsed));
+  }
   if (dt === 0 && guide.moving) {
     // Reduced motion: no walking. Finish the trip at once.
     const end = guide.route[guide.route.length - 1];
@@ -139,10 +158,6 @@ export function stepGuide(dt: number, paused: boolean) {
   if (!guide.moving) {
     if (guide.pose !== "idle" && guide.clock > guide.poseUntil)
       guide.pose = "idle";
-    return guide.frame !== prevFrame;
-  }
-  if (paused || guide.hold) {
-    guide.pose = "idle";
     return guide.frame !== prevFrame;
   }
   guide.pose = "walk";

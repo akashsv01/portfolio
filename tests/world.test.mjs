@@ -67,6 +67,10 @@ test("All day and night scene assets are served locally", async () => {
     "night-small",
     "blocks",
     "blocks-night",
+    "city/bay-day",
+    "city/bay-night",
+    "city/day",
+    "city/night",
   ]) {
     const res = await read("/world/" + name + ".webp", "image/webp");
     assert.equal(

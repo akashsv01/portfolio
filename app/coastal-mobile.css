@@ -1,0 +1,762 @@
+@media (max-width: 1199px), (max-height: 650px) {
+  .world.v2.atHome .mapDock .mini {
+    display: none;
+  }
+}
+@media (max-width: 1400px) {
+  .world.v2 .worldHeader .portfolio-chat-fab-btn.compact span {
+    display: none;
+  }
+  .v2.away .worldHeader nav a:nth-child(6) {
+    display: none;
+  }
+  .v2.away .worldActions .mobileMenu {
+    display: flex;
+  }
+}
+@media (max-width: 1260px) {
+  .world.v2 .guideIntro {
+    max-width: 380px;
+  }
+  .v2 .guideIntro .long {
+    display: none;
+  }
+  .world.v2 .cta {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .world.v2 .cta > * {
+    padding: 0 14px;
+  }
+  .signature .pitch {
+    max-width: 29vw;
+  }
+  .v2.away .worldHeader nav a:nth-child(n + 4) {
+    display: none;
+  }
+  .world.v2 .signature h1 {
+    font-size: 5.29vw;
+  }
+}
+@media (max-width: 1100px) {
+  .world.v2 {
+    --nav: 60px;
+  }
+  .v2 .worldHeader nav {
+    display: none;
+  }
+  .v2 .worldHeader .mobileMenu {
+    display: flex;
+  }
+}
+@media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {
+  :root {
+    --type-destination: clamp(30px, 7.8vw, 38px);
+    --type-project: clamp(30px, 7.5vw, 36px);
+    --type-section: clamp(24px, 6vw, 30px);
+    --type-exhibit: clamp(20px, 5.1vw, 24px);
+    --type-body: 16px;
+  }
+  .world.v2 {
+    --reserve: 192px;
+    --nav: 60px;
+    padding-bottom: 0;
+    min-height: 100svh;
+  }
+  .world.v2 .worldHeader {
+    gap: 6px;
+    min-height: var(--nav);
+  }
+  .v2 .worldActions {
+    gap: 2px;
+  }
+  .world.v2 .signature {
+    inset: auto;
+    margin: 22px var(--pad) 0;
+  }
+  .world.v2 .signature h1 {
+    font-size: clamp(40px, 11.7vw, 62px);
+    margin: 10px 0 13px;
+  }
+  .world.v2 .signature .pitch {
+    max-width: 34ch;
+    font-size: clamp(16px, 3.7vw, 20px);
+    line-height: 1.37;
+  }
+  .world.v2 .cta > * {
+    padding: 0 14px;
+    font-size: 14px;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .world.v2 .cta {
+    flex-direction: row;
+    margin-top: 16px;
+  }
+  .world.v2 .viewfinder {
+    flex: none;
+    height: min(73vw, 76svh);
+    margin: 0;
+    touch-action: pan-y;
+  }
+  .world.v2 .pin {
+    width: 35px;
+    height: 35px;
+    padding: 0;
+    justify-content: center;
+  }
+  .world.v2 .pin strong {
+    display: none;
+  }
+  .world.v2 .pin svg {
+    width: 18px;
+    height: 18px;
+  }
+  .world.v2 .guideIntro {
+    position: relative;
+    inset: auto;
+    max-width: none;
+    margin: 0 4.5vw 15px;
+    padding: 13px 15px;
+    gap: 12px;
+    order: 2;
+  }
+  .v2 .guideIntro p {
+    font-size: 16px;
+  }
+  .v2 .guideIntro .portrait {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  .v2 .guideIntro .long {
+    display: none;
+  }
+  .v2 .guideIntro .introActions button {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  .v2 .mobilePlaces {
+    order: 4;
+    color: var(--text);
+    background: var(--panel);
+    padding: 12px 5vw 26px;
+    margin: 0;
+    gap: 0 4vw;
+  }
+  .v2 .mobilePlaces a {
+    font-size: 15px;
+    border-bottom-color: var(--line);
+    min-height: 50px;
+  }
+  .world.v2 .mapDock {
+    position: relative;
+    inset: auto;
+    order: 3;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 0 4.5vw 16px;
+  }
+  .world.v2 .mapDock .zoomer {
+    flex-direction: row;
+    background: #081d3b;
+  }
+  .world.v2 .mapDock .zoomer button {
+    width: 40px;
+    height: 42px;
+    display: grid;
+    border: 0;
+  }
+  .world.v2 .mapDock .zoomer svg {
+    width: 18px;
+  }
+  .v2 .sceneSwitch a {
+    min-height: 42px;
+    background: #081d3b;
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .world.v2.scene-city .ocean {
+    height: calc(100svh - var(--nav));
+    min-height: 430px;
+    overflow: hidden;
+  }
+  .world.v2.scene-city .viewfinder {
+    inset: 0;
+    height: 100%;
+    position: absolute;
+    touch-action: none;
+    mask: none;
+    overflow: hidden;
+  }
+  .world.v2.scene-city .cityTitle {
+    position: absolute;
+    top: 16px;
+    left: 5vw;
+    max-width: 80%;
+    z-index: 4;
+  }
+  .world.v2.scene-city .cityTitle h2 {
+    font-size: 30px;
+  }
+  .world.v2.scene-city .cityTitle p {
+    display: none;
+  }
+  .world.v2.scene-city .mapDock {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    margin: 0;
+    flex-wrap: wrap;
+  }
+  .world.v2.scene-city .mapDock .zoomer button {
+    width: 36px;
+  }
+  .v2 .plate {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .v2 .chooser {
+    position: fixed;
+    inset: var(--nav) 0 0;
+    width: 100%;
+    border-radius: 0;
+    padding: 24px var(--pad);
+  }
+  .v2 .chooserHead {
+    gap: 10px;
+  }
+  .v2 .routes span {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .v2 .chooser .routes button {
+    padding-block: 13px;
+  }
+  .world.v2.touring:not(.inside) .ocean:not([data-overlay="recruiter"]) {
+    height: calc(100svh - var(--nav));
+    min-height: 360px;
+    overflow: hidden;
+  }
+  .world.v2.touring:not(.inside) .viewfinder {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    mask: none;
+    touch-action: none;
+  }
+  .world.v2.touring .mobilePlaces {
+    display: none;
+  }
+  .world.v2.touring:not(.inside) .mapDock {
+    position: absolute;
+    left: auto;
+    top: 12px;
+    right: 9px;
+    bottom: auto;
+    margin: 0;
+  }
+  .world.v2.touring .mapDock .zoomer {
+    flex-direction: column;
+  }
+  .world.v2.touring .mapDock .sceneSwitch {
+    display: none;
+  }
+  .world.v2 .recenterChip {
+    position: fixed;
+    top: calc(var(--nav) + 9px);
+    left: 18px;
+    translate: none;
+  }
+  .world.v2 .tourDialogue,
+  .world.v2.inside .tourDialogue {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    padding: 14px 4vw max(14px, env(safe-area-inset-bottom));
+    gap: 12px;
+    border-radius: 0;
+    height: auto;
+    max-height: 42svh;
+    background: #0a1932;
+  }
+  .v2.inside .tourDialogue .talk {
+    display: block;
+  }
+  .v2 .tourDialogue .line {
+    font-size: 16px;
+  }
+  .world.v2 .tourDialogue .say {
+    justify-content: flex-start;
+    max-width: none;
+  }
+  .world.v2 .tourDialogue .say button {
+    padding: 0 10px;
+  }
+  .world.v2 .tourDialogue.expanded {
+    max-height: 70svh;
+  }
+  .v2 .tourDialogue .who {
+    flex-wrap: wrap;
+    gap: 3px 12px;
+  }
+  .world.v2.inside.touring .interior,
+  .world.v2.inside .interior {
+    inset: auto;
+    position: relative;
+  }
+  .world.v2.inside.touring .interior {
+    padding-bottom: calc(var(--reserve) + 40px);
+  }
+  .world.v2.scene-city.inside .ocean,
+  .world.v2.inside .ocean {
+    height: auto;
+    overflow: visible;
+    min-height: 0;
+  }
+  .world.v2 .threshold {
+    position: fixed;
+    bottom: 12px;
+    width: 92vw;
+  }
+  .v2 .sideSheet,
+  .v2 .listOverlay {
+    position: fixed;
+    inset: var(--nav) 0 0;
+    width: 100%;
+  }
+  .v2.touring .sideSheet {
+    bottom: var(--reserve);
+  }
+  .world.v2 .interior.painted .interiorBar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .world.v2 .painted .interiorBar .where {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  .v2 .painted .studio {
+    display: block;
+  }
+  .v2 .painted .rundown {
+    overflow: visible;
+  }
+}
+@media (max-width: 710px) {
+  .world.v2.away .worldActions .recruitButton {
+    display: none;
+  }
+  .world.v2 .worldHeader .download {
+    font-size: 0;
+    width: 36px;
+    height: 40px;
+    padding: 0;
+    gap: 0;
+    background: none;
+    color: inherit;
+    margin: 0;
+  }
+  .world.v2 .worldHeader .download svg {
+    width: 19px;
+    height: 19px;
+  }
+  .world.v2 .worldActions button {
+    min-width: 36px;
+  }
+  .world.v2 .worldActions .tourLink {
+    max-width: 112px;
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .v2 .tourLink svg {
+    display: none;
+  }
+  .v2 .worldHeader .logo {
+    font-size: 32px;
+  }
+  .v2 .portfolio-chat-fab-btn {
+    width: 36px;
+  }
+  .v2 .mapDock .mini {
+    display: none;
+  }
+  .v2 .sideSheet {
+    padding: 24px 5vw;
+  }
+  .v2 .tourDialogue .who b {
+    display: none;
+  }
+  .v2.inside .tourDialogue .who {
+    gap: 0;
+  }
+}
+@media (max-width: 390px) {
+  .world.v2 .cta > * {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .v2 .cta svg {
+    display: none;
+  }
+  .world.v2 .worldHeader .download {
+    display: none;
+  }
+  .v2 .guideIntro .introActions button {
+    padding: 0 9px;
+  }
+  .v2 .guideIntro .portrait {
+    width: 36px !important;
+    height: 36px !important;
+  }
+}
+@media (max-width: 355px) {
+  .v2 .mapDock .sceneSwitch svg,
+  .v2 .tourDialogue .portrait {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2 *,
+  .v2 :before,
+  .v2 :after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.cityIndex,
+.mobileFile {
+  display: none;
+}
+.v2.scene-city .cityTitle h2,
+.v2.scene-city .cityTitle p,
+.v2.scene-city .cityTitle small {
+  color: #fff;
+}
+.v2.scene-city .cityTitle.compact p,
+.v2.scene-city .cityTitle.compact small {
+  display: none;
+}
+.v2.scene-city .cityTitle.compact h2 {
+  font-size: 17px;
+  background: #071932eb;
+  padding: 9px 13px;
+  border-radius: 8px;
+  letter-spacing: -0.02em;
+}
+.world.v2.scene-city .cityFrame:after {
+  opacity: 1;
+  background: radial-gradient(
+    ellipse 40% 50% at left top,
+    #043450df 10%,
+    transparent 100%
+  );
+  z-index: 1;
+}
+.world.v2.scene-city .cityFrame.moving:after,
+.world.v2.touring .cityFrame:after {
+  opacity: 0;
+}
+.v2 .cityTitle {
+  z-index: 4;
+}
+.world.v2 .mapDock .zoomer button {
+  color: white;
+}
+.v2 .mapDock .zoomer button:disabled {
+  color: #c7d4e0;
+}
+.world.v2 .signature {
+  isolation: isolate;
+}
+.world.v2 .signature:before {
+  content: "";
+  position: absolute;
+  inset: -35% -22% -18% -40%;
+  background: radial-gradient(closest-side, #fff8f0d4 25%, transparent 96%);
+  z-index: -1;
+}
+[data-theme="dark"] .world.v2 .signature:before {
+  background: radial-gradient(closest-side, #041333cf 25%, transparent 96%);
+}
+.world.v2 .signature h1 {
+  text-wrap: nowrap;
+}
+.world.v2.atHome .skyline {
+  mask-image:
+    linear-gradient(90deg, transparent 6%, black 36%),
+    linear-gradient(transparent, black 13%);
+  mask-composite: intersect;
+}
+.world.v2.away .skyline {
+  mask: none;
+}
+.world.v2 .skyline {
+  transition: background-color 0.34s;
+}
+.v2 .ocean[data-overlay="tours"] .mapDock {
+  visibility: hidden;
+}
+.world.v2 .worldHeader .portfolio-chat-root {
+  padding: 0;
+}
+@media (min-width: 901px) and (max-aspect-ratio: 1.68) {
+  .world.v2 .signature h1 {
+    font-size: clamp(54px, 5.1vw, 86px);
+  }
+  .world.v2.atHome .viewfinder:after {
+    background:
+      radial-gradient(
+        ellipse 53% 87% at left 33%,
+        #fff8f0 26%,
+        #fff8f0de 54%,
+        transparent 81%
+      ),
+      var(--sky);
+  }
+  [data-theme="dark"] .world.v2.atHome .viewfinder:after {
+    background:
+      radial-gradient(
+        ellipse 53% 87% at left 33%,
+        #04102b 23%,
+        #04102bdd 54%,
+        transparent 83%
+      ),
+      var(--sky);
+  }
+}
+@media (min-width: 901px) and (max-height: 750px) {
+  .v2 .guideIntro {
+    bottom: 3vh;
+  }
+  .v2 .guideIntro .long {
+    display: none;
+  }
+}
+@media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {
+  .world.v2 .signature:before {
+    display: none;
+  }
+  .world.v2.atHome .skyline {
+    mask: none;
+  }
+  .world.v2 .signature h1 {
+    font-size: clamp(40px, 11.7vw, 62px);
+  }
+  .world.v2:not(.inspecting) .mobilePlaces {
+    background: var(--panel);
+    color: var(--text);
+    padding: 12px var(--pad) 24px;
+  }
+  .world.v2:not(.inspecting) .mobilePlaces a {
+    color: inherit;
+    border-bottom-color: var(--line);
+  }
+  .world.v2 .tourDialogue {
+    animation: none;
+  }
+  .world.v2.scene-city .cityTitle {
+    z-index: 4;
+  }
+  .world.v2.scene-city:not(.inside, .touring) .ocean[data-overlay=""] {
+    height: auto;
+    min-height: calc(100svh - var(--nav));
+    background: var(--panel);
+  }
+  .world.v2.scene-city:not(.inside, .touring)
+    .ocean[data-overlay=""]
+    .viewfinder {
+    position: relative;
+    height: clamp(340px, 95vw, 74svh);
+    background: #1689ad;
+    touch-action: pan-y;
+  }
+  .world.v2.scene-city:not(.inside, .touring) .ocean[data-overlay=""] .mapDock {
+    position: relative;
+    inset: auto;
+    padding: 12px 4vw;
+    background: var(--bg);
+    margin: 0;
+  }
+  .world.v2.scene-city:not(.inside, .touring)
+    .ocean[data-overlay=""]
+    .cityTitle {
+    top: 13px;
+  }
+  .world.v2.scene-city:not(.inside, .touring)
+    .ocean[data-overlay=""]
+    .cityTitle
+    h2 {
+    font-size: 22px;
+  }
+  .world.v2 .cityIndex {
+    order: 4;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 4vw;
+    color: var(--text);
+    padding: 4px 5vw 25px;
+    background: var(--panel);
+  }
+  .cityIndex a {
+    min-height: 52px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .cityIndex svg {
+    flex: none;
+  }
+  .v2 .tourDialogue .who span {
+    font-size: 12px;
+  }
+  .world.v2.touring .mapDock .zoomer button {
+    height: 37px;
+    width: 37px;
+  }
+  .world.v2 .worldHeader .download span,
+  .world.v2 .worldHeader .download .wideArrow {
+    display: none;
+  }
+  .world.v2 .worldHeader .download .mobileFile {
+    display: block;
+  }
+  .world.v2 .worldHeader .download {
+    display: inline-flex;
+    min-width: 34px;
+    color: inherit;
+    justify-content: center;
+    margin: 0;
+    background: none;
+    padding: 0;
+    width: 34px;
+  }
+  .v2 .worldHeader .mobileMenu {
+    width: 36px;
+  }
+  .world.v2 .tourLink {
+    min-width: 42px;
+    padding-inline: 7px;
+  }
+  .world.v2 .guideIntro .long {
+    display: none;
+  }
+  .world.v2 .guideIntro .introActions .long {
+    display: inline;
+  }
+  .world.v2 .guideIntro .introActions button {
+    gap: 3px;
+    padding: 0 10px;
+  }
+  .world.v2.touring .cityTitle {
+    display: none;
+  }
+  .world.v2.touring .mapDock .sceneSwitch a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 465px) {
+  .v2 .cityTitle small {
+    display: none;
+  }
+  .v2 .worldActions .portfolio-chat-fab-btn .orb {
+    width: 32px;
+  }
+  .world.v2 .guideIntro .introActions button {
+    font-size: 13px;
+  }
+  .world.v2 .worldHeader .worldActions {
+    gap: 0;
+  }
+  .world.v2 .worldActions .tourLink {
+    max-width: 90px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 385px) {
+  .world.v2 .guideIntro .introActions .long {
+    display: none;
+  }
+  .world.v2 .worldHeader .worldActions button {
+    min-width: 32px;
+    padding-inline: 2px;
+  }
+  .world.v2 .worldHeader .worldActions .tourLink {
+    padding-inline: 6px;
+  }
+  .world.v2 .worldHeader .logo {
+    font-size: 28px;
+  }
+  .world.v2 .worldHeader {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 350px) {
+  .world.v2 .worldHeader .worldActions .tourLink span {
+    font-size: 0;
+  }
+  .world.v2 .worldHeader .worldActions .tourLink span:after {
+    content: "Tours";
+    font-size: 13px;
+  }
+}
+@media (min-width: 901px) and (min-aspect-ratio: 5/4), (min-width: 1150px) {
+  .world.v2.scene-island .viewfinder {
+    background: linear-gradient(115deg, #fff4eb, #a0caff 62%);
+  }
+  [data-theme="dark"] .world.v2.scene-island .viewfinder {
+    background: linear-gradient(115deg, #091634, #031337 62%);
+  }
+  .world.v2.atHome .viewfinder:after {
+    opacity: 0;
+  }
+  .world.v2.atHome .skyline:after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: var(--haze), var(--sky);
+    pointer-events: none;
+  }
+  .world.v2.atHome .pin-honors {
+    left: 43% !important;
+  }
+  .world.v2.atHome .pin-projects {
+    left: 44% !important;
+  }
+  .world.v2.atHome .pin-automation {
+    left: 46% !important;
+  }
+  .world.v2.atHome .signature h1 {
+    font-size: clamp(52px, min(5.22vw, 10.3vh), 96px);
+  }
+  .world.v2.atHome .signature .pitch {
+    max-width: min(31vw, 435px);
+  }
+  .world.v2.atHome .signature:before {
+    inset: -30% -12% -18% -40%;
+  }
+  .world.v2.atHome .signature .cta {
+    gap: 10px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1149px) and (min-aspect-ratio: 5/4) {
+  .world.v2 .signature .cta > * {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .world.v2.atHome .pin-honors {
+    left: 45% !important;
+  }
+}

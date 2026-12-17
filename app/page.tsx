@@ -6,7 +6,6 @@ import Certifications from "@/components/sections/Certifications";
 import Testimonials from "@/components/sections/Testimonials";
 import HonorsAwards from "@/components/sections/HonorsAwards";
 import Contact from "@/components/sections/Contact";
-import ChatLauncher from "@/components/chat/ChatLauncher";
 import "./world.css";
 import { personal } from "@/lib/data";
 export const metadata = { alternates: { canonical: "/" } };
@@ -42,7 +41,7 @@ export default function Home() {
           contact: <Contact />,
         }}
       />
-      <ChatLauncher />
+
     </>
   );
 }

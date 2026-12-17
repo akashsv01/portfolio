@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { ChatIcon } from "./ChatIcon";
@@ -24,7 +25,11 @@ export default function ChatLauncher() {
         <ChatIcon />
         <span>Ask ASV.ai</span>
       </button>
-      {ready && <Guide open={open} close={() => set(false)} />}
+      {ready &&
+        createPortal(
+          <Guide open={open} close={() => set(false)} />,
+          document.body,
+        )}
     </div>
   );
 }
