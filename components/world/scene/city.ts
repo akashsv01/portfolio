@@ -3,13 +3,19 @@ const { sin, cos, PI } = Math;
 // The tram passes behind two tree canopies and stops at the plaza crossing.
 export const street =
   "M593 358 Q607 350 622 358 L681 411 Q688 418 700 418 L851 418 Q861 418 867 411 L944 344 Q952 336 964 338 L982 341";
+// One immutable route for every visit. Interpolate between samples instead
+// of doing hundreds of synchronous SVG geometry calculations on each mount.
+const segments = 96;
+let streetPoints: DOMPoint[] | undefined;
 export function buildStreet() {
+  if (streetPoints) return streetPoints;
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", street);
   const length = path.getTotalLength();
-  return Array.from({ length: 401 }, (_, i) =>
-    path.getPointAtLength((i * length) / 400),
+  streetPoints = Array.from({ length: segments + 1 }, (_, i) =>
+    path.getPointAtLength((i * length) / segments),
   );
+  return streetPoints;
 }
 function traffic(c: Brush, t: number, samples: DOMPoint[], night: boolean) {
   c.save();
@@ -31,13 +37,14 @@ function traffic(c: Brush, t: number, samples: DOMPoint[], night: boolean) {
         : progress < 0.51
           ? 0.5
           : 0.5 + ((progress - 0.51) * 0.5) / 0.49;
-    const idx = Math.floor(400 * u);
+    const offset = segments * u;
+    const idx = Math.min(segments - 1, Math.floor(offset));
     const a = samples[idx],
-      b = samples[Math.min(400, idx + 1)];
+      b = samples[idx + 1];
     const dx = b.x - a.x,
       dy = b.y - a.y;
     c.save();
-    c.translate(a.x + dx * (400 * u - idx), a.y + dy * (400 * u - idx));
+    c.translate(a.x + dx * (offset - idx), a.y + dy * (offset - idx));
     c.rotate(Math.atan2(dy, dx));
     c.translate(0, forward ? 3.6 : -3.4);
     c.scale(forward ? 1 : -1, 1);

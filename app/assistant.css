@@ -698,7 +698,13 @@ body .asvSlot .orb .eyes {
   body:has(.asv[open]) .asv.portfolio-chat-panel {
     width: calc(var(--reader-inset) - max(2vw, 20px) - 12px);
   }
-  body:has(.asv[open]) :is(.project-story, .world.v2 .interior.destination, .world.v2 .recruiterSurface, main.profileReader) {
+  body:has(.asv[open])
+    :is(
+      .project-story,
+      .world.v2 .interior.destination,
+      .world.v2 .recruiterSurface,
+      main:has(> .profileReader)
+    ) {
     padding-inline-start: var(--reader-inset);
   }
   body:has(.asv[open]) .project-edition {

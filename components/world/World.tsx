@@ -43,9 +43,11 @@ import { useDoor } from "./useDoor";
 import { entrance } from "./tour/journey";
 import { useTour } from "./tour/useTour";
 import { TourDock, TourChooser, GuideIntro } from "./tour/TourDock";
-import { Interior } from "./interiors/Interior";
-import { ProjectReading } from "./interiors/ProjectReading";
-import { PaintedInterior, hasPainted } from "./interiors/PaintedInterior";
+
+// A first visit only needs the island. Fetch exhibit code when a visitor
+// approaches a door, or immediately when opening a direct link.
+const loadDestination = () => import("./interiors/Destination");
+const Destination = dynamic(loadDestination, { ssr: false });
 
 const ProjectCity = dynamic(() => import("./city/ProjectCity"), { ssr: false });
 const Directory = dynamic(() => import("./Directory").then((m) => m.Directory));
@@ -366,7 +368,10 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
     setOrigin(from ?? null);
     if (intro) dismissIntro();
     if (touring || id === "projects") go(id);
-    else door.open(id);
+    else {
+      void loadDestination();
+      door.open(id);
+    }
   };
   const leave = () => {
     go(scene === "city" ? "projects" : "home");
@@ -417,23 +422,6 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
     !touring &&
     islandCam.snap.z < 1.05;
   const p = project(interior);
-  const content = p ? (
-    <ProjectReading p={p} />
-  ) : interior ? (
-    <>
-      {
-        pages[
-          interior === "automation"
-            ? "skills"
-            : interior === "certifications"
-              ? "honors"
-              : interior
-        ]
-      }
-      {interior === "honors" && pages.certifications}
-      {interior === "experience" && pages.testimonials}
-    </>
-  ) : null;
   const nav = (id: string) => (
     <a
       key={id}
@@ -806,21 +794,13 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
               dismiss={dismissIntro}
             />
           )}
-        {interior && hasPainted(interior) && (
-          <PaintedInterior
-            key={interior}
-            slug={interior}
-            night={night}
-            onBack={leave}
-          />
-        )}
-        {interior && !hasPainted(interior) && (
-          <Interior
+        {interior && (
+          <Destination
             key={interior}
             place={interior}
             night={night}
             origin={origin}
-            content={content}
+            pages={pages}
             onBack={leave}
           />
         )}

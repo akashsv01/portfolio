@@ -96,9 +96,11 @@ function Actors({ cam, night }: { cam: WorldCamera; night: boolean }) {
     let previous = "";
     const fit = () => {
       previous = "";
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      el.width = Math.round(el.clientWidth * dpr);
-      el.height = Math.round(el.clientHeight * dpr);
+      const { clientWidth, clientHeight } = el;
+      const dpr = Math.min(window.devicePixelRatio || 1, clientWidth < 900 ? 1.5 : 2);
+      const w = Math.round(clientWidth * dpr), h = Math.round(clientHeight * dpr);
+      if (el.width !== w) el.width = w;
+      if (el.height !== h) el.height = h;
     };
     fit();
     const ro = new ResizeObserver(fit);

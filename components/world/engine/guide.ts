@@ -33,6 +33,8 @@ const palette: Record<string, string> = {
   glass: "99f3ff 128eaa 22416a 0d173e",
   inner: "508fb2 1b5473 0d2d4c 131930",
 };
+// All poses use the same fixed palette. Reuse the parsed stops across frames.
+const ramps = new Map<string, string[]>();
 function tint(hex: string, night: boolean) {
   if (!night) return "#" + hex;
   // Retain the warm highlights from windows against cooler harbour shade.
@@ -67,11 +69,13 @@ function paintFigure(
     const ramp = round
       ? ctx.createRadialGradient(cx, cy, 0, cx, cy, 0.74 * Math.max(w, h))
       : ctx.createLinearGradient(x, y, x + w * 0.92, y + h * 0.63);
-    stops
-      .split(" ")
-      .forEach((stop, i) =>
-        ramp.addColorStop([0, 0.32, 0.68, 1][i], tint(stop, night)),
-      );
+    const variant = key + (night ? ":night" : ":day");
+    let colors = ramps.get(variant);
+    if (!colors) {
+      colors = stops.split(" ").map(stop => tint(stop, night));
+      ramps.set(variant, colors);
+    }
+    colors.forEach((color, i) => ramp.addColorStop([0, 0.32, 0.68, 1][i], color));
     return ramp;
   }
   function mark(
