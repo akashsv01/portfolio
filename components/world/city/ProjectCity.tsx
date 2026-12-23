@@ -1,5 +1,12 @@
 "use client";
-import { memo, useRef, useState, useEffect, useCallback } from "react";
+import {
+  type CSSProperties,
+  memo,
+  useRef,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
 import {
   CITY_W,
   CITY_H,
@@ -19,6 +26,7 @@ const placed = [...buildCity().buildings].sort((a, b) => a.y - b.y);
 // World-space clearances above the taller roof in each pair of atlases.
 // Light blooms on the night sprites must never move a button on theme change.
 const roofHeight: Record<string, number> = {
+  "terrapin-events": 220,
   omnipitch: 285,
   kickoff: 272,
   terp: 257,
@@ -33,6 +41,15 @@ const roofHeight: Record<string, number> = {
   poetry: 244,
 };
 const roof = (b: CityBuilding) => roofHeight[b.slug] ?? b.span;
+
+const shortNames: Record<string, string> = {
+  healthcare: "Healthcare Platform",
+  phishing: "Phishing Detection",
+  "traffic-signs": "Traffic Sign Classifier",
+  poetry: "Poetry Issue Analytics",
+};
+const labelFor = (b: CityBuilding) =>
+  shortNames[b.slug] ?? project(b.slug)?.name ?? b.name;
 
 function ProjectCity({
   cam,
@@ -255,65 +272,89 @@ function ProjectCity({
   );
 
   const s = cam.metrics?.s ?? 1;
-  // Label collision avoidance: featured and focused buildings win, others yield.
+  // Test the real label dimensions in screen pixels. The map scales, the
+  // type does not. All roofs compete for space on equal terms at rest.
+  const [sizes, setSizes] = useState(
+    new Map<string, { w: number; h: number }>(),
+  );
+  const layer = useRef<HTMLDivElement>(null);
+  const bind = cam.bind;
+  const bindLayer = useCallback(
+    (node: HTMLDivElement | null) => {
+      layer.current = node;
+      bind(node);
+    },
+    [bind],
+  );
+  useEffect(() => {
+    const labels = layer.current?.querySelectorAll<HTMLButtonElement>(
+      "button[data-project]",
+    );
+    if (!labels?.length) return;
+    const observer = new ResizeObserver((entries) => {
+      const next = new Map<string, { w: number; h: number }>();
+      for (const { target } of entries) {
+        const label = target as HTMLButtonElement;
+        next.set(label.dataset.project!, {
+          w: label.offsetWidth,
+          h: label.offsetHeight,
+        });
+      }
+      setSizes((prev) => new Map([...prev, ...next]));
+    });
+    labels.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
   const z = cam.snap.z || 1;
   const narrow = cam.size.w < 700;
-  const charW = narrow ? 7.3 : 8.8;
   const visiblePlates = (() => {
-    const shown = new Set<string>();
-    const boxes: { x0: number; x1: number; y0: number; y1: number }[] = [];
-    const order = [...placed].sort((a, b) => {
-      const pa =
-        (a.slug === hot || a.slug === selected
-          ? 0
-          : project(a.slug)?.featured
-            ? 1
-            : 2) -
-        (b.slug === hot || b.slug === selected
-          ? 0
-          : project(b.slug)?.featured
-            ? 1
-            : 2);
-      return pa || a.y - b.y;
-    });
-    for (const b of order) {
-      const name = project(b.slug)?.name ?? b.name;
-      const priority = b.slug === hot || b.slug === selected;
-      if (
-        !priority &&
-        z < 1.43 &&
-        !project(b.slug)?.featured &&
-        !["snaptask", "terp", "movie-mania"].includes(b.slug)
-      )
-        continue;
-      if (!priority && narrow && z < 1.65 && !project(b.slug)?.featured)
-        continue;
-      const w = (name.length * charW + 20) / (s * z),
-        h = (narrow ? 35 : 43) / (s * z);
-      const top = b.y - roof(b);
-      const center = cam.size.w / 2 + (b.x - cam.snap.x) * s * z;
-      const at = cam.size.h / 2 + (top - cam.snap.y) * s * z;
-      if (
-        !priority &&
-        (center < 12 + (w * s * z) / 2 ||
-          center > cam.size.w - 12 - (w * s * z) / 2 ||
-          at < 44 ||
-          at > cam.size.h - 40 ||
-          !art)
-      )
-        continue;
-      const box = { x0: b.x - w / 2, x1: b.x + w / 2, y0: top - h, y1: top };
-      if (
-        boxes.some(
-          (o) =>
-            o.x0 < box.x1 && box.x0 < o.x1 && o.y0 < box.y1 && box.y0 < o.y1,
+    const positions = new Map<string, number>();
+    const boxes: { x: number; y: number; w: number; h: number }[] = [];
+    const priority = hot || selected;
+    const order = priority
+      ? [...placed].sort(
+          (a, b) => Number(b.slug === priority) - Number(a.slug === priority),
         )
+      : placed;
+    for (const b of order) {
+      const chosen = b.slug === priority;
+      if (!chosen && !art) continue;
+      const { w, h } = sizes.get(b.slug) ?? {
+        w: labelFor(b).length * 7.8 + 23,
+        h: 33,
+      };
+      const cx = cam.size.w / 2 + (b.x - cam.snap.x) * s * z;
+      const cy = cam.size.h / 2 + (b.y - roof(b) + 4 - cam.snap.y) * s * z;
+      if (
+        !chosen &&
+        (cx - w / 2 < 5 ||
+          cx + w / 2 > cam.size.w - 5 ||
+          cy < 4 ||
+          cy > cam.size.h - 5)
       )
         continue;
-      boxes.push(box);
-      shown.add(b.slug);
+      // A short, straight leader can move up one line above a nearby plate.
+      // Avoid stealing space from another address if only a sliver is in frame.
+      for (const rise of [0, 12, h + 6]) {
+        const box = { x: cx - w / 2, y: cy - h - rise, w, h };
+        if (
+          !chosen &&
+          (box.y < 4 ||
+            boxes.some(
+              (o) =>
+                o.x < box.x + w + 6 &&
+                box.x < o.x + o.w + 6 &&
+                o.y < box.y + h + 4 &&
+                box.y < o.y + o.h + 4,
+            ))
+        )
+          continue;
+        boxes.push(box);
+        positions.set(b.slug, rise);
+        break;
+      }
     }
-    return shown;
+    return positions;
   })();
   return (
     <>
@@ -340,7 +381,7 @@ function ProjectCity({
       )}
       <div
         className="cityLayer"
-        ref={cam.bind}
+        ref={bindLayer}
         style={{ width: CITY_W * s, height: CITY_H * s }}
       >
         {placed.map((b) => {
@@ -354,7 +395,13 @@ function ProjectCity({
                 (visiblePlates.has(b.slug) ? "" : " yield")
               }
               data-project={b.slug}
-              style={{ left: b.x * s, top: (b.y - roof(b) + 4) * s }}
+              style={
+                {
+                  left: b.x * s,
+                  top: (b.y - roof(b) + 4) * s,
+                  "--rise": (visiblePlates.get(b.slug) ?? 0) + "px",
+                } as CSSProperties
+              }
               aria-label={
                 (st?.name ?? b.name) +
                 ", " +
@@ -377,7 +424,7 @@ function ProjectCity({
               onPointerEnter={() => onHover(b.slug)}
               onPointerLeave={() => onHover("")}
             >
-              <span>{st?.name ?? b.name}</span>
+              <span>{labelFor(b)}</span>
             </button>
           );
         })}

@@ -38,16 +38,18 @@ test("Project links in the recruiter view and sitemap stay in sync", async () =>
   const html = await (await read("/recruiter")).text();
   const xml = await (await read("/sitemap.xml", "application/xml")).text();
   const paths = (text) =>
-    [...new Set(text.match(/\/projects\/[a-z0-9-]+(?=["<])/g))].sort();
+    [...new Set(text.match(/\/projects\/[a-z0-9-]+(?=[?"<])/g))].sort();
   const pages = paths(xml);
-  assert.ok(pages.length >= 12);
+  assert.ok(pages.length === 13);
   assert.deepEqual(paths(html), pages);
   for (const url of pages) {
     const page = await (await read(url)).text();
-    assert.ok(
-      page.includes("Inspect source") || page.includes("Read report"),
-      url,
-    );
+    if (url.endsWith("/terrapin-events")) {
+      assert.match(page,/Private team repository/);
+      assert.doesNotMatch(page,/href="https:\/\/github\.com\/akashsv01\/Terrapin-Events"/i);
+    } else {
+      assert.match(page,/href="https:\/\/github\.com\/akashsv01\/[\w.-]+"/,url);
+    }
     assert.match(page, /Explore the data flow/);
     if (url === "/projects/omnipitch") {
       assert.ok(
@@ -71,6 +73,8 @@ test("All day and night scene assets are served locally", async () => {
     "city/bay-night",
     "city/day",
     "city/night",
+    "city/pavilion-day",
+    "city/pavilion-night",
   ]) {
     const res = await read("/world/" + name + ".webp", "image/webp");
     assert.equal(

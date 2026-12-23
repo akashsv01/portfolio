@@ -13,7 +13,18 @@ export type Progress = {
   /** Completed routes stay replayable even while another route is in progress. */
   completed: number[];
 };
-export const key = "asv-tour-v3";
+export const key = "asv-tour-v4";
+
+// v2 stored indices into this exact itinerary. v3 used display names and
+// destination slugs. Never look up an old position in today's list of stops.
+const previousRoutes = [
+  { id: "explore", name: "Island tour", steps: ["about", "experience", "projects", "skills", "education", "contact"] },
+  { id: "ai", name: "AI & automation", steps: ["automation", "omnipitch", "tidewell", "phishing"] },
+  { id: "backend", name: "Backend systems", steps: ["experience", "healthcare", "kickoff", "movie-mania"] },
+  { id: "recruiter", name: "Recruiter overview", steps: ["recruiter", "experience", "education", "contact"] },
+  { id: "software", name: "Selected engineering", steps: ["kickoff", "tidewell", "omnipitch"] },
+  { id: "full-stack", name: "Full-stack engineering", steps: ["terp", "snaptask", "kickoff", "movie-mania"] },
+];
 export const empty: State = {
   status: "inactive",
   tour: -1,
@@ -34,10 +45,10 @@ export function validStop(tour: number, stop: number) {
 export function encode({ state, completed }: Progress) {
   const route = tours[state.tour];
   return JSON.stringify({
-    version: 3,
-    completed: completed.map((i) => tours[i].name),
+    version: 4,
+    completed: completed.map((i) => tours[i].id),
     bookmark: route && {
-      route: route.name,
+      route: route.id,
       destination: route.steps[state.stop],
       status: state.status,
       resume: state.resume,
@@ -45,26 +56,26 @@ export function encode({ state, completed }: Progress) {
   });
 }
 
-/** Store stable route and destination names. Only accept numeric positions from v2. */
 export function decode(raw: string | null, legacy = false): Progress {
   if (!raw) return fresh;
   try {
     const value = JSON.parse(raw);
-    if (!legacy && value?.version !== 3) return fresh;
-    const completed = tours.flatMap((t, i) =>
-      !legacy &&
-      Array.isArray(value.completed) &&
-      value.completed.includes(t.name)
-        ? [i]
-        : [],
-    );
+    if (!legacy && value?.version !== 3 && value?.version !== 4) return fresh;
+    const version = legacy ? 2 : value.version;
+    const previous = (name: string) => previousRoutes.find((r) => r.name === name);
+    const completedIds = version !== 2 && Array.isArray(value.completed)
+      ? value.completed.map((id: string) => version === 3 ? previous(id)?.id : id)
+      : [];
+    const completed = tours.flatMap((t, i) => completedIds.includes(t.id) ? [i] : []);
     const mark = legacy ? value : value.bookmark;
-    const tour = legacy
-      ? mark?.tour
-      : tours.findIndex((t) => t.name === mark?.route);
-    const stop = legacy
-      ? mark?.stop
-      : tours[tour]?.steps.indexOf(mark?.destination);
+    if (legacy && (!Number.isInteger(mark?.tour) || !Number.isInteger(mark?.stop)))
+      return fresh;
+    const old = legacy ? previousRoutes[mark.tour] : previous(mark?.route);
+    const routeId = version === 4 ? mark?.route : old?.id;
+    const tour = tours.findIndex((t) => t.id === routeId);
+    const destination = legacy ? old?.steps[mark.stop] : mark?.destination;
+    if (old && !old.steps.includes(destination)) return { state: empty, completed };
+    const stop = tours[tour]?.steps.indexOf(destination);
     const status = mark?.status;
     if (
       !validStop(tour, stop) ||
@@ -95,7 +106,7 @@ export function decode(raw: string | null, legacy = false): Progress {
 
 export function loadProgress(): Progress {
   try {
-    const saved = sessionStorage.getItem(key);
+    const saved = sessionStorage.getItem(key) ?? sessionStorage.getItem("asv-tour-v3");
     return saved === null
       ? decode(sessionStorage.getItem("asv-tour-v2"), true)
       : decode(saved);

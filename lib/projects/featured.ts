@@ -1,6 +1,45 @@
 import type { Project } from "../studies";
 export const featured: Project[] = [
   {
+    slug: "terrapin-events",
+    name: "Terrapin Events",
+    repo: "Terrapin-Events",
+    privateRepo: true,
+    revision: "94ba32a82a75d235babe378c2e8d840077e1942e",
+    path: "terrapin/registrations/services.py",
+    year: 2026,
+    role: "UMD team",
+    domain: "Concurrent systems",
+    skills: ["Python", "Django", "PostgreSQL", "Docker", "pytest"],
+    desc: "Fifty students. One seat left. Our team built a campus events platform where students can register, join a waitlist and get the next opening in order.",
+    problem:
+      "Two people can see the same open seat before either registration finishes. The system has to prevent double booking and respect the order of the waitlist when someone cancels.",
+    decision:
+      "We used a modular Django application backed by PostgreSQL. The registration service locks the event row while it checks capacity and assigns a place. A separate worker delivers notifications after the change is saved.",
+    contribution:
+      "I built the registration API, seat allocation and waitlist promotion. I also implemented sign-in and role checks, wrote integration tests and ran calendar load tests for our ENPM613 team at Maryland.",
+    outcome:
+      "In each of 20 recorded concurrency tests, 50 clients requested one seat at the same time. Exactly one registration was confirmed and 49 joined the waitlist. These were controlled tests with simulated clients.",
+    flow: [
+      [
+        "Request",
+        "Django checks whether the student can register and whether they already have an active registration.",
+      ],
+      [
+        "Lock",
+        "PostgreSQL lets one transaction at a time update the event. A second request waits until it can read the new seat count.",
+      ],
+      [
+        "Allocate",
+        "The first eligible request gets the seat. The rest join a queue ordered by arrival time, with a registration ID to break ties.",
+      ],
+      [
+        "Promote",
+        "When someone cancels or capacity grows, the service promotes the next person in line and records a notification.",
+      ],
+    ],
+  },
+  {
     slug: "kickoff",
     name: "KickOff26",
     repo: "KickOff26",
@@ -18,15 +57,15 @@ export const featured: Project[] = [
       "Vercel",
       "DigitalOcean",
     ],
-    desc: "What happens to the bracket if your team draws? I built a World Cup companion where fans can follow scores, simulate the tournament and talk through the odds together.",
+    desc: "What happens to the bracket if your team draws? I built a World Cup companion where fans can follow scores, simulate a full tournament and compare predictions in real time.",
     problem:
-      "A match has one official score and countless possible endings. Fans need to explore those alternatives without losing track of what actually happened.",
+      "When a score changes, so does the route to the final. Fans need to see which results are official and which depend on a prediction.",
     decision:
-      "I split the application into refresh jobs for sports data, a FastAPI service backed by PostgreSQL and a Next.js interface. The simulator uses Elo ratings and repeated Monte Carlo trials. A separate WebSocket gateway handles conversations in fan rooms.",
+      "I used scheduled jobs to refresh the tournament data in PostgreSQL. FastAPI serves those records to the Next.js client. A shared WebSocket gateway handles fan rooms, match updates and simulation messages.",
     contribution:
-      "I built and deployed the full stack, including the match parser, fan rooms, AI assistant and simulator. I also designed and load-tested the REST APIs.",
+      "I built and deployed the match parser, simulator, fan rooms and AI assistant. I also designed and load-tested the REST APIs.",
     outcome:
-      "My load test averaged under 300 ms across 1,000+ requests with 100+ concurrent users. Automated refreshes reduced manual updates by 90%. These figures come from my résumé and describe the test workload.",
+      "In my REST API load test, response times averaged under 300 ms across 1,000+ requests with 100+ concurrent users. Automated refreshes reduced manual updates by 90%. My resume reports both figures. The response times apply to the test workload.",
     flow: [
       [
         "Fixtures",
@@ -38,11 +77,11 @@ export const featured: Project[] = [
       ],
       [
         "Simulation",
-        "Elo ratings inform repeated trials for the remaining matches. Each trial produces another possible path through the tournament.",
+        "The simulator uses Elo ratings to play out full tournaments in repeated Monte Carlo trials. Each run gives one possible route through the bracket.",
       ],
       [
         "Fan view",
-        "The interface lets a fan compare projected outcomes with the current bracket. Chat travels over a separate WebSocket connection.",
+        "Fans can compare the projections with the current bracket and discuss them in a fan room.",
       ],
     ],
     change: ["58d5a62c84", "Persist fan room votes"],
@@ -57,29 +96,32 @@ export const featured: Project[] = [
     demo: "https://tide-well.vercel.app",
     role: "Team project",
     domain: "Voice interfaces",
-    skills: ["Python", "FastAPI", "Gemini", "Claude"],
-    desc: "A voice-first check-in for new parents. I worked on the moment between speaking, seeing a transcript and deciding who gets an update.",
+    skills: ["Python", "FastAPI", "Speech recognition", "Language models"],
+    desc: "New parents can speak a daily check-in, see what TideWell heard and decide who can receive a follow-up alert.",
     problem:
-      "When a parent is holding a baby, even a short form can be hard to complete. Voice input helps, but waiting for transcription or being unclear about who receives a message creates a different kind of friction.",
+      "Filling out a form with a baby in one arm is awkward. Speaking is easier, but a parent still needs to know what the app recorded and who might get a message.",
     decision:
-      "The backend separates speech, model calls and notification delivery. Dedicated Gemini and Claude adapters keep provider details out of the check-in interface. Support preferences are collected during onboarding.",
+      "Our team separated transcription, language processing and notifications in the FastAPI backend. The interface can show a transcript immediately, while the check-in service handles the entry and the notification service handles follow-up.",
     contribution:
       "I revised the consent questions, added immediate transcript feedback and worked on daily mood tracking, SMS and call alerts. I also added a fallback for questions when search is unavailable.",
     outcome:
-      "The prototype supports voice check-ins and follow-up alerts. Clinical effectiveness has not been evaluated.",
+      "The prototype connects daily mood tracking with text and phone alerts. Its clinical effectiveness has not been evaluated.",
     flow: [
       [
         "Consent",
         "Onboarding asks about the parent’s support preferences and who may be contacted.",
       ],
-      ["Voice", "A transcript gives immediate feedback after a spoken entry."],
+      [
+        "Voice",
+        "The parent speaks and can read the transcript as soon as it appears.",
+      ],
       [
         "Check-in",
-        "The check-in service processes the entry separately from the code responsible for speech and notifications.",
+        "The check-in service processes the transcript for the day’s mood entry.",
       ],
       [
         "Follow-up",
-        "The notification layer supports SMS and phone follow-up for mood alerts.",
+        "A mood alert can trigger an SMS or a phone call using the parent’s support preferences.",
       ],
     ],
     change: ["b787167f7a", "Clarify support consent during onboarding"],
@@ -93,30 +135,24 @@ export const featured: Project[] = [
     year: 2026,
     role: "Team project",
     domain: "Explainable AI",
-    skills: [
-      "React",
-      "TypeScript",
-      "Three.js",
-      "Azure AI Foundry",
-      "Microsoft Fabric",
-    ],
-    desc: "A football replay desk that lets fans pause a play, hear commentary in English or Spanish and inspect the events behind a claim.",
+    skills: ["React", "TypeScript", "Three.js", "Microsoft Fabric"],
+    desc: "Pause a football replay, hear commentary in English or Spanish and check the events behind each explanation. Our team built the demo around a simulated match.",
     problem:
-      "A convincing explanation of a goal can still get the sequence wrong. Viewers need to see which events informed the commentary, especially when jumping back to an earlier play.",
+      "A goal can look different on a second viewing. When someone rewinds, the commentary and the events behind it need to follow the same moment on the pitch.",
     decision:
-      "The team modeled match events, insights and replay state with separate contracts. The interface ties commentary to the replay clock, with an evidence drawer for inspecting the supporting events. Synthetic match data makes the same sequence replayable.",
+      "Our team defined separate data structures for match events, analysis and playback. The replay clock controls when commentary appears. Each explanation points back to specific events, so a viewer can open the evidence drawer and check the sequence.",
     contribution:
-      "I worked on replay controls, commentary timing, the Spanish interface and the match desk for fans and analysts.",
+      "I worked on the replay controls, commentary timing, Spanish interface and match views for fans and analysts. I participated in the Microsoft Premier League Hackathon with the OmniPitch team.",
     outcome:
-      "A viewer can revisit a moment, switch perspectives and inspect its evidence. The demonstration uses simulated events. Live broadcast data and production uptime are unverified.",
+      "Fans can revisit a play and switch to the analyst view to check the commentary against the same sequence of simulated events.",
     flow: [
       [
         "Events",
-        "A synthetic feed supplies a repeatable sequence of actions with match timestamps.",
+        "Each simulated action has a match timestamp, so the same play can run again.",
       ],
       [
         "Analysis",
-        "Insights reference the events used to explain a play. Separate contracts describe the analysis and broadcast cues.",
+        "The analysis links each insight to the actions that prompted it. Broadcast cues tell the interface when to present it.",
       ],
       [
         "Replay",

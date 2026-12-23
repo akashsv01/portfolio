@@ -1,4 +1,4 @@
-import { entityById, corpus, type Entity } from "./corpus";
+import { entityById, corpus, projectOf, type Entity } from "./corpus";
 import { info } from "../world";
 
 export type Turn = { role: "user" | "assistant"; content: string; focus?: string[] };
@@ -30,7 +30,7 @@ function lev(a: string, b: string, max = 2) {
 export const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // ---------- mention extraction ----------
-const ambiguousAliases = new Set(["it", "go", "c", "r", "node", "archive", "terp", "ts", "js", "py", "sql", "git", "rag", "drips"]);
+const movement = /\bgo (?:to|there|back|into|home|through|over|ahead|inside|on|with|for|see)\b/;
 /** Entities named in a message, in order of appearance. */
 export function mentions(text: string): Entity[] {
   const q = " " + norm(text) + " ";
@@ -38,8 +38,8 @@ export function mentions(text: string): Entity[] {
   for (const e of corpus.entities) {
     if (e.type === "person") continue;
     for (const a of e.aliases) {
-      if (a.length < 2) continue;
-      if (e.type === "skill" && ambiguousAliases.has(a) && !/\b(use|uses|used|with|in|know|knows|experience)\b/.test(q)) continue;
+      if (a === "go" && (movement.test(q) || /\b(?:how (?:does|did|will)|how'd)\b.{0,60}\bgo\b|\bgo (?:well|wrong|smoothly|quickly)\b/.test(q))) continue;
+      if (a.length === 1 && !new RegExp("\\b" + escape(e.name) + "\\b").test(text)) continue;
       const re = new RegExp("(^|[^a-z0-9])" + escape(a) + "($|[^a-z0-9])");
       const m = q.match(re);
       if (m && m.index !== undefined) found.push({ e, at: m.index, len: a.length });
@@ -48,10 +48,10 @@ export function mentions(text: string): Entity[] {
   // Typo tolerance for project names and companies (single long words).
   const toks = words(text).map((t) => t.replace(/\.$/, ""));
   for (const e of corpus.entities) {
-    if (e.type !== "project" && e.type !== "role" && e.type !== "skill") continue;
+    if (e.type !== "project" && e.type !== "role" && e.type !== "skill" && e.type !== "honor") continue;
     if (found.some((f) => f.e.id === e.id)) continue;
     for (const a of e.aliases) {
-      if (a.includes(" ") || a.length < 6 || /[.-]/.test(a)) continue;
+      if (a.includes(" ") || a.length < 6 || /[.-]/.test(a) || a === "render") continue;
       const hit = toks.findIndex((t) => t.length >= 5 && t[0] === a[0] && lev(t, a) <= (a.length > 8 ? 2 : 1));
       if (hit >= 0) {
         found.push({ e, at: q.indexOf(toks[hit]), len: a.length });
@@ -76,29 +76,35 @@ export function mentions(text: string): Entity[] {
   return out;
 }
 
-export type Facet = "database" | "stack" | "architecture" | "why" | "contribution" | "results" | "problem" | "demo" | "when";
+export type Facet = "database" | "stack" | "architecture" | "why" | "contribution" | "results" | "problem" | "demo" | "when" | "usage";
 export function facets(q: string): Facet[] {
   const f: Facet[] = [];
   if (/\b(database|databases|db|sql|postgres|postgresql|mongo|neo4j|mysql|storage|stores?|stored|storing|persist|data store|datastore)\b/.test(q)) f.push("database");
-  if (/\b(stack|technolog|tech|built with|framework|language|tools|libraries|written in|use to build)\w*/.test(q)) f.push("stack");
-  if (/\b(architecture|how does it work|how it works|how does .* work|design|pipeline|flow|components|structured|system design|under the hood|how (?:did|was|is) .* (?:work|built|build|implement)|walk me through|implement)\w*/.test(q)) f.push("architecture");
-  if (/\b(why|reason|trade-?offs?|decision|decide|choose|chose|chosen|rationale)\b/.test(q)) f.push("why");
-  if (/\b(role|contribut\w*|his part|personal(?:ly)?|individual|alone|single[- ]handedly|authorship|ownership|responsib\w*|solo|team|own|did he (build|do|make)|who (built|made|created|developed|wrote))\b/.test(q)) f.push("contribution");
-  if (/\b(result|results|impact|outcome|metric|metrics|performance|improv\w*|load[- ]test|latency|how fast|how accurate|accuracy|speed|throughput|numbers|achiev\w*|measur\w*)\b/.test(q)) f.push("results");
-  if (/\b(problem|purpose|what is it|what does it do|goal|about|explain|describe|summar\w*|overview|tell me about)\b/.test(q)) f.push("problem");
-  if (/\b(demo|live (?:demo|link|site)|try it|link|url|repo|repository|github|source)\b/.test(q)) f.push("demo");
-  if (/\b(when|year|dates?|period|how long)\b/.test(q)) f.push("when");
+  if (/\b(stack|technolog\w*|tech|built (?:with|on|in)|frameworks?|languages?|tools?|libraries|written in|use to build|powered by|what (?:did|does) .{1,60} use|what powers)\b/.test(q)) f.push("stack");
+  if (/\b(architectur\w*|how (?:do\w*|would|can|did) .* (?:work|function|operate|run|process|handle)|how .* works?|design\w*|pipeline|workflow|flow|components|structured|under the hood|behind the scenes|how (?:did|was|is) .* (?:built|build|implement\w*)|walk me through|implement\w*|put together)\b/.test(q)) f.push("architecture");
+  if (/\b(why|reasons?|trade[- ]?offs?|decisions?|choices?|decide\w*|choose|chose|chosen|rationale|challenges?)\b/.test(q)) f.push("why");
+  if (/\b(role|contribut\w*|his part|personal(?:ly)?|individual|alone|single[- ]handedly|authorship|ownership|responsib\w*|solo|his own|by himself|team (?:project|effort)|part did|did (?:he|akash) (?:build|do|make|work on|handle|own|implement|develop|write)|who (?:built|made|created|developed|wrote))\b/.test(q)) f.push("contribution");
+  if (/\b(results?|impact|outcomes?|metrics?|performance|concurrency tests?|test runs?|improv\w*|load[- ]test\w*|latency|how fast|how accurate|accuracy|speed|throughput|numbers|achiev\w*|measur\w*|benchmarks?|verified|deliver\w*|limitations?)\b/.test(q)) f.push("results");
+  if (/\b(problems?|purpose|goals?|solve\w*|pain point|address\w*|need does|why (?:build|make))\b/.test(q)) f.push("problem");
+  if (/\b(demo|live (?:demo|link|site)|try it|links?|url|repo|repository|github|source|codebase|source code|report)\b/.test(q)) f.push("demo");
+  if (/\b(when|year|dates?|period|how long)\b/.test(q) && !/\bwhat happens when\b/.test(q)) f.push("when");
+  if (/\b(how (?:can|would|do|could) (?:i|you|we|someone|a user) use|how to use|usage|user journey|user experience|who (?:is|uses?) .* for|what can .* do with)\b/.test(q)) f.push("usage");
   return f;
 }
 
 export const isFocusId = (id: string) =>
   !!entityById(id) || (id.startsWith("place:") && info.includes(id.slice(6)));
 
-const reference = /\b(it|its|this|that|these|those|they|them|their|the project|the role|there|the same|both|which one|(?:previous|other|first|second|latter|former) (?:one|project))\b/;
+export function validPlace(place: unknown): place is string {
+  return typeof place === "string" && (place === "home" || info.includes(place) || !!projectOf("project:" + place));
+}
+
+const reference = /\b(it|its|this|that|these|those|they|them|their|the (?:project|software|system|app|team|role|event|hackathon)|there|the same|both|which one|(?:previous|other|first|second|latter|former) (?:one|project))\b/;
 export const hasAnaphora = (s: string) => reference.test(norm(s));
-export const comparison = /\b(both|each|compare|compares|comparing|comparison|versus|vs|differ\w*|similar\w*|better|stronger|which (?:one|of (?:them|the two|these)))\b/;
-const newTopic = /\b(education|degree|gpa|university|certif\w*|awards?|honou?rs?|skills?|experience|career|contact|email|resume|cv|cloud|backend|ai|cisco|s&p|internships?|objectives?|projects?|background|goals?)\b/;
-const shortDetail = /\b(consent|alerts?|evidence|events?|synthetic|real|simulat\w*|commentary|log[s]?|time savings|did he|what about|and (?:his|the)|tell me more|more detail|how so|how many|what else|any proof|how long)\b/;
+export const comparison = /\b(both|each|compar(?:e[sd]?|ing|ison)|contrast|versus|vs|stack up|differ\w*|similar\w*|better|stronger|which (?:one|of (?:them|the two|these)))\b/;
+const newTopic = /\b(education|degree|gpa|university|graduat\w*|certif\w*|awards?|honou?rs?|skills?|experience|career|contact|email|resume|cv|cloud|back[- ]?end|front[- ]?end|ai|cisco|s&p|internships?|objectives?|projects?|background|goals?|networking|job|professional|employment|network automation|programming languages|hire|hiring)\b/;
+const personalQuestion = /\b(?:his (?:tech stack|background|projects|skills|career|work history|resume|education|location)|where (?:did|does|has) (?:he|akash) (?:work|study)|(?:has|does) (?:he|akash) (?:used?|worked|know)|what kind of (?:software|work)|how can i (?:reach|contact)|(?:he|akash) (?:graduate|finish|available|based))\b/;
+const shortDetail = /\b(consent|alerts?|evidence|events?|synthetic|real|simulat\w*|commentary|logs?|time savings|did he|what about|and (?:his|the)|tell me more|more detail|how so|how many|what else|any proof|how long|finalist|won|win|winner|placement|users?|customers?|production)\b/;
 
 /** An explicit empty assistant focus is a topic boundary, not a license to reuse stale context. */
 function conversation(history: Turn[]) {
@@ -119,22 +125,29 @@ function conversation(history: Turn[]) {
 }
 
 const projectIds = (ids: string[]) => ids.filter((id) => id.startsWith("project:"));
-export function resolveFocus(question: string, history: Turn[]) {
+export function resolveFocus(question: string, history: Turn[], place?: string) {
   const q = norm(question);
   const named = mentions(question).map((e) => e.id);
   const groups = conversation(history.slice(-12));
+  // Location is a hint for a fresh, project-specific question. It cannot
+  // supply an arbitrary focus ID or replace a conversation in progress.
+  const here = validPlace(place) && projectOf("project:" + place);
+  const localDetail = !history.length && here && !/\b(take me there|go there|open it)\b/.test(q) &&
+    (hasAnaphora(q) || /\b(here|tell me more)\b/.test(q) ||
+      (!named.length && !newTopic.test(q) && !personalQuestion.test(q) && facets(q).length > 0));
+  if (localDetail) groups.push(["project:" + here.slug]);
   const active = groups[0] ?? [];
   const projects = projectIds(active);
   const recent = [...new Set(groups.flat())];
   const namedProjects = projectIds(named);
   const priorPair = groups.map(projectIds).find((pair) => pair.length === 2 && projects.some((id) => pair.includes(id)));
   const pair = projects.length >= 2 ? projects.slice(0, 2) : priorPair ?? projectIds(recent).slice(0, 2).reverse();
-  const first = /\b(first (?:one|project)|the first|former)\b/.test(q);
+  const first = /\b(first (?:one|project)|the first\b(?! (?:place|prize))|former)\b/.test(q);
   const second = /\b(second (?:one|project)|the second|latter)\b/.test(q);
   const previous = /\b(previous|other) (one|project)\b/.test(q);
   const wantsPair = comparison.test(q);
-  const refers = hasAnaphora(q);
-  const detail = q.split(" ").length <= 16 && (facets(q).some((f) => f !== "problem") || shortDetail.test(q)) && !newTopic.test(q);
+  const refers = hasAnaphora(q.replace(/\b(?:is|are|was|were) there\b/g, "")) || !!localDetail;
+  const detail = q.split(" ").length <= 18 && (facets(q).length > 0 || shortDetail.test(q)) && !newTopic.test(q) && !personalQuestion.test(q);
   let focus = named;
   let resolved = true;
 
@@ -155,9 +168,9 @@ export function resolveFocus(question: string, history: Turn[]) {
     else if (active.length > 1) focus = active.slice(second ? 1 : 0, second ? 2 : 1);
     else if (/\b(one|former|latter|project)\b/.test(q)) focus = [];
     if (!focus.length && /\b(one|former|latter|project)\b/.test(q)) resolved = false;
-  } else if (wantsPair && projects.length && pair.length === 2 && (!named.length || refers)) {
+  } else if (wantsPair && projects.length && pair.length === 2 && named.every((id) => id.startsWith("skill:"))) {
     focus = projects.length >= 2 ? projects : pair;
-  } else if (named.every((id) => id.startsWith("skill:")) && active.length &&
+  } else if (named.every((id) => id.startsWith("skill:")) && active.length && !/\b(?:which|what) projects (?:use|used|show|feature|involve)\b/.test(q) &&
     (refers || (!named.length && detail) || /\b(intern(ship)?|full[- ]?time|tce)\b/.test(q) && active.some((id) => id.startsWith("role:cisco")))) {
     focus = active;
     if (active.some((id) => id.startsWith("role:cisco"))) {

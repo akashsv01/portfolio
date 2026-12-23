@@ -1,59 +1,10 @@
 import { studies, type Study } from "@/lib/studies";
-import { personal } from "@/lib/data";
 import { building } from "@/lib/world";
 import Evidence, { Demo } from "./Evidence";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, Download, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, ArrowRight, MapPin } from "lucide-react";
 
-export function Overview() {
-  return (
-    <section className="recruit">
-      <small>Software & AI engineering · Class of 2027</small>
-      <h2>{personal.name}</h2>
-      <p>
-        At Cisco, I built Python automation and a generative AI tool for log
-        analysis. Average issue resolution time fell by 28%.
-      </p>
-      <p>
-        I’m completing my M.S. in Software Engineering at the University of
-        Maryland, with graduation expected in May 2027.
-      </p>
-      <div className="recruitActions">
-        <a href={personal.resumePath} download>
-          <Download size={17} />
-          Résumé
-        </a>
-        <a href="#contact">
-          <Mail size={17} />
-          Contact
-        </a>
-      </div>
-      <a className="fullLink" href="/recruiter">
-        Read full portfolio <ArrowUpRight size={16} />
-      </a>
-      <h3>Selected work</h3>
-      <Index featured />
-      <div className="shortcuts">
-        <a href="#experience">
-          Experience <ArrowRight />
-        </a>
-        <a href="#skills">
-          Technical skills <ArrowRight />
-        </a>
-        <a href="#education">
-          Education <ArrowRight />
-        </a>
-        <a href="#honors">
-          Achievements <ArrowRight />
-        </a>
-        <a href="#projects">
-          All projects <ArrowRight />
-        </a>
-      </div>
-    </section>
-  );
-}
 export function Index({ featured = false }: { featured?: boolean }) {
   return (
     <div className="directory">

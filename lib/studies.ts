@@ -8,6 +8,8 @@ export type Project = {
   path: string;
   year: number;
   demo?: string;
+  privateRepo?: boolean;
+  report?: string;
   change?: [string, string];
   role: string;
   domain: string;
@@ -26,7 +28,7 @@ const screens: Record<string, string> = {
   tidewell: "Support app home",
   snaptask: "Screenshot workspace",
   "movie-mania": "Booking home",
-  poetry: "Resolution times by issue label",
+  poetry: "Team chart of resolution times by issue label",
   "delightful-drips": "Moisture sensor prototype",
 };
 export const studies = [...featured, ...archive].map((p) => {
@@ -39,7 +41,14 @@ export const studies = [...featured, ...archive].map((p) => {
       ? "/projects/" + p.slug + "-screen.webp"
       : undefined,
     url,
-    source: url + "/blob/" + p.revision + "/" + p.path,
+    source: p.privateRepo ? undefined : url,
+    reportURL: p.report
+      ? url +
+        "/blob/" +
+        p.revision +
+        "/" +
+        p.report.split("/").map(encodeURIComponent).join("/")
+      : undefined,
     image: "/projects/" + p.slug + ".webp",
     thumbnail: "/projects/" + p.slug + "-small.webp",
     featured: featured.includes(p),

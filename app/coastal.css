@@ -438,30 +438,3 @@
   width: 108px;
   height: 64px;
 }
-.asv .answerSources {
-  margin: 8px 0 10px;
-  color: inherit;
-  font-size: 14px;
-}
-.asv .answerSources summary {
-  cursor: pointer;
-  font-weight: 650;
-  padding: 6px 0;
-}
-.asv .answerSources :is(a, button) {
-  display: block;
-  text-align: left;
-  min-height: 32px;
-  padding: 6px 0;
-  color: inherit;
-  font-size: inherit;
-  background: none;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.asv .answerSources :focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}

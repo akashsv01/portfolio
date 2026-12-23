@@ -15,7 +15,7 @@ test("mocked model selects a verified detail and cannot set links or attribution
   const provider: Provider = async () => JSON.stringify({ detail: "decision" });
   const r = await serve([u("Tell me about KickOff26")], { provider });
   assert.equal(r.mode, "model");
-  assert.match(r.answer, /Monte Carlo/);
+  assert.match(r.answer, /FastAPI.*WebSocket/);
   assert.deepEqual(r.sources, ["doc:project:kickoff"]);
   assert.deepEqual(r.projects, ["kickoff"]);
   assert.equal(r.navigate, undefined);

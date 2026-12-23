@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import ChatLauncher from "@/components/chat/ChatLauncher";
 
 const jersey = localFont({
   src: "./fonts/jersey.woff2",
@@ -28,6 +29,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const summary = "Explore Akash S Vora’s work in software engineering, AI and automation, from network operations at Cisco to full-stack applications. M.S. expected May 2027 at UMD.";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.akashsvora.dev"),
   icons: {
@@ -35,8 +37,7 @@ export const metadata: Metadata = {
     apple: [{ url: "/favicon.png", type: "image/png" }],
   },
   title: "Akash World · Akash S Vora — Software Engineer",
-  description:
-    "Akash S Vora builds AI and backend systems. Explore his work at Cisco, full-stack applications and engineering case studies. UMD M.S. candidate, May 2027.",
+  description: summary,
   keywords: [
     "Akash S Vora",
     "Software Engineer",
@@ -50,8 +51,7 @@ export const metadata: Metadata = {
   authors: [{ name: "Akash S Vora" }],
   openGraph: {
     title: "Akash S Vora — Software Engineer",
-    description:
-      "Akash S Vora builds AI and backend systems. Explore his work at Cisco, full-stack applications and engineering case studies. UMD M.S. candidate, May 2027.",
+    description: summary,
     type: "website",
     url: "https://www.akashsvora.dev",
     siteName: "Akash S Vora",
@@ -60,8 +60,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Akash S Vora — Software Engineer",
-    description:
-      "Akash S Vora builds AI and backend systems. Explore his work at Cisco, full-stack applications and engineering case studies. UMD M.S. candidate, May 2027.",
+    description: summary,
   },
 };
 
@@ -80,7 +79,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: initTheme }} />
       </head>
-      <body>{children}</body>
+      <body><ChatLauncher>{children}</ChatLauncher></body>
     </html>
   );
 }

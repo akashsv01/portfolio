@@ -1,53 +1,93 @@
-import { ArrowUpRight, MapPin } from "lucide-react";
+import Image from "next/image";
 import { studies, type Study } from "@/lib/studies";
-import { building } from "@/lib/world";
+import { StoryLink } from "../ProjectNavigation";
+import { presentations } from "./ProjectExhibit";
 
-/** The reading surface under a project room: verified case notes. */
-export function ProjectReading({ p }: { p: Study }) {
-  const site = building(p.slug);
-  const related = studies
-    .filter((o) => o !== p && (building(o.slug).group === site.group || p.skills.some((s) => o.skills.includes(s))))
-    .sort((a, b) => b.skills.filter((s) => p.skills.includes(s)).length - a.skills.filter((s) => p.skills.includes(s)).length)
-    .slice(0, 3);
+// Pair work by the engineering question, including projects in other districts.
+const related: Record<string, string[]> = {
+  "terrapin-events": ["healthcare", "movie-mania"],
+  kickoff: ["omnipitch", "terrapin-events"],
+  omnipitch: ["kickoff", "tidewell"],
+  tidewell: ["snaptask", "healthcare"],
+  terp: ["healthcare", "snaptask"],
+  phishing: ["traffic-signs", "biteright"],
+  healthcare: ["terrapin-events", "poetry"],
+  snaptask: ["biteright", "terp"],
+  poetry: ["healthcare", "phishing"],
+  biteright: ["snaptask", "phishing"],
+  "movie-mania": ["kickoff", "healthcare"],
+  "delightful-drips": ["traffic-signs", "tidewell"],
+  "traffic-signs": ["phishing", "delightful-drips"],
+};
+
+export function RelatedProjects({
+  slug,
+  story = false,
+}: {
+  slug: string;
+  story?: boolean;
+}) {
+  const Heading = story ? "h2" : "h3";
   return (
-    <section className="caseNotes" aria-label={p.name + " case notes"}>
-      <dl>
-        <div>
-          <dt>The problem</dt>
-          <dd>{p.problem}</dd>
-        </div>
-        <div>
-          <dt>The approach</dt>
-          <dd>{p.decision}</dd>
-        </div>
-        <div>
-          <dt>My contribution</dt>
-          <dd>{p.contribution}</dd>
-        </div>
-        <div>
-          <dt>Outcome</dt>
-          <dd>{p.outcome}</dd>
-        </div>
-        <div>
-          <dt>Stack</dt>
-          <dd className="stack">{p.skills.join(" / ")}</dd>
-        </div>
-      </dl>
-      <div className="caseLinks">
-        <a href={"/projects/" + p.slug}>
-          Full case study with architecture <ArrowUpRight size={16} />
-        </a>
-      </div>
-      <h3>Next door</h3>
-      <div className="neighbours">
-        {related.map((o) => (
-          <a href={"#" + o.slug} key={o.slug}>
-            <MapPin size={16} />
-            {o.name}
-            <small>{o.domain}</small>
+    <nav className="project-related" aria-label="Related projects">
+      <Heading>Related projects</Heading>
+      {related[slug].map((id) => {
+        const project = studies.find((item) => item.slug === id);
+        if (!project) return null;
+        const content = (
+          <>
+            <Image
+              src={project.thumbnail}
+              width={108}
+              height={72}
+              unoptimized
+              alt=""
+            />
+            <span>
+              <strong>{project.name}</strong>
+              {project.domain}
+            </span>
+          </>
+        );
+        return story ? (
+          <StoryLink key={id} slug={id}>
+            {content}
+          </StoryLink>
+        ) : (
+          <a href={"#" + id} key={id}>
+            {content}
           </a>
-        ))}
-      </div>
-    </section>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** The world inserts these notes immediately after the interactive exhibit. */
+export function ProjectReading({
+  p,
+  story = false,
+}: {
+  p: Study;
+  story?: boolean;
+}) {
+  const Heading = story ? "h2" : "h3";
+  return (
+    <div className="project-edition project-reading">
+      <section
+        className="project-notes"
+        aria-label={p.name + " project details"}
+      >
+        <div>
+          <Heading>My contribution</Heading>
+          <p>{p.contribution}</p>
+        </div>
+        <div>
+          <Heading>{presentations[p.slug].result}</Heading>
+          <p>{p.outcome}</p>
+        </div>
+      </section>
+      <RelatedProjects slug={p.slug} story={story} />
+    </div>
   );
 }

@@ -1,0 +1,842 @@
+/* Shared by the world (through PaintedInterior) and the static project routes. */
+.project-edition,
+.project-flow {
+  --project-ink: var(--dest-ink, var(--text));
+  --project-muted: var(--dest-soft, var(--muted));
+  --project-link: var(--dest-blue, var(--accent));
+  --project-line: var(--dest-line, var(--line));
+  --project-paper: var(--dest-paper, var(--bg));
+  --project-gutter: var(--dest-gutter, max(5vw, (100% - 1260px) / 2));
+  --project-space: clamp(32px, 3vw, 52px);
+  --project-gap: clamp(32px, 5vw, 84px);
+  --project-body: clamp(1rem, 1.21vw, 1.125rem);
+  --project-nav: clamp(0.9375rem, 1.1vw, 1rem);
+  --project-meta: clamp(0.875rem, 1vw, 0.9375rem);
+  color: var(--project-ink);
+  font-size: var(--project-body);
+  line-height: 1.58;
+  overflow-wrap: anywhere;
+}
+.project-edition :is(h1, h2, h3) {
+  color: inherit;
+  font-weight: 710;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+  line-height: 1.14;
+}
+.project-edition p {
+  text-wrap: pretty;
+}
+.project-edition :is(h2, h3),
+.destination .project-reading :is(h2, h3) {
+  font-size: clamp(1.6rem, 2.2vw, 2.125rem);
+  margin-bottom: 14px;
+}
+.project-edition .project-lead :is(h1, h2),
+.painted .rundown.project-edition header h2 {
+  font-size: clamp(2.5rem, 3.7vw, 3.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.project-edition .project-meta,
+.painted .rundown header .project-meta {
+  font:
+    560 var(--project-meta)/1.5 var(--font-dm-sans),
+    sans-serif;
+  margin-top: 12px;
+  color: inherit;
+}
+.project-edition .project-intro {
+  font-size: clamp(1.125rem, 1.48vw, 1.3125rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  max-width: 48ch;
+  margin-top: 16px;
+}
+.project-edition :is(a, button):focus-visible,
+.v2 .project-edition :is(a, button):focus-visible,
+.v2 .project-flow button:focus-visible {
+  outline: 2px solid var(--project-link);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.project-cover {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 52fr);
+  align-items: center;
+  gap: 4%;
+  padding: var(--project-space) var(--project-gutter);
+  min-height: clamp(364px, 35vw, 560px);
+}
+.project-cover[data-media="art"] {
+  --project-ink: var(--art-ink);
+  --project-paper: var(--art-ground);
+  --project-link: var(--art-ink);
+  background-color: var(--project-paper);
+  color: var(--project-ink);
+}
+.project-cover[data-media="capture"] {
+  background: var(--panel);
+  border-bottom: 1px solid var(--project-line);
+}
+.project-art {
+  position: absolute;
+  inset: 0 auto 0 47.5%;
+  width: min(52.5%, 840px);
+}
+.project-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mask-image: linear-gradient(to right, transparent, black 13%);
+}
+.project-art figcaption {
+  position: absolute;
+  right: max(16px, 2vw);
+  bottom: 14px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #fff;
+  background-color: #07172ee6;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+.project-actions,
+.project-bar,
+.project-crumb,
+.project-pager,
+.project-viewer-tools {
+  display: flex;
+  align-items: center;
+}
+.project-actions {
+  flex-wrap: wrap;
+  gap: 6px clamp(14px, 1.4vw, 24px);
+}
+.project-lead .project-actions {
+  margin-top: 22px;
+}
+.project-edition .project-actions a,
+.project-bar a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--project-link);
+  font-size: var(--project-nav);
+  line-height: 1.35;
+  font-weight: 660;
+  border: none;
+  padding: 0;
+}
+.project-edition .project-actions a.primary {
+  color: var(--project-paper);
+  background: var(--project-ink);
+  padding: 11px 18px;
+  border-radius: 10px;
+}
+.project-edition .project-actions a.primary:hover {
+  transform: translateY(-2px);
+}
+.project-actions a:not(.primary):hover,
+.project-bar a:hover,
+.project-related a:hover strong,
+.project-expand:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The reading route has its own header and keeps the world’s hash destinations. */
+.project-story {
+  min-height: 100dvh;
+  background: var(--project-paper);
+}
+.project-bar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--project-paper);
+  border-bottom: 1px solid var(--project-line);
+  justify-content: space-between;
+  padding: 6px var(--project-gutter);
+  gap: 12px;
+}
+.project-bar a {
+  color: inherit;
+}
+.project-return,
+.project-pager,
+.project-crumb svg {
+  flex-shrink: 0;
+}
+.project-crumb {
+  gap: 8px;
+  color: var(--project-muted);
+  font-size: var(--project-meta);
+  line-height: 1.3;
+}
+.project-crumb a {
+  font-size: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.project-crumb span {
+  color: var(--project-ink);
+  font-weight: 670;
+  text-wrap: balance;
+}
+.project-pager :is(a, button) {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+}
+.project-pager :is(a, button):hover {
+  background: var(--tint);
+}
+.project-pager button {
+  margin-inline-start: 10px;
+}
+.project-walkthrough,
+.project-challenge,
+.project-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--project-gap);
+  padding-block: var(--project-space);
+}
+.project-walkthrough,
+.project-challenge,
+.project-story .project-reading,
+.project-edition > .project-stack {
+  margin-inline: var(--project-gutter);
+}
+.project-challenge {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  border-bottom: 1px solid var(--project-line);
+}
+.project-challenge h2 {
+  margin: 0;
+}
+.project-challenge p:first-child {
+  font-size: clamp(1.125rem, 1.45vw, 1.3125rem);
+  line-height: 1.5;
+}
+.project-challenge p + p {
+  margin-top: 14px;
+}
+.project-walkthrough p,
+.project-notes p,
+.project-challenge p + p,
+.project-flow p {
+  color: var(--project-muted);
+  max-width: 68ch;
+}
+.project-edition .project-stack,
+.painted .project-edition .segment .project-stack {
+  margin-top: 16px;
+  font-size: var(--project-nav);
+  font-weight: 560;
+  color: var(--project-ink);
+  line-height: 1.7;
+}
+.project-edition > .project-stack {
+  margin-top: 0;
+  padding-block: 16px;
+  border-top: 1px solid var(--project-line);
+}
+.project-stack strong {
+  margin-right: 14px;
+  color: var(--project-muted);
+}
+.destination .project-edition + .dest-reading {
+  padding-block: 0;
+}
+.project-notes,
+.project-related {
+  border-top: 1px solid var(--project-line);
+}
+.project-related {
+  display: grid;
+  grid-template-columns: 0.85fr 1fr 1fr;
+  align-items: center;
+  gap: 24px;
+  padding-block: var(--project-space) max(104px, env(safe-area-inset-bottom));
+}
+.project-edition .project-related :is(h2, h3) {
+  margin: 0;
+  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+}
+.project-related a {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--project-muted);
+  line-height: 1.4;
+  font-size: var(--project-meta);
+}
+.project-related strong {
+  display: block;
+  color: var(--project-link);
+  font-size: clamp(1.0625rem, 1.38vw, 1.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin-bottom: 5px;
+}
+.project-related img {
+  width: clamp(84px, 8vw, 120px);
+  height: auto;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+/* Four stations on one path. Keep the labels and hit areas in HTML. */
+.project-flow {
+  container-type: inline-size;
+}
+.project-flow .flowDiagram {
+  display: flex;
+  position: relative;
+  margin-block: 22px 16px;
+}
+.project-flow .flowDiagram svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  pointer-events: none;
+}
+.project-flow line {
+  stroke: var(--project-line);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.project-flow line.project-trace {
+  stroke: var(--project-link);
+}
+.project-flow .flowDiagram button,
+.destination .project-flow .flowDiagram button {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 2px;
+  text-align: center;
+  font-weight: 620;
+  font-size: var(--project-nav);
+  line-height: 1.28;
+  color: var(--project-muted);
+}
+.project-flow .flowDiagram span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-variant-numeric: tabular-nums;
+  background: var(--project-paper);
+  border: 2px solid var(--project-line);
+  border-radius: 50%;
+  transition:
+    background-color 0.18s,
+    border-color 0.18s,
+    color 0.18s;
+}
+.project-flow .flowDiagram button:is([data-reached="true"], :hover) span {
+  border-color: var(--project-link);
+}
+.project-flow .flowDiagram button[aria-pressed="true"] span {
+  background: var(--project-link);
+  color: var(--project-paper);
+}
+.project-flow .flowDiagram button:is([aria-pressed="true"], :hover),
+.project-flow .project-flow-toggle,
+.project-comparison button[aria-pressed="true"] {
+  color: var(--project-link);
+}
+.project-flow .project-flow-toggle,
+.project-comparison button,
+.studio-chapters button {
+  min-height: 44px;
+  font-weight: 650;
+  font-size: var(--project-nav);
+}
+.project-flow .project-flow-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.project-flow-toggle::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.project-flow-toggle[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.project-flow-toggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.project-flow li + li {
+  margin-top: 14px;
+}
+.project-comparison [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(12px, 2vw, 30px);
+  border-bottom: 1px solid var(--project-line);
+  margin-bottom: 18px;
+}
+.project-comparison button {
+  color: var(--project-muted);
+  border-bottom: 2px solid transparent;
+}
+.project-comparison button:is([aria-pressed="true"], :hover) {
+  border-color: currentColor;
+}
+.project-comparison strong {
+  display: block;
+  font-size: 1.18em;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+@container (max-width: 430px) {
+  .project-flow .flowDiagram button,
+  .destination .project-flow .flowDiagram button {
+    font-size: 0.875rem;
+  }
+}
+@container (max-width: 340px) {
+  .project-flow .flowDiagram {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .project-flow .flowDiagram svg {
+    display: none;
+  }
+  .project-flow .flowDiagram button,
+  .destination .project-flow .flowDiagram button {
+    flex-direction: row;
+    min-height: 44px;
+    text-align: left;
+  }
+  .project-flow .flowDiagram span {
+    width: 30px;
+    height: 30px;
+    flex: none;
+  }
+}
+
+/* Original captures remain uncropped at every size. */
+.project-capture {
+  min-width: 0;
+  margin: 0;
+}
+.project-expand {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: zoom-in;
+  color: var(--project-link);
+}
+.project-expand img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  outline: 1px solid var(--project-line);
+  outline-offset: -1px;
+}
+.project-expand span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 12px;
+  font-size: var(--project-meta);
+  line-height: 1.35;
+  font-weight: 620;
+}
+.project-expand svg {
+  flex: none;
+}
+.project-viewer {
+  padding: 0;
+  width: min(96vw, 1560px);
+  max-width: none;
+  max-height: 94dvh;
+  color: var(--text);
+  background: var(--panel);
+  overflow: hidden;
+}
+.project-viewer::backdrop {
+  background: #020b1de8;
+}
+.project-viewer-tools {
+  gap: 6px;
+  padding: 5px 10px 5px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.project-viewer-tools strong {
+  flex: 1;
+  font-size: var(--project-nav);
+  line-height: 1.25;
+}
+.project-viewer-tools button {
+  position: static;
+  width: 44px;
+  height: 44px;
+  color: var(--text);
+}
+.project-viewer-tools button:hover {
+  background: var(--tint);
+}
+.project-viewer-image {
+  max-height: calc(94dvh - 76px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.project-viewer-image:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.project-viewer-image img {
+  display: block;
+  margin-inline: auto;
+  width: auto;
+  max-width: 100%;
+  max-height: calc(94dvh - 76px);
+  height: auto;
+}
+.project-viewer-image[data-zoom="true"] img {
+  max-width: none;
+  max-height: none;
+  width: max(150%, 1280px);
+}
+
+/* The studio keeps its original lens, object geometry and moving guide. */
+.painted .studio {
+  grid-template-columns: minmax(0, 1fr) clamp(428px, 36vw, 600px);
+}
+.painted .studio .scene {
+  container-type: size;
+  min-height: 0;
+}
+.painted .studio .frame {
+  width: min(100%, calc(100cqh * 16 / 9));
+}
+.painted .studio .objLabel[data-object="roof"] {
+  translate: -50% 100%;
+}
+.painted .rundown.project-edition {
+  --panel-pad: clamp(22px, 2.3vw, 36px);
+  background: var(--project-paper);
+  border-color: var(--project-line);
+  scroll-padding-block: 16px 112px;
+  scroll-margin-top: 64px;
+  overscroll-behavior: contain;
+}
+.painted .rundown.project-edition header {
+  padding: 24px var(--panel-pad) 16px;
+}
+.painted .rundown.project-edition header h2 {
+  font-size: clamp(2.5rem, 3.4vw, 3.25rem);
+}
+.painted .rundown header .project-meta {
+  color: var(--project-muted);
+  margin-top: 8px;
+}
+.studio-chapters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0 var(--panel-pad) 18px;
+}
+.studio-chapters button {
+  color: var(--project-muted);
+  font-size: clamp(0.875rem, 1.08vw, 1rem);
+  line-height: 1.24;
+  border-bottom: 2px solid var(--project-line);
+  padding: 6px 4px;
+  text-wrap: balance;
+}
+.studio-chapters button:hover {
+  color: var(--project-link);
+}
+.studio-chapters button[aria-pressed="true"] {
+  color: var(--project-link);
+  background: var(--tint);
+  border-color: currentColor;
+}
+.painted .rundown .segment {
+  padding: 4px var(--panel-pad) 24px;
+  border: none;
+}
+.painted .segment .nowShowing {
+  margin: 0 0 6px;
+  font:
+    580 var(--project-meta)/1.4 var(--font-dm-sans),
+    sans-serif;
+  color: var(--project-muted);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.painted .rundown .segment h3 {
+  font-size: clamp(1.5rem, 1.85vw, 1.875rem);
+}
+.painted .segment .project-intro,
+.painted .segment .project-capture + p {
+  margin-top: 12px;
+}
+.painted .segment .project-related {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  border: none;
+  gap: 16px;
+}
+.painted .segment .project-related h3 {
+  margin-bottom: 0;
+}
+.painted .rundown footer {
+  background: var(--project-paper);
+  border-color: var(--project-line);
+  padding: 14px var(--panel-pad);
+}
+.painted .rundown .project-actions {
+  gap: 5px 16px;
+}
+.painted .rundown .project-actions a {
+  font-size: 0.9375rem;
+}
+.painted .rundown .project-actions a.primary {
+  padding-inline: 14px;
+}
+@media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {
+  .painted .studio .scene {
+    container-type: normal;
+  }
+  .painted .studio .frame {
+    width: min(100%, 720px);
+  }
+  .painted .rundown.project-edition {
+    --panel-pad: 5vw;
+    border: none;
+  }
+  .painted .rundown footer {
+    position: static;
+    padding-bottom: 90px;
+  }
+  .painted .studio .objLabel {
+    display: none;
+  }
+}
+@media (max-height: 570px) {
+  .painted .rundown footer {
+    position: static;
+  }
+}
+.sourceStatus {
+  font-size: 0.925rem;
+  font-weight: 580;
+  line-height: 1.4;
+}
+.seatQueue .ticketGrid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  margin: 18px 0;
+}
+.seatQueue [data-seat] {
+  display: grid;
+  place-items: center;
+  font: 500 0.8125rem var(--mono);
+  height: clamp(26px, 2.4vw, 36px);
+  border-radius: 4px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.seatQueue [data-seat="waiting"] {
+  background: var(--tint);
+  color: var(--text);
+  border: 1px dashed var(--line);
+}
+.seatQueue [data-seat="booked"] {
+  background: var(--pop);
+  color: var(--onPop);
+}
+.seatQueue [data-seat="left"] {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.seatQueue div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 18px;
+}
+.seatQueue div button {
+  border: 1px solid var(--line);
+  color: var(--accent);
+  padding: 8px 13px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 650;
+  border-radius: 10px;
+}
+.seatQueue div button:hover {
+  color: var(--onPop);
+  background: var(--pop);
+}
+
+/* Keep the current location and return action at small widths. The pager is
+   always reachable, even when the recruiter link is longer than the title. */
+@media (max-width: 940px) {
+  .project-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 6px;
+    padding: 3px 4vw 5px;
+  }
+  .project-bar .project-return {
+    justify-self: start;
+    justify-content: start;
+    min-width: 0;
+    text-align: left;
+  }
+  .project-return svg {
+    flex: none;
+  }
+  .project-pager {
+    grid-area: 1 / 2;
+    justify-content: flex-end;
+  }
+  .project-pager button {
+    margin-inline-start: 0;
+  }
+  .project-crumb {
+    grid-column: 1 / -1;
+    min-width: 0;
+    gap: 5px;
+    line-height: 1.25;
+  }
+  .project-crumb span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .project-crumb a {
+    min-height: 30px;
+  }
+  .project-related {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .project-related :is(h2, h3) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .project-edition {
+    --project-space: 26px;
+    --project-gap: 24px;
+    --project-gutter: max(5vw, 16px);
+  }
+  .project-cover,
+  .project-challenge,
+  .project-walkthrough,
+  .project-notes,
+  .project-related {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 22px;
+  }
+  .project-cover {
+    padding-bottom: 22px;
+  }
+  .project-cover[data-media="art"] {
+    padding-bottom: 0;
+    gap: 8px;
+  }
+  .project-edition .project-lead :is(h1, h2),
+  .painted .rundown.project-edition header h2 {
+    font-size: clamp(2rem, 8.7vw, 2.5rem);
+    line-height: 1.08;
+  }
+  .project-edition .project-meta {
+    margin-top: 9px;
+  }
+  .project-intro {
+    margin-top: 12px;
+  }
+  .project-lead .project-actions {
+    margin-top: 16px;
+  }
+  .project-actions {
+    gap: 4px 18px;
+  }
+  .project-art {
+    position: relative;
+    inset: auto;
+    justify-self: center;
+    width: min(100vw, 545px);
+  }
+  .project-art img {
+    height: auto;
+    mask-image: linear-gradient(to bottom, transparent, black 13%);
+  }
+  .project-art figcaption {
+    bottom: 8px;
+  }
+  .project-challenge {
+    gap: 14px;
+  }
+  .project-related {
+    padding-bottom: max(32px, env(safe-area-inset-bottom));
+  }
+  .project-related img {
+    width: clamp(78px, 24vw, 115px);
+  }
+  .project-crumb :is(a:first-child, a:first-child + svg) {
+    display: none;
+  }
+  .project-edition .project-stack strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+  .seatQueue .ticketGrid {
+    gap: 3px;
+  }
+  .seatQueue div button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 440px) {
+  .project-pager :is(a, button) {
+    width: 38px;
+  }
+  .project-bar .project-return {
+    font-size: 0.875rem;
+  }
+  .project-pager .asvSlot {
+    width: 36px;
+  }
+}
+@media (max-height: 520px) {
+  .project-bar {
+    position: relative;
+  }
+}

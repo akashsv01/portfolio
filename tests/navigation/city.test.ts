@@ -4,6 +4,7 @@ import {
   buildCity,
   cityRoute,
   intersections,
+  pierRoute,
   shore,
   plaza,
   CITY_GATE,
@@ -20,10 +21,10 @@ function onLand(x: number, y: number) {
   }
   return inside;
 }
-test("All 156 directed city journeys follow connected streets, avoiding buildings, the fountain and open water", () => {
+test("All 182 directed city journeys follow connected streets, avoiding buildings, the fountain and open water", () => {
   const city = buildCity();
   const doors = [CITY_GATE, ...city.buildings.map((b) => b.door)];
-  assert.equal(new Set(doors).size, 13);
+  assert.equal(new Set(doors).size, 14);
   const checked = new Set<string>();
   function validate(a: Point, b: Point) {
     const i = intersections.indexOf(a),
@@ -37,7 +38,7 @@ test("All 156 directed city journeys follow connected streets, avoiding building
       const x = a[0] + ((b[0] - a[0]) * k) / n,
         y = a[1] + ((b[1] - a[1]) * k) / n;
       const at = key + " at " + x.toFixed() + "," + y.toFixed();
-      assert.ok(onLand(x, y) || key === "17-20", "sea " + at);
+      assert.ok(onLand(x,y) || key==="17-20" || (pierRoute.includes(i) && pierRoute.includes(j) && Math.abs(pierRoute.indexOf(i)-pierRoute.indexOf(j))===1), "sea " + at);
       assert.ok(
         Math.hypot((x - plaza[0]) / 65, (y - plaza[1]) / 35) > 1,
         "fountain " + at,

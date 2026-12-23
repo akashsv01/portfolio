@@ -1,4 +1,4 @@
-import { project, tours } from "@/lib/world";
+import { stopAt, tours } from "@/lib/world";
 import type { City } from "@/lib/projectCity";
 import {
   gesture,
@@ -34,8 +34,7 @@ const currentPlace = () =>
 const overview = (scene: SceneId) => (scene === "city" ? "projects" : "home");
 const destination = (s: State) => tours[s.tour]?.steps[s.stop];
 function matches(s: State, place: string) {
-  const id = destination(s);
-  return id === place || (id === "projects" && !!project(place));
+  return stopAt(s.tour, place) === s.stop;
 }
 
 /**
@@ -120,6 +119,8 @@ export function createTour(city: City, deps: () => Omit<Deps, "city">) {
     approach = last;
     deps().showScene(guide.scene);
     begin(first);
+    // The assistant can start a route while its dialog is still closing.
+    visibility();
   }
   function pause() {
     const s = snapshot.state;

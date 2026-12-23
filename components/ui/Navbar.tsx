@@ -98,7 +98,7 @@ export default function Navbar() {
             target="_blank"
             rel="noopener"
           >
-            Résumé <Icon name="external" size={15} />
+            Resume <Icon name="external" size={15} />
           </a>
         </div>
         <div className="menu">

@@ -6,20 +6,20 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import Image from "next/image";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
-import Icon from "@/components/ui/Icon";
 import { studies, type Study } from "@/lib/studies";
 import {
   painted,
   type PaintedDestination,
   type HotspotKind,
 } from "@/lib/destinations";
-import { buildCity } from "@/lib/projectCity";
+import { LocationBar } from "./LocationBar";
+import { ProjectActions } from "./ProjectExhibit";
+import { ProjectCapture } from "./ProjectCapture";
+import { RelatedProjects } from "./ProjectReading";
+import { Workflow } from "./Workflow";
+import "@/app/project-edition.css";
 import { drawGuide, facingFor, type Facing, type Pose } from "../engine/guide";
 import { useLatest } from "../engine/useLatest";
-
-const city = buildCity();
 
 /** Shortest path on the studio floor graph (a handful of nodes). */
 function floorRoute(
@@ -274,173 +274,39 @@ function AmbientLayer({
   return <canvas ref={ref} className="ambient" aria-hidden="true" />;
 }
 
-/** "How it works" as a live diagram: data travels through the real steps. */
-function FlowDiagram({ p }: { p: Study }) {
-  const [step, setStep] = useState(0);
-  const n = p.flow.length;
-  return (
-    <div className="flowDiagram">
-      <svg
-        viewBox={`0 0 ${n * 120} 80`}
-        role="img"
-        aria-label={"Architecture: " + p.flow.map((f) => f[0]).join(" to ")}
-      >
-        {p.flow.map(([title], i) => (
-          <g key={title}>
-            {i < n - 1 && (
-              <>
-                <line
-                  x1={i * 120 + 98}
-                  y1="40"
-                  x2={i * 120 + 126}
-                  y2="40"
-                  className="wire"
-                />
-                <circle r="3.5" className="packet">
-                  <animateMotion
-                    dur="1.6s"
-                    begin={i * 0.4 + "s"}
-                    repeatCount="indefinite"
-                    path={`M${i * 120 + 98},40 L${i * 120 + 126},40`}
-                  />
-                </circle>
-              </>
-            )}
-            <g
-              className={"node" + (i === step ? " on" : "")}
-              onClick={() => setStep(i)}
-            >
-              <rect x={i * 120 + 6} y="14" width="92" height="52" rx="8" />
-              <text x={i * 120 + 52} y="35" textAnchor="middle" className="num">
-                {String(i + 1).padStart(2, "0")}
-              </text>
-              <text x={i * 120 + 52} y="53" textAnchor="middle">
-                {title.length > 13 ? title.slice(0, 12) + "…" : title}
-              </text>
-            </g>
-          </g>
-        ))}
-      </svg>
-      <ol className="flowSteps">
-        {p.flow.map(([title, text], i) => (
-          <li key={title}>
-            <button aria-expanded={step === i} onClick={() => setStep(i)}>
-              <span>{String(i + 1).padStart(2, "0")}</span> {title}
-            </button>
-            {step === i && <p>{text}</p>}
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
+const sections: Record<HotspotKind, { label: string; heading: string }> = {
+  desk: { label: "Overview", heading: "A closer look at the play" },
+  screen: { label: "Match replay", heading: "Match replay" },
+  gallery: { label: "Commentary", heading: "How a play becomes commentary" },
+  rack: { label: "Architecture", heading: "The replay clock" },
+  lounge: { label: "My contribution", heading: "My contribution" },
+  roof: { label: "Related projects", heading: "Related projects" },
+};
 
 function Segment({ p, id }: { p: Study; id: HotspotKind }) {
   switch (id) {
     case "desk":
-      return (
-        <>
-          <p className="lede">{p.desc}</p>
-          <dl className="facts">
-            <div>
-              <dt>Role</dt>
-              <dd>{p.role}</dd>
-            </div>
-            <div>
-              <dt>Year</dt>
-              <dd>{p.year}</dd>
-            </div>
-            <div>
-              <dt>Domain</dt>
-              <dd>{p.domain}</dd>
-            </div>
-          </dl>
-          <h4>The problem</h4>
-          <p>{p.problem}</p>
-        </>
-      );
+      return <p className="project-intro">{p.desc}</p>;
     case "screen":
       return (
         <>
-          <figure className="evidence onAir">
-            {p.screen ? (
-              <Image
-                src={p.screen}
-                alt={(p.caption ?? p.name) + " screen"}
-                width={640}
-                height={400}
-                unoptimized
-              />
-            ) : (
-              <Image
-                src={p.image}
-                alt=""
-                width={640}
-                height={426}
-                unoptimized
-              />
-            )}
-            <figcaption>
-              {p.screen
-                ? "Real product screen · " + p.caption
-                : "Concept illustration, not a product screen"}
-            </figcaption>
-          </figure>
-          {p.demo && (
-            <a className="inline" href={p.demo} target="_blank" rel="noopener">
-              Try the live replay desk <ArrowUpRight size={15} />
-            </a>
-          )}
+          {p.screen && <ProjectCapture slug={p.slug} src={p.screen} caption={p.caption} eager />}
+          <p>{p.outcome}</p>
         </>
       );
     case "gallery":
-      return <FlowDiagram p={p} />;
+      return <Workflow study={p} />;
     case "rack":
       return (
         <>
           <p>{p.decision}</p>
-          <ul className="stackList">
-            {p.skills.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
+          <p className="project-stack">{p.skills.join(" · ")}</p>
         </>
       );
     case "lounge":
-      return (
-        <>
-          <p>{p.contribution}</p>
-          <h4>Outcome</h4>
-          <p>{p.outcome}</p>
-        </>
-      );
+      return <p>{p.contribution}</p>;
     case "roof":
-      return (
-        <ul className="links">
-          <li>
-            <a href={"/projects/" + p.slug}>
-              Full case study with architecture <ArrowUpRight size={16} />
-            </a>
-          </li>
-          <li>
-            <a href={p.url} target="_blank" rel="noopener">
-              <Icon name="github" size={16} /> Repository
-            </a>
-          </li>
-          <li>
-            <a href={p.source} target="_blank" rel="noopener">
-              Representative source file <ArrowUpRight size={16} />
-            </a>
-          </li>
-          {p.demo && (
-            <li>
-              <a href={p.demo} target="_blank" rel="noopener">
-                Live demo <ArrowUpRight size={16} />
-              </a>
-            </li>
-          )}
-        </ul>
-      );
+      return <RelatedProjects slug={p.slug} />;
   }
 }
 
@@ -455,7 +321,6 @@ export function PaintedInterior({
 }) {
   const d = painted[slug];
   const p = studies.find((s) => s.slug === slug)!;
-  const site = city.buildings.find((b) => b.slug === slug);
   const [sel, setSel] = useState<HotspotKind>("desk");
   const [hover, setHover] = useState<HotspotKind | null>(null);
   const [seen, setSeen] = useState<Set<HotspotKind>>(
@@ -477,13 +342,16 @@ export function PaintedInterior({
     return () => cancelAnimationFrame(id);
   }, [d]);
 
-  const order = studies.map((s) => s.slug);
-  const idx = order.indexOf(slug);
-  const prev = studies[(idx + order.length - 1) % order.length];
-  const next = studies[(idx + 1) % order.length];
+  const panel = useRef<HTMLElement>(null);
   const choose = (id: HotspotKind, at: number) => {
     const h = d.hotspots.find((x) => x.id === id)!;
     setSel(id);
+    if (panel.current) {
+      panel.current.scrollTop = 0;
+      if (panel.current.getBoundingClientRect().top > window.innerHeight / 3) {
+        panel.current.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    }
     setSeen((s) => new Set(s).add(id));
     setTarget({ stand: h.stand, x: h.x, y: h.y, at });
   };
@@ -497,38 +365,14 @@ export function PaintedInterior({
   return (
     <article
       ref={ref}
-      className={"interior painted " + phase + (target.at ? " engaged" : "")}
+      className={"interior painted " + phase + " destination" + (target.at ? " engaged" : "")}
+      data-destination={slug}
+      data-light={night ? "night" : "day"}
       style={style}
       tabIndex={-1}
       aria-label={p.name + " · " + d.room}
     >
-      <div className="interiorBar">
-        <button onClick={onBack}>
-          <ChevronLeft size={18} />
-          Project City
-        </button>
-        <span className="where">
-          Akash World / Project City / {p.name} / {current.title}
-        </span>
-        <nav aria-label="Neighbouring buildings">
-          <a
-            href={"#" + prev.slug}
-            aria-label={"Previous building: " + prev.name}
-          >
-            <ChevronLeft size={17} />
-          </a>
-          <a href={"#" + next.slug}>
-            {next.name} <ChevronRight size={17} />
-          </a>
-        </nav>
-        <button
-          className="closeRoom"
-          aria-label="Leave building"
-          onClick={onBack}
-        >
-          <X size={19} />
-        </button>
-      </div>
+      <LocationBar place={slug} leave={onBack} />
       <div className="studio">
         <div className="scene">
           <div
@@ -585,7 +429,7 @@ export function PaintedInterior({
                       role="button"
                       tabIndex={0}
                       aria-pressed={sel === h.id}
-                      aria-label={h.object + ": " + h.title}
+                      aria-label={h.object + ", " + sections[h.id].label}
                       onPointerEnter={() => setHover(h.id)}
                       onPointerLeave={() => setHover(null)}
                       onFocus={() => setHover(h.id)}
@@ -615,6 +459,7 @@ export function PaintedInterior({
                 <span
                   key={h.id}
                   className={"objLabel" + (lit === h.id ? " show" : "")}
+                  data-object={h.id}
                   style={{
                     left: (h.x / d.art.w) * 100 + "%",
                     top:
@@ -624,55 +469,46 @@ export function PaintedInterior({
                   aria-hidden="true"
                 >
                   {h.object}
-                  <small>{h.title}</small>
+                  <small>{sections[h.id].label}</small>
                 </span>
               ))}
             </div>
           </div>
           <p className="sceneHint" aria-hidden="true">
-            Select anything in the studio
+            Choose an object to explore the studio
           </p>
         </div>
-        <aside className="rundown" aria-label={p.name + " rundown"}>
+        <aside ref={panel} className="rundown project-edition" aria-label={p.name + " broadcast studio"}>
           <header>
-            <small>
-              {site?.quarter} · {p.domain} · {p.role}
-            </small>
             <h2>{p.name}</h2>
+            <p className="project-meta">{p.role} · {p.year} · {p.domain}</p>
           </header>
-          <section className="segment" aria-live="polite" key={sel}>
-            <p className="nowShowing">
-              <i aria-hidden="true" /> Now showing · {current.object}
-            </p>
-            <h3>{current.title}</h3>
-            <Segment p={p} id={sel} />
-          </section>
-          <nav className="running" aria-label="Running order">
-            <p>Running order</p>
-            <ol>
-              {d.hotspots.map((h, k) => (
-                <li key={h.id}>
-                  <button
-                    aria-current={sel === h.id ? "true" : undefined}
-                    onClick={(e) => choose(h.id, e.timeStamp)}
-                  >
-                    <span>{String(k + 1).padStart(2, "0")}</span>
-                    <b>{h.title}</b>
-                    <em>{h.object}</em>
-                  </button>
-                </li>
-              ))}
-            </ol>
+          <nav className="studio-chapters" aria-label="Explore the studio">
+            {d.hotspots.map((h) => (
+              <button
+                type="button"
+                key={h.id}
+                aria-pressed={sel === h.id}
+                aria-controls="studio-segment"
+                onFocus={() => setHover(h.id)}
+                onBlur={() => setHover(null)}
+                onPointerEnter={() => setHover(h.id)}
+                onPointerLeave={() => setHover(null)}
+                onClick={(e) => choose(h.id, e.timeStamp)}
+              >
+                {sections[h.id].label}
+              </button>
+            ))}
           </nav>
+          <div id="studio-segment" aria-live="polite">
+            <section className="segment" key={sel}>
+              <p className="nowShowing"><i aria-hidden="true" />{current.object}</p>
+              {sel !== "roof" && <h3>{sections[sel].heading}</h3>}
+              <Segment p={p} id={sel} />
+            </section>
+          </div>
           <footer>
-            <a className="primary" href={"/projects/" + p.slug}>
-              Read the case study <ArrowUpRight size={16} />
-            </a>
-            {p.demo && (
-              <a href={p.demo} target="_blank" rel="noopener">
-                Live demo <ArrowUpRight size={16} />
-              </a>
-            )}
+            <ProjectActions study={p} />
           </footer>
         </aside>
       </div>

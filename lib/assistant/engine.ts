@@ -7,17 +7,17 @@
  * BM25 retrieval → grounded composition → validated structured actions.
  */
 import { personal, experiences, education } from "../data";
-import { studies } from "../studies";
 import { certifications } from "../certifications";
 import { honors } from "../honors";
-import { matchesSkill, tours, places, info, stopTitle } from "../world";
+import { tours, places, info, stopTitle } from "../world";
 import {
   corpus,
+  studies,
+  usesSkill as matchesSkill,
+  vendor,
   testimonials,
   entityById,
   projectOf,
-  DB_TERMS,
-  CLOUD_TERMS,
   type Doc,
 } from "./corpus";
 
@@ -27,6 +27,7 @@ import {
   facets,
   norm,
   resolveFocus,
+  validPlace,
   words,
   type Turn,
 } from "./context";
@@ -73,8 +74,40 @@ const PRIVATE =
   /\b(home address|where does he live|street address|residential address|social security|ssn|salary|compensation|how much does he earn|date of birth|birthday|age|how old|religion|married|girlfriend|wife|relationship status|passport|visa status|immigration|(?:his|akash's) (?:medical|health condition|home|address|phone)|(?:personal|private) (?:medical|health|address|email|number|phone)|health condition|phone number|cell(?:phone)?|mobile number|private (?:contact|data|details|information)|personal (?:contact|data|details|information))\b/;
 const OFFTOPIC_HINT =
   /\b(weather|capital of|recipe|stock price|bitcoin|joke|poem about|translate|homework|elon|taylor swift|president|movie review|sports score|world cup winner)\b/;
-const tourIndex = (name: string) => tours.findIndex((t) => t.name === name);
+function tourAction(id: string): Action {
+  const tour = tours.findIndex((t) => t.id === id);
+  return { type: "tour", tour, label: "Start " + tours[tour]?.name };
+}
 
+function tourFor(q: string) {
+  const exact = tours.find((tour) => q.includes(norm(tour.name)));
+  if (exact) return exact.id;
+  if (/\b(ai|automation|machine learning|ml)\b/.test(q)) return "ai";
+  if (/\b(back[- ]?end|data(?:bases?)?|apis?)\b/.test(q)) return "backend";
+  if (/recruit|hiring|shortest|quick|express/.test(q)) return "recruiter";
+  if (/full[- ]?stack/.test(q)) return "full-stack";
+  return /engineer|projects?|featured/.test(q) ? "software" : "explore";
+}
+
+const hackathonTopic = /\b(hackathons?|build[- ]?a[- ]?thon|dev\s?fest|inside the game|finalist|placement|top three|top 3|won|win|winner|prize|first place|award|linkedin|team post|teammates?|tanmayee|partnered with|team up with|collaborated with)\b/;
+
+function eventAnswer(h: (typeof honors)[number], q: string) {
+  const post = /\b(linkedin|posts?|link|where can i|who shared)\b/.test(q);
+  const prize = /\b(won|win|winner|prizes?|first|champion|runner[- ]?up|placement|place|award|rank|second|third|finalist)\b/.test(q);
+  if (h.id === "microsoft-pl") {
+    const result = "Akash was a participant in the Microsoft Premier League Hackathon with the OmniPitch team.";
+    if (post && h.link) return "Tanmayee Maram shared the team’s LinkedIn post about OmniPitch. She names Akash as a teammate in the Microsoft Premier League Hackathon. You can find the post under Achievements.";
+    if (/\b(teammates?|tanmayee|partnered|collaborated|team up|who)\b/.test(q))
+      return "Tanmayee Maram and Akash worked together on OmniPitch for the Microsoft Premier League Hackathon.";
+    return result + (prize ? " I can’t confirm a prize or a place in the finals." :
+      " He worked on replay controls, commentary timing and the Spanish interface.");
+  }
+  if (h.id === "devfest-dc") {
+    return "Akash’s team was a finalist (Top 3) at DevFest DC. They built five projects in under five hours, including SnapTask." +
+      (post ? " Akash’s LinkedIn post is under Achievements." : prize ? " The exact ranking isn’t confirmed." : "");
+  }
+  return "Akash was a national finalist in the 2022 Smart India Hackathon while studying at Vasavi.";
+}
 // ---------- BM25 ----------
 const docTokens = corpus.docs.map((d) =>
   words([d.title, d.text, d.keywords].join(" ")),
@@ -125,67 +158,64 @@ export function retrieve(query: string, focus: string[], k = 5): Doc[] {
 // ---------- composition helpers ----------
 function roleAnswer(id: string, q: string): string {
   const e = experiences.find((x) => "role:" + x.id === id)!;
-  const head =
-    e.role + " at " + e.company + ", " + e.location + " (" + e.period + ").";
-  const specific = [
-    /network\w*|ios xr|users|incidents?|sla|reliability/,
-    /ambassador|engineers|mentored|team hours|adoption/,
-    /troubleshooting|log analysis|generative|resolution time/,
-    /dashboard|stakeholders?/,
-    /task allocation|resource management/,
-  ].find((re) => re.test(q));
-  const relevant = specific
-    ? e.points.filter((pt) => specific.test(norm(pt)))
-    : [];
-  const points = relevant.length ? relevant : e.points;
-  return (
-    head +
-    (points.length === 1
-      ? " " + points[0]
-      : "\n" + points.map((p) => "• " + p).join("\n"))
-  );
+  if (/\b(when|how long|dates?|where (?:was|did)|based|location|tenure)\b/.test(q))
+    return "Akash worked as a " + e.role + " at " + e.company + " in " + e.location + " (" + e.period + ").";
+
+  if (e.id === "sp") {
+    const dashboard = "His Angular dashboard gave stakeholders access to insights three times faster.";
+    if (/\b(dashboard|insights?|stakeholders?|angular)\b/.test(q)) return "At S&P Global, his Angular dashboard gave stakeholders access to insights three times faster.";
+    return "As a Software Engineer Intern at S&P Global, Akash connected Python APIs to AWS Lambda. That cut manual processing time by 67%. " + dashboard;
+  }
+  if (e.id === "cisco-intern") {
+    const allocation = "As a Technical Undergraduate Intern at Cisco, he built an Angular and Django tool to match tasks with engineers’ skills and availability. Task allocation efficiency improved by 35%.";
+    const support = "He also applied his CCNA and DevNet training to 50+ production support workflows.";
+    return /\b(django|angular|allocation|35%|resource management)\b/.test(q) ? allocation : allocation + " " + support;
+  }
+  const troubleshooting = "As a Technical Consulting Engineer at Cisco, Akash built Python automation and a generative AI tool to help engineers troubleshoot issues using logs. Average resolution time fell by 28%.";
+  const adoption = "As Cisco’s Automation Ambassador for his team, he helped 25+ engineers adopt automation, saving an estimated 10+ team hours per week.";
+  const networks = "At Cisco, Akash managed configuration and reliability for IOS XR networks serving 10,000+ users. He resolved 95% of incidents within SLA.";
+  if (/\b(network\w*|ios xr|users|incidents?|sla|reliability|95%)\b/.test(q)) return networks;
+  if (/\b(ambassador|engineers|mentored|team hours|adoption|hours|saved)\b/.test(q)) return adoption;
+  if (/\b(troubleshoot\w*|logs?|analysis|generative|ai|python|resolution|28%)\b/.test(q)) return troubleshooting;
+  return troubleshooting + " " + adoption;
 }
-function eduAnswer(id: string): string {
+
+function eduAnswer(id: string, q: string): string {
   const e = education.find((x) => "edu:" + x.id === id)!;
-  return (
-    `${e.role}, ${e.company} (${e.period}).\n` +
-    e.points.map((p) => "• " + p).join("\n")
-  );
+  if (/\bgpa\b/.test(q)) return "His " + e.company + " GPA is " + e.points[0].split(" ")[1] + ".";
+  if (e.id === "masters") {
+    if (/\b(course assistant|teaching|inst346)\b/.test(q))
+      return "At the University of Maryland, Akash serves as a Graduate Course Assistant for INST346, Technologies, Infrastructure and Architecture.";
+    const degree = "Akash expects to complete his M.S. in Software Engineering at the University of Maryland, College Park, in May 2027.";
+    return /\b(when|graduat\w*|finish\w*)\b/.test(q) ? degree : degree + " His GPA is 3.88/4.0.";
+  }
+  return "He earned a B.E. in Computer Science Engineering at Vasavi College of Engineering, Osmania University, in June 2023. He graduated with a 9.78/10 GPA and a Gold Medal.";
 }
-function skillAnswer(name: string) {
-  const ps = studies.filter(
-    (p) =>
-      matchesSkill(p, name) ||
-      p.skills.some((s) => s.toLowerCase() === name.toLowerCase()),
-  );
+
+// A skill displayed in the directory is not evidence of use in a specific job.
+function skillRoles(name: string) {
   const term = new RegExp("(^|[^a-z0-9])" + escape(name) + "(?![a-z0-9])", "i");
-  const roles = experiences.filter((e) => e.points.some((pt) => term.test(pt)));
+  return experiences.filter((e) => e.points.some((pt) => term.test(pt)));
+}
+
+function skillAnswer(name: string, q: string) {
+  const ps = studies.filter((p) => matchesSkill(p, name));
+  const roles = skillRoles(name);
+  const projectOnly = /\b(projects?|apps?|case studies)\b/.test(q);
   const bits: string[] = [];
-  if (ps.length)
-    bits.push(`${name} appears in ${list(ps.map((p) => p.name))}.`);
-  for (const r of roles)
-    bits.push(
-      r.company + " (" + r.role + ") — " + r.points.find((pt) => term.test(pt)),
-    );
-  if (!bits.length)
-    bits.push(
-      `${name} is listed in his skills, but no verified project or role in this portfolio documents it in detail.`,
-    );
+  if (ps.length) bits.push("You can see " + name + " in " + list(ps.map((p) => p.name)) + ".");
+  if (!projectOnly) for (const r of roles) bits.push(roleAnswer("role:" + r.id, norm(name)));
+  if (!bits.length) bits.push("Akash lists " + name + " among his skills. I can’t confirm a specific " +
+    (projectOnly ? "project" : "project or role") + " where he used it.");
   return {
-    text: bits.join(" "),
+    text: bits.join("\n\n"),
     projects: ps.map((p) => p.slug),
-    sources: roles.map((r) => "doc:role:" + r.id),
+    sources: projectOnly ? [] : roles.map((r) => "doc:role:" + r.id),
+    supported: !!ps.length || (!projectOnly && !!roles.length),
   };
 }
-const by = (terms: string[]) =>
-  studies.filter((p) =>
-    p.skills.some((s) =>
-      terms.some((t) => s.toLowerCase().includes(t.toLowerCase())),
-    ),
-  );
-
 // ---------- the composer ----------
-export function respond(input: string, history: Turn[] = []): Reply {
+export function respond(input: string, history: Turn[] = [], place?: string): Reply {
   const question = input.slice(0, 1000);
   const q = norm(question);
   const base: Reply = {
@@ -260,7 +290,7 @@ export function respond(input: string, history: Turn[] = []): Reply {
   if (parts.length > 1 && parts.length <= 3) {
     const turns = history.slice(-12);
     const replies = parts.map((p) => {
-      const r = respondOne(p, turns);
+      const r = respondOne(p, turns, place);
       turns.push(
         { role: "user", content: p },
         { role: "assistant", content: r.answer, focus: r.focus },
@@ -269,7 +299,7 @@ export function respond(input: string, history: Turn[] = []): Reply {
     });
     return merge(replies);
   }
-  return respondOne(question, history);
+  return respondOne(question, history, place);
 }
 function merge(rs: Reply[]): Reply {
   return {
@@ -291,9 +321,10 @@ const dedupeActions = (as: Action[]) =>
       as.findIndex((b) => JSON.stringify(b) === JSON.stringify(a)) === i,
   );
 
-function respondOne(question: string, history: Turn[]): Reply {
+function respondOne(question: string, history: Turn[], location?: string): Reply {
   const q = norm(question);
-  const { focus, resolved, named } = resolveFocus(question, history);
+  const place = validPlace(location) ? location : undefined;
+  const { focus, resolved, named } = resolveFocus(question, history, place);
   const f = facets(q);
   const reply = (
     r: Partial<Reply> & { answer: string; intent: string },
@@ -374,46 +405,73 @@ function respondOne(question: string, history: Turn[]): Reply {
           : ["Tell me about KickOff26", "Tell me about OmniPitch"],
     });
 
+  if (/\b(who are you|what (?:are you|can (?:i ask|you do|you help)|is your (?:purpose|role)|do you do)|how (?:can|do) i (?:use|navigate|explore) (?:this|the) (?:site|portfolio|island|world)|how (?:does|do) (?:asv\.ai|this (?:site|portfolio|world|assistant)) work|help me (?:get started|explore))\b/.test(q) || /^help[?.!]*$/.test(q))
+    return reply({
+      intent: "guide", focus: [],
+      answer: "I’m ASV.ai, your guide to Akash’s portfolio. You can ask about a project, compare two of them or find out what he did at Cisco. To visit a place, say “Open Project City” or choose a tour.",
+      actions: [tourAction("explore"), { type: "go", id: "projects", label: labelFor("projects") }],
+      sources: ["doc:person"], followUps: [],
+    });
+  if (/\b(where (?:is|does) (?:he|akash) (?:based|located)|his location|location is he|where's (?:he|akash) based)\b/.test(q))
+    return reply({ intent: "location", answer: "Akash is based in " + personal.location + ".", focus: ["person"], destinations: ["contact"], followUps: [] });
+
+  const namedTour = tours.find((tour) => q.includes(norm(tour.name)));
   if (
-    /\b(tours?|show me around|guide me around|where should i (start|go)|what should i see next)\b/.test(
-      q,
-    ) ||
-    /^walk me through (the )?(world|island|portfolio)\b/.test(q)
+    /\b(tours?|show me around|guide me around|where should i (start|go)|what should i see next)\b/.test(q) &&
+      !/\b(?:during|on|while (?:on|taking)) (?:the |this |a )?.{0,45}tour\b.*\b(?:explain|how|what did|what was|tell me)\b/.test(q) ||
+    /^walk me through (the )?(world|island|portfolio)\b/.test(q) ||
+    namedTour && /^(?:start|begin|take|run|launch|show|explore akash world)\b/.test(q)
   ) {
-    const desired = /\bai\b|automation/.test(q)
-      ? "AI & automation"
-      : /back[- ]?end/.test(q)
-        ? "Backend systems"
-        : /recruit/.test(q)
-          ? "Recruiter overview"
-          : /full[- ]?stack/.test(q)
-            ? "Full-stack engineering"
-            : /selected|projects|featured/.test(q)
-              ? "Selected engineering"
-              : "Island tour";
-    const t = tourIndex(desired);
-    if (t < 0) return clarify();
-    const tour = tours[t];
+    const action = tourAction(tourFor(q));
+    if (action.type !== "tour" || !tours[action.tour]) return clarify();
+    const tour = tours[action.tour];
     return reply({
       intent: "tour",
       focus: [],
-      answer:
-        tour.name +
-        " visits " +
-        list(tour.steps.map(stopTitle)) +
-        ". Start when you’re ready. You can pause or leave at any stop.",
-      actions: [{ type: "tour", tour: t, label: "Start " + tour.name }],
+      answer: tour.name + " visits " + list(tour.steps.map(stopTitle)) + ". You can pause at any stop.",
+      actions: [action],
       followUps: [],
     });
   }
 
+  if (/\b(where am i|where are we|what(?:'s| is) (?:here|this (?:place|building|district))|what can i (?:see|do|explore) here)\b/.test(q)) {
+    const project = projectOf("project:" + place);
+    if (project) return reply({
+      intent: "location",
+      answer: "You’re at " + project.name + " in Project City. " + projectFacet(project, [], ""),
+      focus: ["project:" + project.slug],
+      followUps: ["How does it work?", "What did Akash contribute?"],
+    });
+    const district = places.find((p) => p.id === place);
+    const title = district ? district.site + " (" + district.name + ")" : place && place !== "home" ? stopTitle(place) : "Akash World";
+    return reply({
+      intent: "location",
+      answer: "You’re in " + title + ". " + (place === "skills" ? "Pick a technology to see where Akash used it."
+        : place === "experience" ? "Explore his roles at Cisco and S&P Global."
+        : "I can help you find a project, explore Akash’s work or choose a tour."),
+      sources: place === "experience" ? ["doc:role:sp", "doc:role:cisco-fte"] : [place === "skills" ? "doc:skills" : "doc:person"],
+      focus: district ? ["place:" + district.id] : [],
+      followUps: place === "experience" ? ["What did he do at Cisco?"] : place === "skills" ? ["Which projects use Python?"] : ["Show me around"],
+    });
+  }
+
+  const eventIds = named.filter((id) => id.startsWith("honor:"));
+  const eventQuery = hackathonTopic.test(q) || eventIds.length || /\btanmayee\b/.test(q);
+  const events = honors.filter((h) => {
+    if (!h.projectSlug && h.id !== "sih") return false;
+    const id = "honor:" + h.id;
+    if (eventIds.length) return eventIds.includes(id);
+    if (/\b(microsoft|tanmayee)\b/.test(q) && eventQuery) return h.id === "microsoft-pl";
+    if (focus.includes(id)) return true;
+    if (projs.length && eventQuery) return projs.some((p) => p.slug === h.projectSlug);
+    return !projs.length && /\b(hackathons?|build[- ]?a[- ]?thon)\b/.test(q) && !/\b(google|amazon|meta|apple|umd)\b/.test(q);
+  });
   // Match requests to move. A technical walkthrough or a question about Go is informational.
   const nav =
-    /^(?:(?:please|can you|could you|would you|can i|now|then|and|ok|okay|let's)[, ]+)*(?:take me|bring me|go (?:to|there|into)|navigate|walk me to|show me the way|open(?! (?:source|to)\b)|visit|enter|teleport me|lead me|guide me to)\b/.test(
-      q,
-    );
+    /^(?:(?:please|can you|could you|would you|can i|now|then|and|ok|okay|let's)[, ]+)*(?:take me(?! through)|bring me|go (?:to|there|into|back to)|navigate|walk me to|show me the way|open(?! (?:source|to)\b)|visit|enter|teleport me|lead me|guide me to|jump to|head (?:there|to)|return to)\b/.test(q);
   if (nav && !/\b(resume|cv|open source|open to)\b/.test(q)) {
-    const place = /\b(certifications?|credentials?|badges?)\b/.test(q)
+    const place = events.length && eventQuery ? "honors"
+      : /\b(certifications?|credentials?|badges?)\b/.test(q)
       ? "certifications"
       : /\b(recommendations?|testimonials?|references?)\b/.test(q)
         ? "testimonials"
@@ -444,7 +502,7 @@ function respondOne(question: string, history: Turn[]): Reply {
       ),
     ];
     const id =
-      (named.length && projs.length === 1 ? projs[0].slug : place) ??
+      (events.length && eventQuery ? "honors" : named.length && projs.length === 1 ? projs[0].slug : place) ??
       (resolved && ids.length === 1 ? ids[0] : undefined);
     if (!id || !isValidDestination(id)) return clarify();
     const target = focus.filter((f) => entityById(f)?.destination === id);
@@ -486,42 +544,82 @@ function respondOne(question: string, history: Turn[]): Reply {
         followUps: [],
       });
   }
-  if (
-    /\b(resume|cv)\b/.test(q) &&
-    !/\b(according|reported|metric|results?)\b/.test(q)
-  )
+  if (events.length && !/\b(work(?:ed)?|employment|job|employed) at microsoft\b/.test(q)) {
+    const event = events.length === 1 ? events[0] : undefined;
+    const associated = event?.projectSlug && projectOf("project:" + event.projectSlug);
+    if (associated && !eventQuery && (/\b(?:the project|which project|what project)\b/.test(q) ||
+      f.some((v) => ["usage", "stack", "architecture", "problem", "contribution"].includes(v)))) {
+      return reply({
+        intent: "project:" + f.join(","),
+        answer: projectFacet(associated, f, question),
+        projects: [associated.slug],
+        destinations: [associated.slug],
+        focus: ["project:" + associated.slug],
+      });
+    }
+    return reply({
+      intent: "honors",
+      answer: events.map((h) => eventAnswer(h, q)).join("\n\n"),
+      destinations: ["honors"],
+      focus: events.map((h) => "honor:" + h.id),
+      sources: events.filter((h) => h.projectSlug).map((h) => "doc:project:" + h.projectSlug),
+      followUps: associated ? ["Tell me about " + associated.name] : [],
+    });
+  }
+  if (/\b(hackathons?|build[- ]?a[- ]?thon)\b/.test(q) && !/\bfork\b/.test(q))
+    return reply({ intent: "unsupported", grounded: false, answer: "I can’t confirm that event or result. You can check Akash’s hackathons under Achievements.", focus: [], destinations: ["honors"], followUps: [] });
+
+  if (/\b(resume|cv)\b/.test(q) && !/\b(according|reported|metric|results?)\b/.test(q))
     return reply({
       intent: "resume",
       focus: [],
-      answer:
-        "Akash’s résumé covers Cisco, S&P Global, his M.S. at the University of Maryland and selected projects.",
-      actions: [{ type: "resume", label: "Download résumé" }],
-      sources: ["doc:person", "doc:edu:masters", "doc:role:sp"],
+      answer: "You can download Akash’s resume here. It covers his work at Cisco and S&P Global, his education and his projects.",
+      actions: [{ type: "resume", label: "Download resume" }],
+      sources: ["doc:person", "doc:edu:masters", "doc:role:cisco-fte", "doc:role:sp"],
+      followUps: [],
+    });
+
+  if (/\b(github|git hub)\b/.test(q) && !projs.length)
+    return reply({ intent: "github", answer: "You can browse Akash’s public repositories at " + personal.github, focus: ["person"], destinations: ["projects"], followUps: [] });
+  if (/\b(i am|i'm|as a|for a|for me)\b.*\b(marketer|marketing|non[- ]?technical)\b/.test(q) && !projs.length && !named.length)
+    return reply({
+      intent: "overview",
+      answer: "Akash builds software that makes complex information easier to act on. At S&P Global he built a dashboard that gave stakeholders access to insights three times faster. For a hands-on example, try SnapTask. It turns an event screenshot into a task you can review and add to your calendar.",
+      focus: ["project:snaptask"], projects: ["snaptask"], destinations: ["snaptask"], sources: ["doc:role:sp"],
+    });
+  if (/\b(marketing|marketer|sales|product management|finance|accounting|business development)\b/.test(q) &&
+    !/\b(i am|i'm|as a|for a|for me|explain|in plain|non[- ]?technical)\b/.test(q))
+    return reply({
+      intent: "unsupported", grounded: false,
+      answer: "I can’t confirm a role in that field. Akash’s background is in software engineering. At S&P Global, for example, he built an Angular dashboard that gave stakeholders access to insights three times faster.",
+      destinations: ["experience"], focus: ["role:sp"], sources: ["doc:person"], followUps: [],
+    });
+  if (/\b(why (?:should|would) (?:i|we|someone) hire|what sets .* apart|why akash|sell me on|pitch (?:him|akash)|good fit|stand out|value (?:would|could|does)|bring to (?:our|a) team)\b/.test(q) && !projs.length)
+    return reply({
+      intent: "strengths", focus: ["person"],
+      answer: "Akash has experience building software and helping people use it. At Cisco, his team’s average issue resolution time fell by 28% after he built automation and a generative AI troubleshooting tool. He also helped 25+ engineers adopt automation.\n\nKickOff26 shows his work across the stack. He built the tournament simulator, discussion rooms and APIs himself.",
+      projects: ["kickoff"], destinations: ["experience", "kickoff"],
+      sources: ["doc:role:cisco-fte"], followUps: ["How can I contact him?"],
     });
   if (
-    /\b(contact|reach him|e-?mail|linkedIn|hire|hiring|available|availability|open to|looking for (work|a job|roles)|opportunit\w*)\b/i.test(
-      q,
-    ) &&
-    !projs.length &&
-    !/\b(email text|phishing|skills and availability)\b/.test(q)
-  )
+    /\b(contact|reach (?:him|out|akash)|get in touch|connect with|e-?mail|linkedin|hire|hiring|available|availability|open to|looking for (work|a job|roles)|opportunit\w*)\b/.test(q) &&
+    !projs.length && !/\b(email text|phishing|skills and availability|email (?:traffic|detection)|network availability|available (?:tech|projects?|tours?))\b/.test(q)
+  ) {
+    const job = /\b(available|availability|hire|hiring|looking|open to|opportunit\w*)\b/.test(q);
     return reply({
       intent: "contact",
       focus: ["place:contact"],
-      answer:
-        personal.status +
-        " His M.S. in Software Engineering at the University of Maryland is expected in May 2027. Reach him at " +
-        personal.email +
-        " or on LinkedIn (" +
-        personal.linkedin +
-        ").",
+      answer: (job ? "Akash is seeking 2027 new graduate roles in software engineering and AI engineering. " : "") +
+        "You can email Akash at " + personal.email + " or reach him on LinkedIn at " + personal.linkedin,
       destinations: ["contact"],
       actions: [
         { type: "email", label: "Email Akash" },
         { type: "go", id: "contact", label: "Open Collaboration Harbour" },
       ],
-      sources: ["doc:person", "doc:edu:masters"],
+      sources: ["doc:person"],
+      followUps: [],
     });
+  }
   if (
     /\b((career|professional|2027|job) (objectives?|goals?|plans?)|objectives?|looking for in 2027|target(ing)? roles?|new grad\w*|roles? (?:is he |he is )?(?:seeking|targeting|looking)|what (?:kind of |type of )?(?:roles|jobs))\b/.test(
       q,
@@ -531,12 +629,17 @@ function respondOne(question: string, history: Turn[]): Reply {
     return reply({
       intent: "targets",
       focus: ["person"],
-      answer: personal.status + " He expects to finish his M.S. in May 2027.",
+      answer: "Akash is looking for 2027 new graduate software engineering and AI engineering roles. He expects to finish his M.S. in May 2027.",
       destinations: ["contact"],
       sources: ["doc:edu:masters"],
     });
   if (!resolved) return clarify();
-
+  if (vendor.test(q) || /\b(model provider|what model|which model|what llm|who powers you|what powers you)\b/.test(q) && !projs.length)
+    return reply({
+      intent: "model", grounded: false, focus: [],
+      answer: "I can describe how Akash uses AI in his work. For example, OmniPitch connects each explanation to events in a simulated match.",
+      projects: ["omnipitch"], destinations: ["omnipitch"], followUps: [],
+    });
   if (
     projs.length >= 2 &&
     (comparison.test(q) || choice || /\b(they|their|them)\b/.test(q))
@@ -595,9 +698,7 @@ function respondOne(question: string, history: Turn[]): Reply {
       focus: ["project:" + p.slug],
     };
     if (
-      /\b(millions?|billion\w*|production (?:traffic|users?|uptime|scale)|daily active|paying customers|real users|clinically proven|guarantee\w*)\b/.test(
-        q,
-      )
+      /\b(millions?|billion\w*|production (?:traffic|users?|uptime|scale|ready|deployment)|daily active|paying customers|real users|clinically proven|guarantee\w*|how many (?:daily |active |paying )?(?:users?|customers?|downloads?|people|clients?|fans)|(?:active|monthly|paying) users|user count|customer count|revenue|profit|adoption rate|uptime|used by|users? (?:in production|does|are|have)|live (?:match|sports|broadcast) data|in production|production[- ]ready|commercially deployed)\b|\b\d[\d,.]*[km+]?\s*(?:users|customers|downloads|fans)\b/i.test(q)
     )
       return reply({
         ...project,
@@ -611,14 +712,16 @@ function respondOne(question: string, history: Turn[]): Reply {
       });
     if (
       /\b(simulated|real|live|synthetic|broadcast)\b/.test(q) &&
-      p.slug === "omnipitch" &&
-      !f.includes("demo")
+      p.slug === "omnipitch" && !f.includes("demo")
     )
       return reply({
         ...project,
         intent: "project:evidence",
-        answer: describe(p.outcome),
+        answer: "OmniPitch replays simulated events. Each one has a timestamp, so the team can replay the same sequence and keep the commentary in sync. I can’t confirm a live broadcast feed.",
       });
+    const figures = q.match(/\b\d+(?:\.\d+)?%/g);
+    if (figures?.some((figure) => !p.outcome.includes(figure)))
+      return reply({ ...project, intent: "unsupported", grounded: false, answer: "I can’t confirm that figure. " + describe(p.outcome) });
     const technology = q.match(
       /\b(?:uses?|used|built (?:in|with)|deployed (?:on|to)) (?:an? )?([a-z][a-z0-9+#.-]+)\b/,
     );
@@ -643,7 +746,7 @@ function respondOne(question: string, history: Turn[]): Reply {
       });
     if (
       skills.length &&
-      /\b(use[ds]?|using|built (?:in|with)|run on|powered by)\b/.test(q)
+      /\b(use[ds]?|using|built (?:on|in|with)|run[s]? on|powered by|deployed|based on|implemented|with|integrate\w*|rely on|part of|feature\w*|include\w*|support\w*)\b/.test(q)
     ) {
       const missing = skills.filter(
         (e) =>
@@ -676,6 +779,11 @@ function respondOne(question: string, history: Turn[]): Reply {
 
   const roles = ents.filter((e) => e.type === "role");
   const certs = ents.filter((e) => e.type === "cert");
+  if (/\b(?:aws|amazon|azure|gcp|google|oracle|pmp|kubernetes)\b/.test(q) && /\b(?:certified|certification|credentials?|badge|certificates?)\b/.test(q)) {
+    return reply({intent:"unsupported",grounded:false,
+      answer:"I can’t verify that credential. Akash’s listed certifications are from Cisco, including CCNA and DevNet Associate.",
+      destinations:["certifications"],focus:certifications.map(x=>"cert:"+x.id)});
+  }
   if (
     certs.length ||
     /\b(certif\w*|credentials?|ccna|devnet|badges?|blue belt|cisco ai recognition)\b/.test(
@@ -842,10 +950,18 @@ function respondOne(question: string, history: Turn[]): Reply {
         focus: [roles[0].id],
       });
   }
+  if (roles.length && skills.length) {
+    const missing = skills.filter((s) => s && !skillRoles(s.name).some((e) => roles.some((r) => r.id === "role:" + e.id)));
+    if (missing.length && !/\b(network automation|routing and switching|routing & switching)\b/.test(q))
+      return reply({
+        intent: "unsupported", grounded: false,
+        answer: "I can’t confirm that Akash used " + list(missing.map((s) => s!.name)) + " in that role. " +
+          roleAnswer(roles[0].id, roles[0].id === "role:cisco-fte" ? "logs" : ""),
+        destinations: ["experience"], sources: ["doc:skills"], focus: roles.map((r) => r.id), followUps: [],
+      });
+  }
   if (
-    /\b(team hours|hours (?:a|per|each) week|how many engineers|automation ambassador)\b/.test(
-      q,
-    ) &&
+    /\b(team hours|hours (?:a|per|each) week|how many engineers|automation ambassador)\b/.test(q) &&
     !roles.some((e) => e.id === "role:sp")
   )
     return reply({
@@ -854,6 +970,16 @@ function respondOne(question: string, history: Turn[]): Reply {
       focus: ["role:cisco-fte"],
       destinations: ["experience"],
     });
+  if (/\b(network automation|routing (?:and|&) switching)\b/.test(q)) {
+    const routing = /\brouting\b/.test(q);
+    return reply({
+      intent: "networking",
+      answer: routing
+        ? "Routing & switching are part of Akash’s CCNA training. " + roleAnswer("role:cisco-fte", "networks")
+        : "Akash worked on network automation at Cisco. He used Python and a generative AI tool to help engineers troubleshoot issues from logs. Average resolution time fell by 28%.",
+      focus: ["role:cisco-fte"], destinations: ["experience"], sources: [routing ? "doc:cert:ccna" : "doc:cert:devnet-associate", ...skills.map((s) => "doc:" + s!.id)],
+    });
+  }
   if (
     /\b(networks?|networking|ios xr|sla|incidents?)\b/.test(q) &&
     !roles.some(
@@ -869,6 +995,7 @@ function respondOne(question: string, history: Turn[]): Reply {
         "\n\nDuring his Cisco internship, he applied CCNA and DevNet knowledge to 50+ production support workflows.",
       focus: ["role:cisco-fte"],
       sources: [
+        ...skills.map((s) => "doc:" + s!.id),
         "doc:role:cisco-intern",
         "doc:cert:ccna",
         "doc:cert:devnet-associate",
@@ -876,16 +1003,6 @@ function respondOne(question: string, history: Turn[]): Reply {
       destinations: ["experience", "certifications"],
     });
   if (roles.length) {
-    if (/\b(rag|retrieval augmented|langchain)\b/.test(q))
-      return reply({
-        intent: "unsupported",
-        grounded: false,
-        answer:
-          "The portfolio lists AI skills separately. The role records don’t establish use of that particular technology.",
-        destinations: ["experience"],
-        sources: ["doc:skills"],
-        focus: roles.map((r) => r.id),
-      });
     if (comparison.test(q) && roles.length >= 2) {
       const jobs = roles.map((r) =>
         experiences.find((e) => r.id === "role:" + e.id)!,
@@ -909,13 +1026,11 @@ function respondOne(question: string, history: Turn[]): Reply {
         focus: roles.map((r) => r.id),
       });
     }
-    const selected =
-      roles.length > 1 &&
-      /\b(automation ambassador|troubleshooting|log analysis|generative|full[- ]?time|10,?000|25\+)\b/.test(
-        q,
-      )
-        ? roles.filter((r) => r.id !== "role:cisco-intern")
-        : roles;
+    const relevant = roles.filter((role) =>
+      skills.some((s) => s && skillRoles(s.name).some((e) => role.id === "role:" + e.id)));
+    const selected = relevant.length ? relevant :
+      roles.length > 1 && /\b(automation ambassador|troubleshooting|log analysis|generative|full[- ]?time|10,?000|25\+|ai|automation|saved|hours)\b/.test(q)
+        ? roles.filter((r) => r.id !== "role:cisco-intern") : roles;
     return reply({
       intent: "role",
       answer: selected.map((r) => roleAnswer(r.id, q)).join("\n\n"),
@@ -927,7 +1042,7 @@ function respondOne(question: string, history: Turn[]): Reply {
   if (edus.length)
     return reply({
       intent: "education",
-      answer: edus.map((e) => eduAnswer(e.id)).join("\n\n"),
+      answer: edus.map((e) => eduAnswer(e.id, q)).join("\n\n"),
       destinations: ["education"],
       focus: edus.map((e) => e.id),
     });
@@ -975,7 +1090,7 @@ function respondOne(question: string, history: Turn[]): Reply {
       });
   }
   const skill = ents.find((e) => e.type === "skill");
-  if (skill && !(skill.name === "Generative AI" && !/\bprojects?\b/.test(q))) {
+  if (skill) {
     if (
       skills.length === 1 &&
       /\b(ai|ml)\b/.test(q) &&
@@ -1018,10 +1133,12 @@ function respondOne(question: string, history: Turn[]): Reply {
         sources: skills.map((s) => "doc:" + s!.id),
       });
     }
-    const s = skillAnswer(skill.name);
+    const s = skillAnswer(skill.name, q);
     return reply({
       intent: "skill",
+      grounded: s.supported,
       answer: s.text,
+      followUps: s.projects.length ? ["Tell me about " + projectOf("project:" + s.projects[0])!.name] : [],
       projects: s.projects,
       destinations: s.projects.length ? s.projects.slice(0, 2) : ["skills"],
       focus: [skill.id, ...s.projects.map((p) => "project:" + p)].slice(0, 4),
@@ -1029,68 +1146,14 @@ function respondOne(question: string, history: Turn[]): Reply {
     });
   }
 
-  // A technology we have no record of: say so instead of guessing.
-  const techs = [
-    ...q.matchAll(
-      /\b(?:know|knows|use|uses|used|experience (?:with|in)|worked with|proficient in)\s+([a-z][a-z0-9+#.]{1,20})\b/g,
-    ),
-  ];
-  const known = [
-    "akash",
-    "him",
-    "people",
-    "experience",
-    "his",
-    "him",
-    "this",
-    "that",
-    "my",
-    "college",
-    "school",
-    "university",
-    "india",
-    "maryland",
-    "hackathons",
-    "hackathon",
-    "awards",
-    "certifications",
-    "internships",
-    "background",
-    "work",
-    "it",
-    "the",
-    "a",
-    "an",
-    "ai",
-    "ml",
-    "python",
-    "backend",
-    "cloud",
-    "databases",
-    "database",
-    "sql",
-    "llms",
-    "llm",
-    "react",
-    "java",
-    "skills",
-    "tools",
-    "projects",
-  ];
-  const tech = techs.find((m) => !known.includes(m[1]) && !STOP.has(m[1]));
-  if (
-    tech &&
-    !/\b(cisco|s&p|maryland|vasavi|recommend\w*|testimonials?|references?|awards?|certif\w*|projects?|internships?)\b/.test(
-      q,
-    )
-  )
+  // Never reflect a visitor-supplied technology string, URL or token.
+  if (/\b(rust|haskell|solidity|swift|kotlin|elixir|graphql|ruby|rails|blockchain|dynamodb|firebase|supabase|cobol|snowflake|scala|laravel|vue|svelte)\b/.test(q))
     return reply({
       intent: "unknown-skill",
       grounded: false,
-      answer: `I don’t see ${tech[1]} in Akash’s verified projects, roles or skills, so I can’t claim he uses it. His documented stack centres on Python, TypeScript, FastAPI, React and Next.js, PostgreSQL and cloud tooling.`,
-      destinations: ["skills"],
+      answer: "I don’t see that technology in Akash’s skills, projects or work history. His documented tools include Python, TypeScript, FastAPI and React.",
+      sources: ["doc:skills"], destinations: ["skills"], followUps: [],
     });
-
   // Topic intents without a named entity
   if (
     /\b(educat\w*|degree|degrees|study|studied|studying|university|college|school|gpa|graduat\w*|masters|bachelor)\b/.test(
@@ -1099,27 +1162,24 @@ function respondOne(question: string, history: Turn[]): Reply {
   )
     return reply({
       intent: "education",
-      answer: education.map((e) => eduAnswer("edu:" + e.id)).join("\n\n"),
+      answer: /\b(graduate|graduation|graduating|finish)\b/.test(q) ? eduAnswer("edu:masters", q) :
+        education.map((e) => eduAnswer("edu:" + e.id, q)).join("\n\n"),
       destinations: ["education"],
-      focus: education.map((e) => "edu:" + e.id),
+      focus: /\b(graduate|graduation|graduating|finish)\b/.test(q) ? ["edu:masters"] : education.map((e) => "edu:" + e.id),
     });
   if (/\b(gcp|google cloud)\b/.test(q))
     return reply({
       intent: "unsupported",
       grounded: false,
-      answer:
-        "I can’t verify a Google Cloud deployment. The documented cloud work includes AWS Lambda at S&P Global and Azure AI Foundry in OmniPitch.",
-      sources: ["doc:role:sp", "doc:project:omnipitch"],
+      answer: "I can’t verify a Google Cloud deployment. At S&P Global, Akash connected Python APIs to AWS Lambda.",
+      sources: ["doc:role:sp"],
       destinations: ["skills"],
     });
   if (/\bazure\b/.test(q))
     return reply({
       intent: "cloud",
-      answer:
-        "OmniPitch lists Azure AI Foundry and Microsoft Fabric. Akash’s contributions were replay controls, commentary timing, the Spanish interface and the match desk.",
-      destinations: ["omnipitch"],
-      projects: ["omnipitch"],
-      focus: ["project:omnipitch"],
+      answer: "The OmniPitch team shared a demo on Azure Container Apps. Akash’s work focused on replay controls, commentary timing, the Spanish interface and the match views.",
+      destinations: ["omnipitch"], projects: ["omnipitch"], focus: ["project:omnipitch"],
     });
   if (
     /\b(graph database|graph queries|document store|polyglot persistence)\b/.test(
@@ -1134,11 +1194,10 @@ function respondOne(question: string, history: Turn[]): Reply {
       focus: ["project:healthcare"],
     });
   if (/\b(database|databases|db|sql|data stores?)\b/.test(q)) {
-    const ps = by(DB_TERMS);
     return reply({
       intent: "databases",
-      answer: `Database work across his projects: ${ps.map((p) => `${p.name} (${p.skills.filter((s) => DB_TERMS.some((d) => s.includes(d))).join(", ")})`).join("; ")}. The healthcare platform is the deepest example: one interface across PostgreSQL, MongoDB and Neo4j.`,
-      projects: ps.map((p) => p.slug),
+      answer: "The healthcare project is a good example of how Akash’s team chose between databases. They used PostgreSQL for structured records, MongoDB for documents and Neo4j for relationships.\n\nKickOff26 uses Neon PostgreSQL for tournament records. Movie Mania uses MySQL for bookings.",
+      projects: ["healthcare", "kickoff", "movie-mania"],
       destinations: ["healthcare", "skills"],
       focus: ["project:healthcare"],
     });
@@ -1148,15 +1207,28 @@ function respondOne(question: string, history: Turn[]): Reply {
       q,
     )
   ) {
-    const ps = by(CLOUD_TERMS);
     return reply({
       intent: "cloud",
-      answer: `At S&P Global he connected Python APIs to AWS Lambda to automate data processing (manual processing time down 67%). In projects: ${ps.map((p) => `${p.name} (${p.skills.filter((s) => CLOUD_TERMS.some((c) => s.includes(c))).join(", ")})`).join("; ")}.`,
-      projects: ps.map((p) => p.slug),
+      answer: "At S&P Global, Akash connected Python APIs to AWS Lambda, cutting manual processing time by 67%. He deployed TerpPlanner’s frontend on Vercel and its backend on Render. The OmniPitch team’s demo runs on Azure Container Apps.",
+      projects: ["terp", "omnipitch"],
       destinations: ["skills"],
       sources: ["doc:role:sp"],
     });
   }
+  if (/\b(?:backend|back[- ]end|server[- ]side|web)\b/.test(q) && /\bframeworks?\b/.test(q))
+    return reply({
+      intent: "backend:frameworks",
+      answer: "Akash used Django for a resource management tool during his Cisco internship and for the registration service in Terrapin Events. He built FastAPI services for KickOff26 and TerpPlanner. He also lists Flask and Spring Boot, though I can’t tie those to a specific project here.",
+      projects: ["terrapin-events","kickoff","terp"], destinations: ["skills"],
+      sources: ["doc:role:cisco-intern", "doc:skills"],
+    });
+  if (/\b(systems? design|software architecture)\b/.test(q))
+    return reply({
+      intent: "design",
+      answer: "Terrapin Events is a good place to start. Akash built a Django registration service that locks the event row in PostgreSQL so simultaneous requests cannot claim the same seat. KickOff26 uses a shared WebSocket gateway for fan rooms and match updates.\n\nFor data design, the healthcare team put a single Python interface in front of PostgreSQL, MongoDB and Neo4j. Each database has its own query layer.",
+      projects: ["terrapin-events", "kickoff", "healthcare"], destinations: ["terrapin-events", "healthcare"],
+      focus: ["project:terrapin-events","project:kickoff", "project:healthcare"], actions: [tourAction("backend")],
+    });
   if (
     /\b(backend|back-end|back end|apis?|server|services|distributed|real[- ]time|systems engineering)\b/.test(
       q,
@@ -1165,18 +1237,14 @@ function respondOne(question: string, history: Turn[]): Reply {
     return reply({
       intent: "backend",
       answer:
-        "Start with KickOff26 for backend engineering. Akash built FastAPI services backed by PostgreSQL and a separate WebSocket gateway. His résumé reports a load test averaging under 300 ms across 1,000+ requests with 100+ concurrent users.\n\nFor data modeling, the UMD healthcare team used PostgreSQL, MongoDB and Neo4j. At Cisco, he built an Angular and Django resource management system as an intern.",
+        "Start with KickOff26. Akash built a FastAPI service backed by PostgreSQL and used a shared WebSocket gateway for fan rooms and score updates.\n\nFor data modeling, his Maryland team brought PostgreSQL, MongoDB and Neo4j together behind one interface. At Cisco, he built a resource management system with Angular and Django as an intern.",
       projects: ["kickoff", "healthcare"],
       destinations: ["kickoff", "healthcare"],
       focus: ["project:kickoff"],
       sources: ["doc:role:cisco-intern"],
       actions: [
         { type: "go", id: "kickoff", label: labelFor("kickoff") },
-        {
-          type: "tour",
-          tour: tourIndex("Backend systems"),
-          label: "Start the Backend systems tour",
-        },
+        tourAction("backend"),
       ],
     });
   }
@@ -1185,54 +1253,28 @@ function respondOne(question: string, history: Turn[]): Reply {
       q,
     )
   ) {
-    const ai = studies.filter((p) =>
-      [
-        "omnipitch",
-        "tidewell",
-        "terp",
-        "phishing",
-        "snaptask",
-        "biteright",
-        "traffic-signs",
-      ].includes(p.slug),
-    );
+    const ml = /\b(machine learning|ml|deep learning|computer vision)\b/.test(q);
+    const projects = ml ? ["phishing", "traffic-signs"] : ["omnipitch", "terp"];
     return reply({
       intent: "ai",
-      answer: `At Cisco he built a generative AI troubleshooting system for log analysis (average resolution time down 28%) and earned the Cisco Generative AI Blue Belt. His AI projects: ${ai.map((p) => `${p.name} (${p.domain.toLowerCase()})`).join(", ")}.`,
-      projects: ai.map((p) => p.slug),
+      answer: ml ? "At Maryland, Akash worked on a team that combined email text and brand images in a PyTorch phishing classifier. His earlier traffic sign project uses a convolutional network and a desktop app for trying new images."
+        : "At Cisco, Akash built a generative AI tool to help engineers troubleshoot issues from logs. Average resolution time fell by 28%. He also earned Cisco’s Generative AI Blue Belt.\n\nFor an example you can explore, OmniPitch lets fans check commentary against simulated match events. TerpPlanner uses course data and degree requirements to suggest classes.",
+      projects,
       destinations: ["automation"],
-      actions: [
-        { type: "go", id: "automation", label: "Visit the AI Observatory" },
-        {
-          type: "tour",
-          tour: tourIndex("AI & automation"),
-          label: "Start the AI & automation tour",
-        },
-      ],
-      sources: ["doc:role:cisco-fte", "doc:cert:genai-blue-belt"],
+      actions: [tourAction("ai")],
+      sources: ml ? [] : ["doc:role:cisco-fte", "doc:cert:genai-blue-belt"],
     });
   }
   if (
     !/\b(projects?|apps?|showcase|introduce|case stud\w*)\b/.test(q) &&
-    /\b(recommend\w*|testimonials?|references?|colleagues?|managers?|feedback|endorse\w*|people say|others say|what do .* say|work(ing)? with (him|akash))\b/.test(
-      q,
-    )
+    /\b(recommendations?|testimonials?|references?|colleagues?|managers?|feedback|endorse\w*|people say|others say|what do .* say|work(ing)? with (him|akash))\b/.test(q)
   )
     return reply({
       intent: "recommendations",
-      answer:
-        "From colleagues at Cisco (LinkedIn recommendations, July 2025):\n" +
-        testimonials
-          .map(
-            (t) =>
-              `• ${t.name}, ${t.title} (${t.relationship.toLowerCase()}): “${t.text
-                .split(/(?<=[.!])\s/)
-                .slice(0, 2)
-                .join(" ")}”`,
-          )
-          .join("\n"),
+      answer: "Jagadeesan Subramani, who managed Akash directly at Cisco, highlighted his teamwork and technical skills. Ankit Kapoor singled out his calm approach to solving problems under pressure. Naresh Tikader praised his work ethic and willingness to learn.",
       destinations: ["testimonials"],
       sources: testimonials.map((t) => "doc:rec:" + t.id),
+      followUps: [],
     });
   if (
     /\b(leader\w*|lead|mentor\w*|teach\w*|ambassador|soft skills|collaborat\w*|communicat\w*)\b/.test(
@@ -1242,13 +1284,12 @@ function respondOne(question: string, history: Turn[]): Reply {
     return reply({
       intent: "leadership",
       answer:
-        "Leadership in the record:\n• At Cisco he was the team’s Automation Ambassador, helping 25+ engineers adopt automation (an estimated 10+ team hours saved per week).\n• At UMD he is a Graduate Course Assistant for INST346, Technologies, Infrastructure and Architecture.\n• Vasavi’s CSE department gave him its Young Leader Award, and he was a Smart India Hackathon 2022 finalist.",
+        "At Cisco, Akash helped 25+ engineers adopt automation as the team’s Automation Ambassador. He also serves as a Graduate Course Assistant for INST346 at Maryland. At Vasavi, the computer science department recognized him with its Young Leader Award.",
       destinations: ["experience", "honors"],
       sources: [
         "doc:role:cisco-fte",
         "doc:edu:masters",
         "doc:honor:young-leader",
-        "doc:honor:sih",
       ],
     });
   if (
@@ -1294,63 +1335,49 @@ function respondOne(question: string, history: Turn[]): Reply {
         destinations: ["projects"],
       });
   }
-  if (
-    /\b(skills?|technologies|tech stack|languages|tools|frameworks)\b/.test(q)
-  )
+  if (/\b(programming languages?|what languages?|which languages?|code in)\b/.test(q))
+    return reply({
+      intent: "skills:languages",
+      answer: "Akash lists Python, Java, C++, JavaScript, TypeScript, Go and SQL. He used Python for KickOff26’s backend and TypeScript for its interface.",
+      destinations: ["skills"], sources: ["doc:skills", "doc:project:kickoff"], followUps: ["Which projects use Python?"],
+    });
+  if (/\b(front[- ]?end|full[- ]?stack|web (?:apps?|development|interfaces?))\b/.test(q))
+    return reply({
+      intent: "frontend",
+      answer: "Akash built TerpPlanner’s Next.js dashboard and connected it to a FastAPI backend. On the OmniPitch team, he worked on the React replay controls, commentary timing and Spanish interface. At S&P Global he built a dashboard in Angular.",
+      projects: ["terp", "omnipitch"], destinations: ["skills"], actions: [tourAction("full-stack")], sources: ["doc:role:sp"],
+    });
+  if (/\b(skills?|technologies|tech stack|languages|tools|frameworks|technical strengths?|expertise)\b/.test(q))
     return reply({
       intent: "skills",
-      answer:
-        "Python and TypeScript run through most of his work: FastAPI and Django services, React, Angular and Next.js interfaces, PostgreSQL, MongoDB and Neo4j for data, PyTorch for models, and AWS, Azure, Docker and Vercel for delivery. Ask about any one and I’ll show where he used it.",
+      answer: "Python and TypeScript are a good starting point. Akash used them to build KickOff26’s backend and web interface. He’s also worked with Django at Cisco, React on OmniPitch and PyTorch on a phishing classifier.",
       destinations: ["skills"],
-      sources: [
-        "doc:skills",
-        "doc:project:omnipitch",
-        "doc:project:terp",
-        "doc:project:healthcare",
-      ],
+      sources: ["doc:skills", "doc:project:kickoff", "doc:role:cisco-intern", "doc:project:omnipitch", "doc:project:phishing"],
+      followUps: ["Which databases has he used?", "What did he build with Django?"],
     });
-  if (
-    /\b(who is|who's|about akash|introduce|strengths?|professional identity|tell me about (him|akash|yourself)|background|bio|specializ\w*|focus on)\b/.test(
-      q,
-    ) ||
-    /^(akash|who)\b/.test(q)
-  )
+  if (/\b(what (?:kind|types?|sort) of (?:software|applications?|apps?|products?|work)|what (?:software|applications?|apps?|products?) (?:does|has)|what (?:does|has) (?:he|akash) (?:build|built|make|create|develop|work on)|what is (?:he|akash) building)\b/.test(q))
+    return reply({
+      intent: "overview",
+      answer: "Akash builds web applications, backend services and AI tools. At Cisco, he automated parts of network troubleshooting. He also built a planner that helps Maryland students choose courses and a World Cup app for exploring tournament predictions.",
+      focus: ["person"], projects: ["terp", "kickoff"], destinations: ["experience"],
+      sources: ["doc:role:cisco-fte"], followUps: ["Tell me about TerpPlanner", "What was his role at Cisco?"],
+    });
+  if (/\b(who is|who's|about akash|introduce|strengths?|professional identity|tell me about (him|akash|yourself)|background|bio|specializ\w*|focus on|what does (?:akash|he) do|describe (?:him|akash))\b/.test(q) ||
+    /^(akash|who)[?.!]*$/.test(q))
     return reply({
       intent: "identity",
-      answer: `${personal.name} is a software engineer focused on AI and backend systems. He is completing an M.S. in Software Engineering at the University of Maryland (May 2027 expected, GPA 3.88). Before that he spent two years at Cisco as a Technical Consulting Engineer, where he built Python automation and a generative AI troubleshooting tool for log analysis that cut average resolution time by 28%. ${personal.status}`,
+      answer: personal.name + " is a software engineer who builds web applications, backend services and AI tools. At Cisco, he built automation and a troubleshooting tool that helped cut average resolution time by 28%.\n\nHe expects to complete his M.S. in Software Engineering at the University of Maryland in May 2027.",
       destinations: ["about"],
       sources: ["doc:person", "doc:role:cisco-fte", "doc:edu:masters"],
     });
-  if (
-    /\b(roles?|positions?|jobs?) (is he|he is|he's)? ?(targeting|looking|seeking|want)|what (kind of|type of) (roles?|jobs?)|target(ing)? roles?\b/.test(
-      q,
-    )
-  )
-    return reply({
-      intent: "targets",
-      answer: personal.status + " His M.S. is expected in May 2027.",
-      destinations: ["contact"],
-      sources: ["doc:person", "doc:edu:masters"],
-    });
-  if (
-    /\b(experience|career|work history|engineering contributions?|professional|jobs?|worked|employ\w*|journey)\b/.test(
-      q,
-    )
-  ) {
+  if (/\b(experience|career|work history|engineering contributions?|professional|jobs?|worked|employ\w*|journey|where (?:did|does) (?:akash|he) work|companies|professional highlights?)\b/.test(q))
     return reply({
       intent: "experience",
-      answer:
-        "Akash’s professional journey:\n" +
-        experiences
-          .map(
-            (e) => `• ${e.company} — ${e.role} (${e.period}): ${e.points[0]}`,
-          )
-          .join("\n"),
+      answer: "At Cisco, Akash started as an intern building an Angular and Django tool for assigning work. As a Technical Consulting Engineer, he built Python automation and a generative AI troubleshooting tool. Average resolution time fell by 28%.\n\nEarlier, he interned at S&P Global, where he connected Python APIs to AWS Lambda and cut manual processing time by 67%.",
       destinations: ["experience"],
       sources: experiences.map((e) => "doc:role:" + e.id),
       focus: experiences.map((e) => "role:" + e.id),
     });
-  }
   if (
     /\b(projects?|portfolio|built|build|work samples|strongest|best|impressive|favorite)\b/.test(
       q,
@@ -1384,33 +1411,22 @@ function respondOne(question: string, history: Turn[]): Reply {
       focus: fe.map((p) => "project:" + p.slug),
       actions: [
         { type: "go", id: "projects", label: "Open Project City" },
-        {
-          type: "tour",
-          tour: tourIndex("Selected engineering"),
-          label: "Tour the selected projects",
-        },
+        tourAction("software"),
       ],
     });
   }
 
-  // Retrieval as a last resort; never guess beyond the documents.
-  const docs = retrieve(question, focus, 3);
-  if (docs.length && !OFFTOPIC_HINT.test(q)) {
-    const d = docs[0];
-    const e = entityById(d.entity)!;
-    const p = projectOf(d.entity);
-    return reply({
-      intent: "retrieved",
-      answer: p
-        ? projectFacet(p, f, question)
-        : d.entity.startsWith("role:")
-          ? roleAnswer(d.entity, q)
-          : describe(d.text),
-      sources: [d.id],
-      destinations: [e.destination],
-      projects: p ? [p.slug] : [],
-      focus: [d.entity],
-    });
+  // A weak keyword hit is not a reason to quote a whole profile or testimonial.
+  if (!OFFTOPIC_HINT.test(q)) {
+    const docs = retrieve(question, focus, 3);
+    const best = docs[0];
+    const project = best && projectOf(best.entity);
+    if (project && best.keywords && words(best.keywords).some((token) => words(q).includes(token))) {
+      return reply({
+        intent: "retrieved", answer: projectFacet(project, f, question),
+        sources: [best.id], destinations: [project.slug], projects: [project.slug], focus: [best.entity],
+      });
+    }
   }
   return reply({
     intent: "out-of-scope",

@@ -4,9 +4,18 @@ import { ArrowRight, LayoutGrid, List, Search, X } from "lucide-react";
 import { studies } from "@/lib/studies";
 import { building, places, matchesSkill } from "@/lib/world";
 import { experiences, education, skillsNetworkGroups } from "@/lib/data";
+import { honors } from "@/lib/honors";
 import { certifications } from "@/lib/certifications";
 import { Tile } from "./Tile";
-const filters = ["All", "Selected", "AI", "Systems", "Data", "Web", "Sports"];
+const filters = [
+  "All",
+  "Team projects",
+  "AI",
+  "Systems",
+  "Data",
+  "Web",
+  "Sports",
+];
 const matches = (s: string, q: string) =>
   q
     .toLowerCase()
@@ -44,6 +53,18 @@ const destinations = [
     type: e.role,
     terms: [e.company, e.role, ...e.points].join(" "),
   })),
+  ...honors.map((h) => ({
+    id: "honors",
+    title: h.organization + " · " + h.title,
+    type: "Achievements",
+    terms: [
+      h.title,
+      h.organization,
+      h.projectSlug,
+      h.description,
+      "hackathon",
+    ].join(" "),
+  })),
   ...certifications.map((c) => ({
     id: "certifications",
     title: c.name,
@@ -71,11 +92,17 @@ const destinations = [
   {
     id: "recruiter",
     title: "Recruiter view",
-    type: "Résumé",
-    terms: "recruiter resume résumé",
+    type: "Resume",
+    terms: "recruiter resume",
   },
 ];
-export function Finder({ close }: { close: () => void }) {
+export function Finder({
+  close,
+  go,
+}: {
+  close: () => void;
+  go: (id: string) => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [query, type] = useState("");
   useEffect(() => {
@@ -118,7 +145,7 @@ export function Finder({ close }: { close: () => void }) {
             onChange={(e) => type(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && results.length) {
-                location.hash = results[0].id;
+                go(results[0].id);
                 close();
               }
             }}
@@ -163,8 +190,8 @@ export function Directory({
   const results = studies.filter(
     (p, i) =>
       (filter === "All" ||
-        (filter === "Selected"
-          ? p.featured
+        (filter === "Team projects"
+          ? /team/i.test(p.role)
           : filter === "Sports"
             ? ["omnipitch", "kickoff"].includes(p.slug)
             : building(p.slug).group === filter)) &&
@@ -175,7 +202,7 @@ export function Directory({
       ref={ref}
       className="district"
       tabIndex={-1}
-      aria-label="Project District"
+      aria-label="Project directory"
     >
       <div className="districtTop">
         <a href="#projects">← Project City</a>
@@ -186,7 +213,7 @@ export function Directory({
       </div>
       {journey}
       <div className="districtTitle">
-        <h2>Project District</h2>
+        <h2>Project directory</h2>
         <label className="lookup">
           <Search size={18} />
           <input

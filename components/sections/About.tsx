@@ -30,7 +30,7 @@ export default function About() {
             target="_blank"
             rel="noopener"
           >
-            Résumé <Icon name="external" />
+            Resume <Icon name="external" />
           </a>
         </div>
       </div>

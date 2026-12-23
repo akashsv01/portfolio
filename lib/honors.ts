@@ -1,6 +1,8 @@
 export type Honor = {
   id: string;
   title: string;
+  link?: string;
+  projectSlug?: string;
   organization: string;
   /** Shown in uppercase accent line */
   dateLine: string;
@@ -16,17 +18,37 @@ export type Honor = {
 
 export const honors: Honor[] = [
   {
+    id: "devfest-dc",
+    organization: "DevFest DC",
+    title: "Finalist (Top 3)",
+    dateLine: "2026 · Build-a-thon",
+    description: "At DevFest DC, our team built five projects in under five hours. One was SnapTask, which turns a screenshot into a checklist you can review and export.",
+    projectSlug: "snaptask",
+    link: "https://www.linkedin.com/posts/akash-s-vora_devfestdc-buildathon-ai-activity-7500568329888133120-WtQv",
+    placeholderGradient: "none",
+  },
+  {
+    id: "microsoft-pl",
+    organization: "Microsoft Premier League Hackathon",
+    title: "Participant",
+    dateLine: "2026 · Inside the Game",
+    description: "Tanmayee Maram and I built OmniPitch so fans can replay a match and check the events behind the commentary. I worked on playback, commentary timing and the Spanish interface.",
+    projectSlug: "omnipitch",
+    link: "https://www.linkedin.com/posts/tanmayee-maram_omnipitch-beyond-the-score-behind-every-activity-7537011207514501120-BbfH",
+    placeholderGradient: "none",
+  },
+  {
     id: "sih",
     title: "National finalist",
     organization: "Smart India Hackathon",
     dateLine: "2022",
     description:
-      "Reached the finals during my undergraduate studies at Vasavi.",
+      "I reached the national finals while studying computer science at Vasavi.",
     placeholderGradient: "none",
   },
   {
     id: "vce-gold-medal",
-    title: "Gold Medal - Academic Excellence",
+    title: "Gold Medal for Academic Excellence",
     organization: "Vasavi College of Engineering",
     dateLine: "B.E. CSE · Batch 2019–2023",
     description:

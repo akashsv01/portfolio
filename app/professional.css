@@ -1,0 +1,562 @@
+/* Shared by the standalone reader, its island surface and Technology District. */
+.profileMast,
+.profileReader,
+.techDirectory {
+  --paper: var(--dest-paper, var(--bg));
+  --ink-color: var(--dest-ink, var(--text));
+  --secondary: var(--dest-soft, var(--muted));
+  --action: var(--dest-blue, var(--link, var(--accent)));
+  --rule: var(--dest-line, var(--line));
+  --measure: min(90%, 1220px);
+  --island-view: url("/world/day-small.webp");
+  color: var(--ink-color);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+  font:
+    400 clamp(1rem, 1.2vw, 1.125rem)/1.55 var(--font-dm-sans),
+    sans-serif;
+}
+[data-theme="dark"] :is(.profileReader, .techDirectory) {
+  --island-view: url("/world/night-small.webp");
+}
+.profileMast > div,
+.profileIntro > div,
+.profileNav ul,
+.profileBody {
+  width: var(--measure);
+  margin-inline: auto;
+}
+.profileMast {
+  border-bottom: 1px solid var(--rule);
+}
+.profileMast > div,
+.profileMast a,
+.profileLinks,
+.profileLinks a,
+.profileContact > :is(button, a:last-child),
+.profileEvidence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.975rem;
+  font-weight: 640;
+}
+.profileMast > div {
+  min-height: 70px;
+  gap: 18px;
+}
+.profileMast a {
+  margin-left: auto;
+  min-height: 44px;
+}
+.profileMark {
+  font:
+    400 42px/1 var(--font-jersey),
+    monospace;
+}
+.profileMark span,
+.profileMast a:hover {
+  color: var(--action);
+}
+.profileReader :is(a, button),
+.techDirectory a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+:is(.profileReader, .techDirectory, .profileMast) :is(a, button):focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.profileReader [tabindex="-1"]:focus {
+  outline: none;
+}
+.profileReader [tabindex="-1"]:focus-visible h2:first-child,
+.profileIntro:focus-visible h1 {
+  color: var(--action);
+}
+.profileReader[data-embedded="true"] [tabindex="-1"] {
+  scroll-margin-block-start: 64px;
+}
+
+/* The harbor sits in the outer margin of the introduction. */
+.profileIntro {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(36px, 3.75vw, 60px);
+}
+.profileIntro::after,
+.destination > .techDirectory > h2::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 47%;
+  background: var(--island-view) 78% 47% / cover no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 36%);
+  pointer-events: none;
+}
+.profileIntro > div > * {
+  max-width: min(55%, 36rem);
+}
+.profileIntro h1 {
+  font-size: clamp(2.75rem, 5.25vw, 4.875rem);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+.profileRole {
+  display: flex;
+  gap: 6px 16px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-block: 8px 18px;
+  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+  font-weight: 670;
+  color: var(--action);
+}
+.profileRole span {
+  color: var(--secondary);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.profileIntro p + p {
+  font-size: clamp(1.0625rem, 1.4vw, 1.3125rem);
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+.profileIntro p + p + p {
+  font-size: 1em;
+  margin-top: 12px;
+  color: var(--secondary);
+}
+.profileLinks {
+  margin-top: 22px;
+  flex-wrap: wrap;
+  gap: 4px clamp(18px, 2vw, 30px);
+}
+.profileLinks a {
+  min-height: 44px;
+}
+.profileLinks .profileResume {
+  padding: 10px 20px;
+  background: var(--ink-color);
+  color: var(--paper);
+  border-radius: 28px;
+}
+.profileLinks .profileResume:hover {
+  background: var(--action);
+}
+.profileLinks a:not(.profileResume):hover,
+.profileContact > :is(a, button):hover {
+  color: var(--action);
+  text-decoration-line: underline;
+}
+
+.profileNav {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+  border-block: 1px solid var(--rule);
+}
+.profileNav ul {
+  display: flex;
+  gap: 12px clamp(22px, 3.3vw, 58px);
+}
+.profileNav :is(button, a) {
+  display: grid;
+  align-items: center;
+  padding-block: 4px;
+  min-height: 54px;
+  font-size: 1rem;
+  font-weight: 620;
+  color: var(--secondary);
+  border-bottom: 2px solid transparent;
+}
+.profileNav :is(button, a):hover,
+.profileNav [aria-current] :is(button, a) {
+  color: var(--action);
+  border-color: currentColor;
+}
+.profileBody > :is(section, footer) {
+  padding-top: clamp(36px, 4.35vw, 70px);
+}
+.profileBody :is(h2, h3, h4),
+.techDirectory :is(h2, h3) {
+  color: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.profileBody h2,
+.techDirectory > h2 {
+  margin-bottom: clamp(16px, 1.7vw, 24px);
+  font-size: clamp(1.75rem, 2.65vw, 2.375rem);
+  letter-spacing: -0.035em;
+}
+.profileEntry,
+.profileIndex li {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+  gap: 16px clamp(32px, 5vw, 76px);
+  padding-block: clamp(22px, 2.1vw, 32px);
+  border-top: 1px solid var(--rule);
+}
+.profileBody h3 {
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+}
+.profileBody h4,
+.profileHonor h3,
+.profileDegree h3 {
+  font-size: clamp(1.125rem, 1.51vw, 1.375rem);
+  line-height: 1.3;
+}
+.profileBody p,
+.profileEntry ul {
+  text-wrap: pretty;
+  max-width: 73ch;
+}
+.profileEntry > div:first-child p,
+.profileMeta,
+.profileDate {
+  color: var(--secondary);
+  font-size: 0.9375rem;
+}
+.profileBody .profileDate {
+  display: block;
+  margin: 8px 0 4px;
+  font: 400 0.875rem/1.5 var(--mono);
+}
+.profileEntry ul {
+  list-style: disc;
+  padding-inline-start: 1.1em;
+  margin-top: 14px;
+}
+.profileEntry li {
+  padding-inline-start: 0.25em;
+}
+.profileEntry li::marker {
+  color: var(--action);
+}
+.profileEntry li + li,
+.profileEntry :is(h3, h4, p) + p {
+  margin-top: 10px;
+}
+.profileEntry a,
+.profileIndex a,
+.profileRecommendations,
+.techPractice a,
+.profileCertificates strong,
+.profileEmail {
+  color: var(--action);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.profileBody a:hover,
+.profileCertificates a:hover strong,
+.techPractice a:hover {
+  text-decoration-color: currentColor;
+}
+.profileRecommendations,
+.profileEvidence a,
+.profileIndex a,
+.techPractice a {
+  display: inline-block;
+  padding-block: 8px;
+  font-weight: 660;
+}
+.profileFeature img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.profileIndex li {
+  padding-block: 16px;
+  align-items: center;
+}
+.profileIndex a {
+  font-size: 1.1em;
+  padding-block: 4px;
+}
+.profileIndex .profileMeta {
+  display: block;
+}
+.profileCertificates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  padding-top: 26px;
+  border-top: 1px solid var(--rule);
+  margin-bottom: clamp(36px, 4.35vw, 70px);
+}
+.profileCertificates a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  line-height: 1.3;
+}
+.profileCertificates img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex: none;
+}
+.profileEvidence {
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+.profileEvidence:not(:empty) {
+  margin-top: 6px;
+}
+.profileContact {
+  margin-top: 24px;
+  border-top: 1px solid var(--rule);
+  padding-bottom: max(88px, env(safe-area-inset-bottom));
+}
+.profileEmail {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.profileContact > :is(button, a:last-child) {
+  margin-top: 26px;
+  min-height: 44px;
+  width: fit-content;
+}
+
+/* Domain, tools and a concrete use of them share a single reading order. */
+.techDirectory {
+  container: skills / inline-size;
+}
+.destination > .techDirectory {
+  padding: 0 var(--dest-gutter) max(100px, env(safe-area-inset-bottom));
+}
+.destination > .techDirectory > h2 {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding-block: clamp(32px, 4vw, 64px);
+  font-size: var(--type-destination);
+}
+.destination > .techDirectory > h2::after {
+  background-size: max(175%, 580px) auto;
+  background-position: right 65%;
+}
+.techDomain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr) minmax(0, 1.45fr);
+  gap: 14px 3.2%;
+  padding-block: clamp(22px, 2.2vw, 32px);
+  border-top: 1px solid var(--rule);
+}
+.techDirectory .techDomain h3 {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.3;
+  margin: 0;
+}
+.techDomain ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-content: start;
+}
+.techDomain li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(1rem, 1.14vw, 1.0625rem);
+  line-height: 1.55;
+  font-weight: 540;
+}
+.techDomain :is(img, svg) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  color: var(--secondary);
+}
+[data-theme="dark"]
+  .techDomain
+  img:is(
+    [src$="/apachekafka.svg"],
+    [src$="/django.svg"],
+    [src$="/flask.svg"],
+    [src$="/langchain.svg"],
+    [src$="/nextjs.svg"],
+    [src$="/amazonwebservices.svg"]
+  ) {
+  filter: brightness(0) invert(1);
+}
+.techPractice :is(a, strong) {
+  display: inline-block;
+  font-weight: 660;
+  line-height: 1.4;
+  margin-top: -8px;
+  padding-block: 8px;
+}
+.techDirectory .techPractice p {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 1rem;
+  line-height: 1.52;
+  text-wrap: pretty;
+  max-width: 66ch;
+}
+@container skills (max-width: 58rem) {
+  .techDomain {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 18px 6%;
+  }
+  .techDomain h3 {
+    grid-column: 1 / -1;
+  }
+}
+@container skills (max-width: 40rem) {
+  .techDomain {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .techDomain ul {
+    gap: 12px 20px;
+  }
+  .techPractice :is(a, strong) {
+    padding-bottom: 5px;
+  }
+}
+@media (max-width: 58rem) {
+  .profileCertificates {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .profileNav ul {
+    justify-content: space-between;
+    gap: 0;
+  }
+}
+@media (max-width: 48rem), (max-height: 34rem) {
+  .profileNav {
+    position: static;
+  }
+  .profileReader[data-embedded="true"] [tabindex="-1"] {
+    scroll-margin-block-start: 8px;
+  }
+}
+@media (max-width: 48rem) {
+  .profileMast > div {
+    min-height: 60px;
+    gap: 12px;
+  }
+  .profileMark {
+    font-size: 36px;
+  }
+  .profileIntro {
+    padding-block: 28px 0;
+  }
+  .profileIntro > div > * {
+    max-width: 100%;
+  }
+  .profileIntro h1 {
+    font-size: clamp(2.375rem, 10.8vw, 3.5rem);
+  }
+  .profileIntro::after {
+    display: block;
+    position: relative;
+    inset: auto;
+    height: clamp(90px, 28vw, 150px);
+    margin-top: 12px;
+    background-position: 72% 43%;
+    mask-image: linear-gradient(transparent, #000 32%);
+  }
+  .profileNav ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-block: 4px;
+  }
+  .profileNav :is(button, a) {
+    min-height: 44px;
+    width: 100%;
+    text-align: center;
+    font-size: 0.9375rem;
+  }
+  .profileEntry,
+  .profileIndex li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .profileEntry .profileDate {
+    margin: 5px 0 0;
+  }
+  .profileFeature {
+    gap: 18px;
+  }
+  .profileFeature img {
+    max-width: 440px;
+  }
+  .profileIndex li {
+    gap: 6px;
+  }
+  .profileIndex li > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+    justify-content: space-between;
+  }
+  .profileEvidence a,
+  .profileIndex a {
+    padding-block: 9px;
+  }
+  .destination > .techDirectory > h2::after {
+    left: 55%;
+    background-size: 440px auto;
+    mask-image: linear-gradient(to right, transparent, #000 48%);
+  }
+}
+@media (max-width: 30rem) {
+  .profileMast > div,
+  .profileMast a {
+    font-size: 0.875rem;
+    gap: 6px;
+  }
+  .profileMark {
+    font-size: 30px;
+  }
+  .profileLinks {
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+  .profileLinks a {
+    font-size: 0.9375rem;
+  }
+  .profileLinks .profileResume {
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  .profileLinks a:not(.profileResume) svg {
+    display: none;
+  }
+  .destination > .techDirectory > h2 {
+    font-size: 1.75rem;
+  }
+  .destination > .techDirectory > h2::after {
+    left: 57%;
+    background-size: 360px auto;
+  }
+}
+@media (max-width: 22rem) {
+  .profileMark {
+    display: none;
+  }
+  .profileLinks a {
+    font-size: 0.875rem;
+  }
+  .profileLinks .profileResume svg {
+    display: none;
+  }
+  .profileNav :is(button, a) {
+    font-size: 0.875rem;
+  }
+}

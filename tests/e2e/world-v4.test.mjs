@@ -113,13 +113,14 @@ test("A complete unskipped tour replays after refresh at Contact", async () => {
     "projects",
     "skills",
     "education",
+    "honors",
     "contact",
   ];
   const times = [];
   for (const [i, id] of stages.entries()) {
     const target = i
       ? p.locator(".tourDialogue .say .primary")
-      : button(p, /^Island tour/);
+      : button(p, /^Explore Akash World/);
     const t = Date.now();
     await target.click();
     await state(p, "travelling");
@@ -133,18 +134,18 @@ test("A complete unskipped tour replays after refresh at Contact", async () => {
   await p.reload({ waitUntil: "networkidle" });
   assert.equal(await place(p), "contact");
   await button(p, /Retake tour or choose/).click();
-  const again = button(p, /^Island tour/);
+  const again = button(p, /^Explore Akash World/);
   assert.match(await again.innerText(), /Retake tour/i);
   await again.click();
   await state(p, "travelling");
   assert.match(
     await p.locator(".tourDialogue .who").textContent(),
-    /1\s*\/\s*6/,
+    /1\s*\/\s*7/,
   );
 });
 test("During a walk the theme, assistant, pause and refresh keep the right tour", async () => {
   const p = await start("#tours");
-  await button(p, /^Island tour/).click();
+  await button(p, /^Explore Akash World/).click();
   await button(p, /Switch light/).click();
   await button(p, /^Ask ASV/).click();
   await state(p, "paused");
@@ -173,7 +174,7 @@ test("Phone list and back navigation work without animation", async () => {
     reducedMotion: "reduce",
   });
   const links = p.locator(".cityIndex a");
-  assert.equal(await links.count(), 12);
+  assert.equal(await links.count(), 13);
   await p.locator('.cityIndex a[href="#omnipitch"]').tap();
   await p.locator(".interior.painted").waitFor();
   await p.goBack();

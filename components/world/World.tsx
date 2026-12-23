@@ -23,13 +23,18 @@ import {
   Building2,
   Route as RouteIcon,
 } from "lucide-react";
-import ChatLauncher from "@/components/chat/ChatLauncher";
+import { ChatSlot } from "@/components/chat/ChatLauncher";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { personal, careerTimeline } from "@/lib/data";
 import { places, project, tours, width, height } from "@/lib/world";
 import { islandNodes } from "@/lib/islandNav";
 import { buildCity, CITY_W, CITY_H } from "@/lib/projectCity";
-import { onCommand } from "@/lib/worldBus";
+import {
+  onCommand,
+  takeRequestedTour,
+  command,
+  validDestination,
+} from "@/lib/worldBus";
 import { useWorldCamera, type Fit, type View } from "./engine/camera";
 import { guide, placeGuide, type SceneId } from "./engine/walker";
 import IslandScene, { fitIsland, MiniMap } from "./island/IslandScene";
@@ -45,7 +50,7 @@ import { PaintedInterior, hasPainted } from "./interiors/PaintedInterior";
 const ProjectCity = dynamic(() => import("./city/ProjectCity"), { ssr: false });
 const Directory = dynamic(() => import("./Directory").then((m) => m.Directory));
 const Finder = dynamic(() => import("./Directory").then((m) => m.Finder));
-const Overview = dynamic(() => import("./Details").then((m) => m.Overview));
+const Recruiter = dynamic(() => import("./Recruiter"));
 
 type Overlay = "" | "list" | "recruiter" | "tours";
 type Route = { scene: SceneId; place: string; overlay: Overlay };
@@ -119,6 +124,9 @@ function useNight() {
   }, []);
   return night;
 }
+function focusDocument(document: HTMLElement | null) {
+  document?.focus({ preventScroll: true });
+}
 const labels: Record<string, string> = {
   recruiter: "Recruiter view",
   tours: "Guided tours",
@@ -168,10 +176,14 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
 
   const go = useCallback((id: string) => {
     const next = "#" + id;
-    if (location.hash !== next) location.hash = next;
-    // The URL changes immediately, but hashchange fires in a later task.
-    // Commit the door and its tour controls in the same navigation.
-    setRoute(readUrl());
+    if (location.hash === next) return;
+    // A bare location.hash creates a history entry without the App Router
+    // context. Back from a case study must restore the world and its tour.
+    const oldURL = location.href;
+    history.pushState(null, "", next);
+    window.dispatchEvent(
+      new HashChangeEvent("hashchange", { oldURL, newURL: location.href }),
+    );
   }, []);
   const camFor = useCallback(
     (s: SceneId) => (s === "island" ? islandCam : cityCam),
@@ -194,6 +206,14 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
     },
     [islandCam, cityCam],
   );
+  // A prefetched link to the root can append its fragment twice on return.
+  // Normalize that exact case before restoring a saved tour or camera.
+  useEffect(() => {
+    const match = /^#([\w-]+)#\1$/.exec(location.hash);
+    if (match && validDestination(match[1]))
+      history.replaceState(null, "", "#" + match[1]);
+  }, []);
+
   const tour = useTour({
     city,
     showScene: (s) => {
@@ -263,7 +283,10 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
     }
   }, [route.scene, touring]);
 
-  // Remember camera views so returning from a case study restores them.
+  // The camera objects change during a pan. Subscribe only to their stable
+  // readers and measurement status to avoid storage writes on every frame.
+  const getIsland = islandCam.getView,
+    getCity = cityCam.getView;
   useEffect(() => {
     const save = () => {
       try {
@@ -271,8 +294,8 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
         sessionStorage.setItem(
           CAM_KEY,
           JSON.stringify({
-            island: islandCam.metrics ? islandCam.getView() : prev.island,
-            city: cityCam.metrics ? cityCam.getView() : prev.city,
+            island: islandReady ? getIsland() : prev.island,
+            city: cityReady ? getCity() : prev.city,
           }),
         );
       } catch {}
@@ -280,10 +303,11 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
     window.addEventListener("pagehide", save);
     const id = window.setInterval(save, 2000);
     return () => {
+      save();
       window.removeEventListener("pagehide", save);
       window.clearInterval(id);
     };
-  }, [islandCam, cityCam]);
+  }, [getIsland, getCity, islandReady, cityReady]);
 
   // A deep link opens immediately. When its exhibit closes the guide is at the same door.
   useEffect(() => {
@@ -323,6 +347,13 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
     [go, islandCam],
   );
 
+  useEffect(() => {
+    if (!ready) return;
+    const queued = takeRequestedTour();
+    if (queued !== undefined && location.hash === "#tours")
+      command({ type: "tour", tour: queued });
+  }, [ready]);
+
   const dismissIntro = () => {
     setIntro(false);
     try {
@@ -361,6 +392,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
           toggle("");
           return;
         }
+        if (door.target) return;
         if (route.place || route.overlay) leave();
         else if (scene === "city") go("home");
       }
@@ -419,15 +451,40 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
 
   return (
     <main
+      onClick={(event) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        const link = (event.target as Element).closest<HTMLAnchorElement>(
+          'a[href^="#"]',
+        );
+        if (!link || link.target || link.hasAttribute("download")) return;
+        const id = link.hash.slice(1);
+        if (
+          !validDestination(id) &&
+          !careerTimeline.some((entry) => entry.id === id)
+        )
+          return;
+        event.preventDefault();
+        go(id);
+      }}
       data-opening={door.target || undefined}
-      data-location={interior || (scene === "city" ? "projects" : "home")}
+      data-location={
+        route.overlay || interior || (scene === "city" ? "projects" : "home")
+      }
       data-scene={scene}
       data-tour={tour.state.status}
       data-journey={touring ? tours[tour.state.tour]?.name : undefined}
       className={
         "world v2 scene-" +
         scene +
-        (interior ? " inside" : "") +
+        (interior || route.overlay === "recruiter" ? " inside" : "") +
         (paused ? " frozen" : "") +
         (atHome ? " atHome" : " away") +
         (touring ? " touring" : "")
@@ -465,7 +522,9 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
             aria-label={
               tour.completed.length
                 ? "Retake tour or choose a guided tour"
-                : "Guided tours"
+                : tour.state.tour >= 0 && !touring
+                  ? "Guided tours · Continue tour"
+                  : "Guided tours"
             }
           >
             <RouteIcon size={17} />
@@ -493,16 +552,16 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
           >
             <Search size={20} />
           </button>
+          {(!!interior || !!route.overlay || touring) && <ChatSlot />}
           <ThemeToggle />
-          <ChatLauncher />
           <a
             className="download"
-            aria-label="Résumé"
+            aria-label="Resume"
             href={personal.resumePath}
             target="_blank"
             rel="noopener"
           >
-            <span>Résumé</span>
+            <span>Resume</span>
             <ArrowUpRight className="wideArrow" size={17} />
             <FileText className="mobileFile" size={18} />
           </a>
@@ -530,6 +589,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
       </header>
       {menu === "search" && (
         <Finder
+          go={go}
           close={() => {
             toggle("");
             searchBtn.current?.focus();
@@ -556,7 +616,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
             }
             hot={door.target || hot}
             hover={hover}
-            paused={paused || !!interior}
+            paused={paused || !!interior || !!route.overlay}
             night={night}
             onEnter={enter}
           />
@@ -581,7 +641,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
                 hot={door.target || hot}
                 onHover={hover}
                 onEnter={enter}
-                active={!interior}
+                active={!interior && !route.overlay}
               />
             )}
           </div>
@@ -595,10 +655,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
               {personal.name}
               <span>.</span>
             </h1>
-            <p className="pitch">
-              I build AI tools for network engineers and backend systems for
-              real‑time apps.
-            </p>
+            <p className="pitch">{personal.intro}</p>
             <div className="cta">
               <button
                 type="button"
@@ -625,10 +682,13 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
           >
             <small>Akash World　/　Projects</small>
             <h2>Project City</h2>
-            <p>Explore 12 buildings or browse the project index.</p>
+            <p>
+              Explore {city.buildings.length} projects on the map or open the
+              directory.
+            </p>
           </div>
         )}
-        {!interior && (
+        {!interior && !route.overlay && (
           <div className="mapDock" data-no-pan inert={!!route.overlay}>
             {scene === "island" && (
               <MiniMap
@@ -638,6 +698,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
                 }
               />
             )}
+            {!touring && <ChatSlot />}
             <div className="zoomer">
               <button
                 aria-label="Zoom in"
@@ -673,7 +734,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
                   <MapIcon size={16} /> Island
                 </a>
                 <a href="#archive">
-                  <List size={16} /> List view
+                  <List size={16} /> Directory
                 </a>
               </div>
             ) : (
@@ -711,9 +772,14 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
           </div>
         )}
         {route.overlay === "recruiter" && (
-          <aside className="sideSheet" aria-label="Recruiter view">
-            <Overview />
-          </aside>
+          <section
+            className="recruiterSurface"
+            aria-label="Recruiter view"
+            tabIndex={-1}
+            ref={focusDocument}
+          >
+            <Recruiter embedded />
+          </section>
         )}
         {route.overlay === "tours" && (
           <TourChooser
@@ -756,7 +822,6 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
             origin={origin}
             content={content}
             onBack={leave}
-            onClose={leave}
           />
         )}
         {door.target && (

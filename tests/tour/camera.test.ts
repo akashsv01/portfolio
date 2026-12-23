@@ -1,13 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { Module } from "node:module";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cameraWindow, protectGuide, useWorldCamera, type WorldCamera } from "../../components/world/engine/camera";
-import { TourChooser, TourDock } from "../../components/world/tour/TourDock";
 import type { Tour } from "../../components/world/tour/useTour";
 import { createTour } from "../../components/world/tour/controller";
 import { buildCity } from "../../lib/projectCity";
 import { tours } from "../../lib/world";
+
+// Only Next processes this side-effect import. Keep the Node markup tests
+// scoped to this one stylesheet without installing a global CSS loader.
+const load = Module.createRequire(import.meta.url);
+const stylesheet = load.resolve("../../app/itinerary.css");
+load.cache[stylesheet] = Object.assign(new Module(stylesheet), { loaded: true });
+const { TourChooser, TourDock } = load("../../components/world/tour/TourDock") as
+  typeof import("../../components/world/tour/TourDock");
+delete load.cache[stylesheet];
 
 const rect = (left: number, top: number, right: number, bottom: number) => ({ left, top, right, bottom });
 
@@ -97,4 +106,36 @@ test("route list and dock expose continuation, restart and replay even without t
   const chooser = renderToStaticMarkup(createElement(TourChooser, { tour, start() {}, close() {} }));
   for (const label of ["Continue tour", "Restart tour", "Retake tour", "Start tour", "OmniPitch"])
     assert.ok(chooser.includes(label), label);
+});
+
+test("each walk and arrival has distinct visitor copy and usable controls", () => {
+  const controller = createTour(buildCity(), () => ({ enter() {}, follow() {}, showScene() {} }));
+  const chooser = renderToStaticMarkup(createElement(TourChooser, { start() {}, close() {} }));
+  const internal = /\b(?:selected|claude|gemini)\b|r[ée]sumé|résume|\/blob\/|\/tree\/|\w+\/(?:\w+\/)*\w+\.(?:py|tsx?|js)\b/i;
+  assert.doesNotMatch(chooser, internal);
+  const lines = new Set<string>();
+  for (const [index, route] of tours.entries()) {
+    assert.ok(chooser.includes(`data-route="${route.id}"`));
+    for (const [stop, id] of route.steps.entries()) {
+      for (const status of ["travelling", "exploring"] as const) {
+        const tour: Tour = {
+          ...controller.actions, covered: false, completed: [], steps: route.steps,
+          state: { status, resume: status, tour: index, stop },
+        };
+        const html = renderToStaticMarkup(createElement(TourDock, { tour, following: false, recenter() {}, stopFollow() {} }));
+        assert.doesNotMatch(html, internal);
+        assert.ok(html.includes(`data-stop="${id}"`));
+        const line = html.match(/<p class="line"[^>]*>([^<]+)<\/p>/)?.[1];
+        assert.ok(line && !lines.has(line), route.name + " " + id + " " + status);
+        lines.add(line);
+        if (status === "travelling") {
+          assert.match(html, /Take me there/);
+          assert.match(html, /Follow the guide/);
+          assert.match(html, /aria-label="Pause"/);
+        } else if (stop) {
+          assert.match(html, /aria-label="Previous stop"/);
+        }
+      }
+    }
+  }
 });

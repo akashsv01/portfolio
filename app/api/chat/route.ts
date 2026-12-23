@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { serve } from "@/lib/assistant/serve";
-import { isFocusId, type Turn } from "@/lib/assistant/context";
+import { isFocusId, validPlace, type Turn } from "@/lib/assistant/context";
 import { checkRateLimit } from "@/lib/chat/rateLimit";
 import { CHAT_MAX_MESSAGE_CHARS } from "@/lib/chat/constants";
 import { providerOptions } from "./provider";
@@ -47,7 +47,7 @@ async function readBody(request: Request) {
       }
       text += decoder.decode(value, { stream: true });
     }
-    return JSON.parse(text + decoder.decode()) as { messages?: unknown } | null;
+    return JSON.parse(text + decoder.decode()) as { messages?: unknown; place?: unknown } | null;
   } finally {
     reader.releaseLock();
   }
@@ -65,13 +65,16 @@ export async function POST(request: Request) {
   if (Number(request.headers.get("content-length")) > MAX_BYTES)
     return NextResponse.json({ error: "too-large" }, { status: 413 });
   let messages: Turn[] | null;
+  let place: string | undefined;
   try {
-    messages = sanitize((await readBody(request))?.messages);
+    const body = await readBody(request);
+    messages = sanitize(body?.messages);
+    if (validPlace(body?.place)) place = body.place;
   } catch (error) {
     if (error instanceof RangeError) return NextResponse.json({ error: "too-large" }, { status: 413 });
     messages = null;
   }
   if (!messages) return NextResponse.json({ error: "bad-request" }, { status: 400 });
-  const reply = await serve(messages, { ...providerOptions(), signal: request.signal });
+  const reply = await serve(messages, { ...providerOptions(), signal: request.signal, place });
   return NextResponse.json(reply, { headers: { "Cache-Control": "no-store", "X-ASV-Mode": reply.mode } });
 }

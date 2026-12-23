@@ -132,7 +132,7 @@ export default function SkillsNetwork() {
                 ))}
                 {!jobs.length && !links.length && (
                   <p>
-                    Listed on my résumé. I haven’t published a case study for
+                    Listed on my resume. I haven’t published a case study for
                     this tool.
                   </p>
                 )}

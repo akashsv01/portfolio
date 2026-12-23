@@ -37,3 +37,17 @@ export function onCommand(l: (c: WorldCommand) => void) {
     listeners.delete(l);
   };
 }
+
+// The persistent assistant can start a walk from a standalone case study.
+// Pass just the validated tour index across a client transition, once.
+let pendingTour: number | undefined;
+export function requestTour(index: number) {
+  if (!Number.isInteger(index) || !tours[index]) return false;
+  pendingTour = index;
+  return true;
+}
+export function takeRequestedTour() {
+  const index = pendingTour;
+  pendingTour = undefined;
+  return index;
+}

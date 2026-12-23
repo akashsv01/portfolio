@@ -72,7 +72,7 @@ test("B · free exploration: drag, wheel and keys move the camera; reset returns
 test("C · guided tour: guide travels, camera is free mid-walk, pause and skip work", async () => {
   const p = await page();
   await p.goto(BASE + "/#tours", { waitUntil: "networkidle" });
-  await p.getByRole("button", { name: /^Island tour/ }).click();
+  await p.getByRole("button", { name: /^Explore Akash World/ }).click();
   assert.equal((await state(p)).tour, "travelling");
   const a = await transform(p, ".terrain");
   await p.getByRole("button", { name: /^Pause$/ }).waitFor();
@@ -93,13 +93,14 @@ test("C · guided tour: guide travels, camera is free mid-walk, pause and skip w
   assert.deepEqual(p.errors, []);
 });
 
-test("D · Projects opens Project City with all 12 buildings reachable", async () => {
+test("D · Projects opens Project City with all 13 buildings reachable", async () => {
   const p = await page();
   await p.goto(BASE + "/#projects", { waitUntil: "networkidle" });
   await p.waitForTimeout(1200);
   assert.equal((await state(p)).scene, "city");
   assert.equal(await p.locator(".cityCanvas").count(), 1);
-  assert.equal(await p.locator(".plate").count(), 12);
+  assert.equal(await p.locator(".plate").count(), 13);
+  await p.waitForFunction(()=>document.querySelectorAll(".plate:not(.yield)").length===13);
   assert.equal(await p.locator(".blocks").count(), 0, "no card grid by default");
 });
 
@@ -122,13 +123,13 @@ test("E · entering OmniPitch: approach, painted studio, object interaction", as
 test("F · case study round trip restores the studio and the tour", async () => {
   const p = await page();
   await p.goto(BASE + "/#tours", { waitUntil: "networkidle" });
-  await p.getByRole("button", { name: /^AI & automation/ }).click();
+  await p.getByRole("button", { name: /^AI & Automation/ }).click();
   await p.getByRole("button", { name: /Take me there/ }).click();
   assert.ok(await until(p, async () => (await state(p)).tour === "exploring"));
   await p.getByRole("button", { name: /^On to OmniPitch/ }).click();
   await p.getByRole("button", { name: /Take me there/ }).click();
   assert.ok(await until(p, async () => (await state(p)).location === "omnipitch" && (await state(p)).tour === "exploring", 8000));
-  await p.locator(".rundown footer a.primary").click();
+  await p.locator(".rundown .project-actions a.primary").click();
   await p.waitForURL(/\/projects\/omnipitch/);
   await p.goBack();
   await p.waitForLoadState("networkidle");
@@ -136,7 +137,7 @@ test("F · case study round trip restores the studio and the tour", async () => 
   const s = await state(p);
   assert.equal(s.location, "omnipitch", "studio restored");
   assert.equal(s.tour, "exploring", "tour restored");
-  assert.match(await p.locator(".tourDialogue .who span").innerText(), /AI & automation · 2\/4/);
+  assert.match(await p.locator(".tourDialogue .who span").innerText(), /AI & Automation · 2\/4/);
 });
 
 test("G · ASV.ai answers with grounded facts and a validated action", async () => {
@@ -203,5 +204,5 @@ test("K · failure handling: chat API down → answer from local verified record
   await p.keyboard.press("Enter");
   await p.locator(".exchange").first().waitFor();
   assert.match(await p.locator(".exchange").first().innerText(), /28%/);
-  assert.match(await p.locator(".exchange .notice").first().innerText(), /verified records/);
+  assert.match(await p.locator(".exchange .notice").first().innerText(), /offline answer/);
 });

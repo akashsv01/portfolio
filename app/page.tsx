@@ -7,6 +7,7 @@ import Testimonials from "@/components/sections/Testimonials";
 import HonorsAwards from "@/components/sections/HonorsAwards";
 import Contact from "@/components/sections/Contact";
 import "./world.css";
+import "./atlas.css";
 import { personal } from "@/lib/data";
 export const metadata = { alternates: { canonical: "/" } };
 export default function Home() {

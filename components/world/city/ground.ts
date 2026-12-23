@@ -17,10 +17,12 @@ const SPRITE_URL = (night: boolean) =>
   "/world/city/" + (night ? "night" : "day") + ".webp";
 
 async function loadSprites(night: boolean): Promise<Sprite[]> {
+  const pavilion=new Image();
+  pavilion.src="/world/city/pavilion-"+(night?"night":"day")+".webp";
   const img = new Image();
   img.decoding = "async";
   img.src = SPRITE_URL(night);
-  await img.decode();
+  await Promise.all([img.decode(),pavilion.decode()]);
   const cw = img.width / 12,
     half = img.height / 2;
   const out: Sprite[] = [];
@@ -68,6 +70,19 @@ async function loadSprites(night: boolean): Promise<Sprite[]> {
       scale: 1 / Math.max(1, maxX - minX),
     });
   }
+  // Extra landmarks keep a separate texture so adding one never reslices
+  // the original atlas. Use the same alpha mask for focus and hit testing.
+  const w=pavilion.width,h=pavilion.height;
+  const cv=document.createElement("canvas"),mask=document.createElement("canvas");
+  cv.width=mask.width=w;cv.height=mask.height=h;
+  const ctx=cv.getContext("2d")!;
+  ctx.drawImage(pavilion,0,0);
+  const mc=mask.getContext("2d")!;
+  mc.drawImage(pavilion,0,0);
+  mc.globalCompositeOperation="source-in";
+  mc.fillStyle="#ffd5664d";
+  mc.fillRect(0,0,w,h);
+  out.push({img:cv,mask,alpha:ctx.getImageData(0,0,w,h).data,w,h,ax:320,ay:545,top:105,scale:1/571});
   return out;
 }
 

@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { LocationBar } from "./LocationBar";
 import { buildCity } from "@/lib/projectCity";
-import { studies } from "@/lib/studies";
-import { locate, places, project } from "@/lib/world";
+import { locate, project } from "@/lib/world";
 import { DistrictExhibit } from "./DistrictExhibit";
 import { ProjectExhibit } from "./ProjectExhibit";
 import { isDistrict } from "./Room";
@@ -18,7 +17,6 @@ const readingTitles: Record<string, string> = {
   about: "More about Akash",
   experience: "Full work history and recommendations",
   testimonials: "Recommendations",
-  skills: "Complete skills directory",
   automation: "Explore the technical skills behind the projects",
   education: "Academic record",
   contact: "Contact details and message form",
@@ -32,7 +30,6 @@ type InteriorProps = {
   origin: { x: number; y: number } | null;
   content?: ReactNode;
   onBack: () => void;
-  onClose: () => void;
 };
 
 export function Interior({
@@ -41,7 +38,6 @@ export function Interior({
   origin,
   content,
   onBack,
-  onClose,
 }: InteriorProps) {
   const article = useRef<HTMLElement>(null);
   const reading = useRef<HTMLDetailsElement>(null);
@@ -56,11 +52,6 @@ export function Interior({
         ? "Recommendations"
         : title(place));
   const area = study ? "Project City" : district?.site;
-  const order = study ? studies.map((s) => s.slug) : places.map((d) => d.id);
-  const index = order.indexOf(study?.slug ?? district?.id ?? place);
-  const previous = order[(index + order.length - 1) % order.length];
-  const next = order[(index + 1) % order.length];
-  const back = study ? "Project City" : "island";
 
   function read(id?: string) {
     const section = reading.current;
@@ -98,39 +89,8 @@ export function Interior({
           : undefined
       }
     >
-      <div className="interiorBar">
-        <button type="button" onClick={onBack} aria-label={"Back to " + back}>
-          <ArrowLeft size={18} /> Back<span> to {back}</span>
-        </button>
-        <div className="dest-crumb">
-          <span>
-            Akash World <ChevronRight size={14} />
-          </span>
-          {area} <ChevronRight size={14} />{" "}
-          <strong aria-current="page">{name}</strong>
-        </div>
-        <nav aria-label="Nearby destinations">
-          <a
-            href={"#" + previous}
-            aria-label={"Previous destination, " + title(previous)}
-          >
-            <ChevronLeft size={18} />
-          </a>
-          <a href={"#" + next} aria-label={"Next destination, " + title(next)}>
-            <span>{title(next)}</span>
-            <ChevronRight size={18} />
-          </a>
-        </nav>
-        <button
-          className="closeRoom"
-          type="button"
-          onClick={onClose}
-          aria-label="Leave building"
-        >
-          <X size={20} />
-        </button>
-      </div>
-      {study ? (
+      <LocationBar place={place} leave={onBack} />
+      {place === "skills" ? content : study ? (
         <ProjectExhibit key={place} study={study} quarter={address?.quarter} />
       ) : district && isDistrict(district.id) ? (
         <DistrictExhibit
@@ -141,7 +101,7 @@ export function Interior({
           read={read}
         />
       ) : null}
-      {content &&
+      {place !== "skills" && content &&
         (study ? (
           <div className="dest-reading reading chapter">{content}</div>
         ) : (
@@ -155,14 +115,7 @@ export function Interior({
             <div className="dest-reading reading chapter">{content}</div>
           </details>
         ))}
-      <nav className="dest-more" aria-label="Continue exploring">
-        <a href={"#" + previous}>
-          <ChevronLeft size={18} /> {title(previous)}
-        </a>
-        <a href={"#" + next}>
-          {title(next)} <ChevronRight size={18} />
-        </a>
-      </nav>
+
     </article>
   );
 }

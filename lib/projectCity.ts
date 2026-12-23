@@ -3,9 +3,18 @@ import geometry from "@/scripts/art/headland.json";
 export const CITY_W = geometry.size[0],
   CITY_H = geometry.size[1];
 export type Point = [number, number];
-export const intersections = geometry.nodes as Point[];
+// The original street atlas ends at the southwest quay. Both walking
+// directions and the painted boardwalk share these two extra junctions.
+const quay = geometry.nodes.length;
+export const pierRoute = [30, quay, quay + 1];
+export const intersections = [
+  ...geometry.nodes,
+  [665, 1255],
+  [529, 1320],
+] as Point[];
 export const CITY_GATE = intersections[geometry.gate];
-export const { roads, shore, plaza } = geometry;
+export const { shore, plaza } = geometry;
+export const roads = [...geometry.roads, pierRoute];
 export const spriteOrder = [
   "kickoff",
   "tidewell",
@@ -19,6 +28,7 @@ export const spriteOrder = [
   "traffic-signs",
   "delightful-drips",
   "poetry",
+  "terrapin-events",
 ];
 
 const titles: Record<string, [string, string]> = {
@@ -59,6 +69,16 @@ const buildings: CityBuilding[] = geometry.sites.map(([key, x, y, span], i) => {
     span: +span,
     door: intersections[geometry.doors[i]],
   };
+});
+buildings.push({
+  slug: "terrapin-events",
+  name: "Event Pavilion",
+  quarter: "South Pier",
+  cell: spriteOrder.indexOf("terrapin-events"),
+  x: 415,
+  y: 1375,
+  span: 276,
+  door: intersections[quay + 1],
 });
 const links = intersections.map(() => new Set<number>());
 for (const route of roads)

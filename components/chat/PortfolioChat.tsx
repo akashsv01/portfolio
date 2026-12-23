@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { validPlace } from "@/lib/assistant/context";
 import { ChatIcon } from "./ChatIcon";
 import Icon from "@/components/ui/Icon";
 import {
@@ -11,7 +14,7 @@ import {
 } from "@/lib/assistant/engine";
 import { corpus, entityById } from "@/lib/assistant/corpus";
 import { places } from "@/lib/world";
-import { command } from "@/lib/worldBus";
+import { command, requestTour, validDestination } from "@/lib/worldBus";
 import { studies } from "@/lib/studies";
 import { personal } from "@/lib/data";
 
@@ -63,10 +66,47 @@ export default function PortfolioChat({
   open: boolean;
   close: () => void;
 }) {
+  const router = useRouter();
   const [place, setPlace] = useState("home");
   const current = studies.find((s) => s.slug === place);
   const district = places.find((s) => s.id === place);
-  const contextName = current?.name ?? district?.site ?? "Akash World";
+  const contextName =
+    current?.name ??
+    (place === "projects" ? "Project City" : district?.site) ??
+    (
+      {
+        recruiter: "Recruiter view",
+        certifications: "Certifications",
+        testimonials: "Recommendations",
+        tours: "Guided tours",
+      } as Record<string, string>
+    )[place] ??
+    "Akash World";
+  const prompts = current
+    ? [
+        "What did Akash contribute to " + current.name + "?",
+        "How does " + current.name + " work?",
+        "What was the main trade-off in " + current.name + "?",
+      ]
+    : place === "honors"
+      ? [
+          "What happened at DevFest DC?",
+          "What did Akash build at the Microsoft Premier League Hackathon?",
+          "Which certifications does he hold?",
+        ]
+      : place === "skills"
+        ? [
+            "Where has Akash used Python?",
+            "Which projects use databases?",
+            "What did he automate at Cisco?",
+          ]
+        : place === "recruiter"
+          ? [
+              "What roles is Akash looking for?",
+              "When does he graduate?",
+              "Show me his resume",
+            ]
+          : starters.slice(0, 4);
   const dialog = useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -77,19 +117,52 @@ export default function PortfolioChat({
   const [focused, setFocused] = useState(false);
   useEffect(() => {
     const el = dialog.current!;
-    if (open && !el.open) {
-      setPlace(document.querySelector("main")?.dataset.location ?? "home");
-      el.showModal();
+    if (open) {
+      const update = () => {
+        const id =
+          document.querySelector<HTMLElement>(".world")?.dataset.location ??
+          location.pathname.split("/").filter(Boolean).at(-1);
+        setPlace(id === "list" ? "projects" : validPlace(id) ? id : "home");
+      };
+      update();
+      window.addEventListener("hashchange", update);
+      if (!el.open) el.showModal();
       input.current?.focus({ preventScroll: true });
+      const guide = document.querySelector(".tourDialogue");
+      const reserve = () => {
+        const top = guide?.getBoundingClientRect().top;
+        if (top != null) el.style.setProperty("--guide-clearance", Math.ceil(window.innerHeight - top + 8) + "px");
+      };
+      const observer = new ResizeObserver(reserve);
+      if (guide) {
+        reserve();
+        observer.observe(guide);
+        window.addEventListener("resize", reserve);
+      }
+      return () => {
+        observer.disconnect();
+        el.style.removeProperty("--guide-clearance");
+        window.removeEventListener("resize", reserve);
+        window.removeEventListener("hashchange", update);
+      };
     }
     if (!open && el.open) {
       abort.current?.abort();
       el.close();
+      document
+        .querySelector<HTMLButtonElement>(".portfolio-chat-fab-btn")
+        ?.focus({ preventScroll: true });
     }
   }, [open]);
   useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [history, busy]);
+    const viewport = log.current;
+    if (!viewport || !open) return;
+    if (busy) viewport.scrollTop = viewport.scrollHeight;
+    else
+      viewport
+        .querySelector<HTMLElement>(".exchange:last-of-type")
+        ?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [history, busy, open]);
 
   const last = history.at(-1);
   const mood: Mood = busy
@@ -118,13 +191,6 @@ export default function PortfolioChat({
         focus: h.reply.focus,
       },
     ]);
-    if (!turns.length && current) {
-      turns.push({
-        role: "assistant",
-        content: "Exploring " + current.name,
-        focus: ["project:" + current.slug],
-      });
-    }
     setBusy(true);
     const ctrl = new AbortController();
     abort.current = ctrl;
@@ -134,6 +200,7 @@ export default function PortfolioChat({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          place,
           messages: [...turns.slice(-12), { role: "user", content: question }],
         }),
         signal: AbortSignal.any([ctrl.signal, AbortSignal.timeout(20000)]),
@@ -149,7 +216,7 @@ export default function PortfolioChat({
       }
       // Offline or server trouble: answer from the same verified knowledge locally.
       reply = {
-        ...respond(question, turns),
+        ...respond(question, turns, place),
         mode: "local",
         notice: (e as { rate?: boolean }).rate ? "rate-limited" : "offline",
       };
@@ -159,23 +226,23 @@ export default function PortfolioChat({
     setBusy(false);
     setHistory((h) => [...h.slice(-23), { question, reply }]);
     // A navigation the visitor explicitly asked for is carried out.
-    if (reply.navigate) {
-      close();
-      command({ type: "go", id: reply.navigate });
-    } else if (reply.projects[0])
-      command({ type: "highlight", id: reply.projects[0] });
+    if (reply.navigate) act({ type: "go", id: reply.navigate, label: "" });
   }
   function act(a: Action) {
-    if (a.type === "go") {
-      command({ type: "go", id: a.id });
+    const inWorld = !!document.querySelector("main.world");
+    if (a.type === "go" && validDestination(a.id)) {
       close();
+      if (inWorld) command({ type: "go", id: a.id });
+      else router.push("/#" + a.id);
     } else if (a.type === "tour") {
-      command({ type: "tour", tour: a.tour });
       close();
+      if (inWorld) command({ type: "tour", tour: a.tour });
+      else if (requestTour(a.tour)) router.push("/#tours");
     }
   }
   return (
     <dialog
+      data-place={place}
       className="portfolio-chat-panel asv"
       ref={dialog}
       aria-label="ASV.ai, Akash’s portfolio guide"
@@ -214,17 +281,10 @@ export default function PortfolioChat({
                   : "What would you like to know about Akash?"}
               </h2>
               <p className="privacy">
-                Answers come from his verified résumé and project records.
-                Please leave out private details.
+                Ask about his work or get directions around the island. Keep
+                personal details out of the chat.
               </p>
-              {(current
-                ? [
-                    "What did Akash contribute to " + current.name + "?",
-                    "How does " + current.name + " work?",
-                    "What was the main trade-off in " + current.name + "?",
-                  ]
-                : starters.slice(0, 4)
-              ).map((q) => (
+              {prompts.map((q) => (
                 <button key={q} onClick={() => ask(q)}>
                   {q}
                   <Icon name="arrow" size={16} />
@@ -238,93 +298,131 @@ export default function PortfolioChat({
               <Answer text={reply.answer} />
               {reply.sources.length > 0 && (
                 <details className="answerSources">
-                  <summary>
-                    {reply.sources.length === 1
-                      ? "Source"
-                      : reply.sources.length + " sources"}
-                  </summary>
-                  {reply.sources.map((id) => {
-                    const doc = corpus.docs.find((d) => d.id === id);
-                    if (!doc) return null;
-                    const site = entityById(doc.entity)?.destination;
-                    const slug =
-                      doc.entity.startsWith("project:") && doc.entity.slice(8);
-                    if (slug)
+                  <summary>Sources</summary>
+                  {reply.sources
+                    .filter((id, index, list) => {
+                      const entity = corpus.docs.find(
+                        (d) => d.id === id,
+                      )?.entity;
                       return (
-                        <a key={id} href={"/projects/" + slug}>
+                        entity &&
+                        list.findIndex(
+                          (key) =>
+                            corpus.docs.find((d) => d.id === key)?.entity ===
+                            entity,
+                        ) === index
+                      );
+                    })
+                    .map((id) => {
+                      const doc = corpus.docs.find((d) => d.id === id);
+                      if (!doc) return null;
+                      const site = entityById(doc.entity)?.destination;
+                      const slug =
+                        doc.entity.startsWith("project:") &&
+                        doc.entity.slice(8);
+                      const repo = slug
+                        ? studies.find((s) => s.slug === slug)
+                        : undefined;
+                      if (repo?.privateRepo)
+                        return (
+                          <Link
+                            key={id}
+                            href={"/projects/" + repo.slug}
+                            onClick={close}
+                          >
+                            {repo.name} case study
+                          </Link>
+                        );
+                      if (repo && !repo.privateRepo)
+                        return (
+                          <a
+                            key={id}
+                            href={repo.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {repo.name} on GitHub ↗
+                          </a>
+                        );
+                      if (site)
+                        return (
+                          <button
+                            key={id}
+                            onClick={() =>
+                              act({ type: "go", id: site, label: doc.title })
+                            }
+                          >
+                            {doc.title} →
+                          </button>
+                        );
+                      return (
+                        <a
+                          key={id}
+                          href={personal.resumePath}
+                          target="_blank"
+                          rel="noopener"
+                        >
                           {doc.title} ↗
                         </a>
                       );
-                    if (site)
-                      return (
-                        <button
-                          key={id}
-                          onClick={() =>
-                            act({ type: "go", id: site, label: doc.title })
-                          }
-                        >
-                          {doc.title} →
-                        </button>
-                      );
-                    return (
-                      <a
-                        key={id}
-                        href={personal.resumePath}
-                        target="_blank"
-                        rel="noopener"
-                      >
-                        {doc.title} ↗
-                      </a>
-                    );
-                  })}
+                    })}
                 </details>
               )}
-              {reply.notice && (
+              {(reply.notice === "offline" ||
+                reply.notice === "rate-limited") && (
                 <p className="notice">
                   {reply.notice === "rate-limited"
-                    ? "The AI service is busy, so this answer comes straight from the verified records."
+                    ? "It’s busy right now. I found this in Akash’s portfolio."
                     : reply.notice === "offline"
-                      ? "Answered from the verified records on this device."
+                      ? "You’re seeing an offline answer from Akash’s portfolio."
                       : "I used the portfolio records for this answer."}
                 </p>
               )}
-              {i === history.length - 1 && reply.projects.length > 0 && (
-                <div className="previews actions">
-                  {reply.projects.slice(0, 2).map((slug) => {
-                    const p = studies.find((s) => s.slug === slug);
-                    return (
-                      p && (
-                        <button
-                          key={slug}
-                          className="askProject"
-                          onClick={() =>
-                            act({ type: "go", id: slug, label: "" })
-                          }
-                        >
-                          <Image
-                            src={p.thumbnail}
-                            alt=""
-                            width={54}
-                            height={40}
-                            unoptimized
-                          />
-                          <span>
-                            {p.name}
-                            <small>{p.domain}</small>
-                          </span>
-                        </button>
-                      )
-                    );
-                  })}
-                </div>
-              )}
+              {i === history.length - 1 &&
+                reply.projects.some((s) => s !== place) && (
+                  <div className="previews actions">
+                    {reply.projects
+                      .filter((s) => s !== place)
+                      .slice(0, 2)
+                      .map((slug) => {
+                        const p = studies.find((s) => s.slug === slug);
+                        return (
+                          p && (
+                            <button
+                              key={slug}
+                              className="askProject"
+                              onClick={() =>
+                                act({ type: "go", id: slug, label: "" })
+                              }
+                            >
+                              <Image
+                                src={p.thumbnail}
+                                alt=""
+                                width={54}
+                                height={40}
+                                unoptimized
+                              />
+                              <span>
+                                {p.name}
+                                <small>{p.domain}</small>
+                              </span>
+                            </button>
+                          )
+                        );
+                      })}
+                  </div>
+                )}
               <div className="actions">
                 {i === history.length - 1 &&
                   reply.actions
                     .filter(
                       (a) =>
                         a.type !== "go" ||
-                        !reply.projects.slice(0, 2).includes(a.id),
+                        (a.id !== place &&
+                          !reply.projects
+                            .filter((s) => s !== place)
+                            .slice(0, 2)
+                            .includes(a.id)),
                     )
                     .map((a, k) =>
                       a.type === "resume" ? (
@@ -349,11 +447,19 @@ export default function PortfolioChat({
               </div>
               {i === history.length - 1 && reply.followUps.length > 0 && (
                 <div className="followUps" aria-label="Suggested questions">
-                  {reply.followUps.slice(0, 2).map((f) => (
-                    <button key={f} onClick={() => ask(f)}>
-                      {f}
-                    </button>
-                  ))}
+                  {reply.followUps
+                    .filter(
+                      (f) =>
+                        !history.some(
+                          (h) => h.question.toLowerCase() === f.toLowerCase(),
+                        ),
+                    )
+                    .slice(0, 2)
+                    .map((f) => (
+                      <button key={f} onClick={() => ask(f)}>
+                        {f}
+                      </button>
+                    ))}
                 </div>
               )}
             </article>

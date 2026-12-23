@@ -10,7 +10,7 @@ export default function Projects() {
     <section id="projects" className="band">
       <div className="wrap">
         <div className="sectionTop">
-          <h2>Selected projects</h2>
+          <h2>Engineering projects</h2>
           <a className="textLink" href={personal.github}>
             GitHub activity <Icon name="external" />
           </a>

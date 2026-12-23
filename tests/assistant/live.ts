@@ -19,7 +19,7 @@ type Probe = {
 // detail, not just HTTP success. No visitor conversations are replayed.
 const cases: Probe[][] = [
   [
-    { prompt: "Explain the architecture behind the course planner.", source: "project:terp", required: [/FastAPI/, /Claude/, /dashboard/i] },
+    { prompt: "Explain the architecture behind the course planner.", source: "project:terp", required: [/FastAPI/, /course schedules/i, /dashboard/i] },
     { prompt: "Which parts did he personally deliver?", source: "project:terp", required: [/Solo/, /Vercel/, /Render/] },
     { prompt: "Compare it with the broadcast studio.", source: "project:omnipitch", required: [/OmniPitch/, /TerpPlanner/, /Team project/], local: true },
     { prompt: "Enter the second one.", source: "project:omnipitch", required: [/OmniPitch/], target: "omnipitch", local: true },
@@ -33,7 +33,7 @@ const cases: Probe[][] = [
     { prompt: "Was it a solo effort or shared work?", source: "project:phishing", required: [/UMD team/, /76,346/], forbidden: /solo project/i },
   ],
   [
-    { prompt: "Describe the architecture behind the voice check-in.", source: "project:tidewell", required: [/Gemini/, /Claude/, /consent/i] },
+    { prompt: "Describe the architecture behind the voice check-in.", source: "project:tidewell", required: [/FastAPI/, /transcription/i, /notifications/i] },
     { prompt: "What outcomes were measured?", source: "project:tidewell", required: [/Clinical effectiveness has not been evaluated/i] },
   ],
 ];

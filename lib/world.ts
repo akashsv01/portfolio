@@ -122,93 +122,138 @@ export const buildings = [
   ["traffic-signs", "AI", "Traffic lab"],
   ["delightful-drips", "Systems", "Greenhouse"],
   ["poetry", "Data", "Archives"],
+  ["terrapin-events", "Systems", "Event Pavilion"],
 ].map(([slug, group, site], tile) => ({ slug, group, site, tile }));
 export const building = (slug: string) =>
   buildings.find((b) => b.slug === slug)!;
 export const tours = [
   {
-    name: "Island tour",
+    id: "explore",
+    name: "Explore Akash World",
+    description:
+      "Meet Akash, visit Project City and see how his work at Cisco shaped what he builds.",
     steps: [
       "about",
       "experience",
       "projects",
       "skills",
       "education",
+      "honors",
       "contact",
     ],
   },
   {
-    name: "AI & automation",
-    steps: ["automation", "omnipitch", "tidewell", "phishing"],
+    id: "ai",
+    name: "AI & Automation",
+    description:
+      "How do you check an AI answer? Look for clues in network logs, match replays and email.",
+    steps: ["automation", "omnipitch", "traffic-signs", "phishing"],
   },
   {
-    name: "Backend systems",
-    steps: ["experience", "healthcare", "kickoff", "movie-mania"],
+    id: "backend",
+    name: "Backend & Data Systems",
+    description:
+      "See how a waitlist handles the last seat, then explore databases, issue history and calendar exports.",
+    steps: [
+      "experience",
+      "terrapin-events",
+      "healthcare",
+      "poetry",
+      "snaptask",
+    ],
   },
   {
-    name: "Recruiter overview",
-    steps: ["recruiter", "experience", "education", "contact"],
+    id: "recruiter",
+    name: "Recruiter Express",
+    description:
+      "Review Akash’s experience, projects and education, then hear from his colleagues.",
+    steps: ["recruiter", "testimonials", "contact"],
   },
   {
-    name: "Selected engineering",
-    steps: studies.filter((p) => p.featured).map((p) => p.slug),
+    id: "software",
+    name: "Software Engineering",
+    description:
+      "See how design decisions shape a tournament simulator, voice alerts and smart irrigation.",
+    steps: ["kickoff", "tidewell", "delightful-drips"],
   },
   {
-    name: "Full-stack engineering",
-    steps: ["terp", "snaptask", "kickoff", "movie-mania"],
+    id: "full-stack",
+    name: "Full-Stack Development",
+    description:
+      "Trace a request from the screen to the server in three web apps.",
+    steps: ["terp", "biteright", "movie-mania"],
   },
 ];
 export function stopAt(tour: number, page: string) {
   const steps = tours[tour]?.steps;
   if (!steps) return -1;
   if (steps.includes(page)) return steps.indexOf(page);
-  if (project(page)) return steps.indexOf("projects");
-  if (page === "honors" || page === "certifications")
-    return steps.indexOf("education");
-  if (page === "automation") return steps.indexOf("skills");
+  if (project(page) || page === "archive" || page === "list")
+    return steps.indexOf("projects");
+  if (page === "achievements" || page === "certifications")
+    return steps.indexOf("honors");
+  if (page === "testimonials") return steps.indexOf("experience");
   return -1;
 }
 export const directions: Record<string, string> = {
   about:
-    "Start at City Hall with the question that shaped my approach to engineering.",
+    "Meet Akash S Vora, a software engineer who built tools for network teams at Cisco.",
   experience:
-    "Follow my path from data processing at S&P Global to network automation at Cisco.",
+    "At Cisco, Akash went from building a staffing tool as an intern to troubleshooting live networks.",
   projects:
-    "Step inside a building for a case study. You can continue the tour from any project.",
+    "Pick a building to explore the project inside. I’ll keep our place on the tour.",
   skills:
-    "Choose a tool to trace it to the projects and roles where I used it.",
-  automation:
-    "From network logs to football replays, explore how I connect AI output to evidence.",
+    "See how Akash used Python to automate network tasks and build web services.",
   education:
-    "Visit my graduate and undergraduate programs, then see the honors I earned.",
+    "Akash expects to finish his master’s in software engineering at Maryland in May 2027.",
+  honors:
+    "SnapTask was one of five projects Akash’s team built at DevFest DC. They finished as Top 3 finalists.",
   contact:
-    "We’ve reached the harbour. Get in touch about a 2027 role or connect on LinkedIn.",
-  recruiter: "Start with a short summary and my three selected projects.",
-  kickoff:
-    "Look for the boundary between official match data and simulated outcomes.",
+    "Akash is looking for software and AI engineering roles in 2027. You can reach him here.",
+  recruiter:
+    "Start with Akash’s Resume or scroll through his experience, projects and education.",
+  testimonials:
+    "Read what Akash’s colleagues noticed about the way he works with others.",
+  automation:
+    "At Cisco, Akash built an AI tool to help engineers find clues in network logs.",
   omnipitch:
-    "Trace the link between a line of commentary and the match events behind it.",
-  tidewell:
-    "See how voice input, transcript feedback and consent fit together.",
-  terp: "Follow a course recommendation from the dashboard to the service behind it.",
+    "Akash helped sync OmniPitch’s commentary with replays for the Microsoft Premier League Hackathon.",
+  "traffic-signs":
+    "A saved model lets the desktop app identify a sign without running training again.",
   phishing:
-    "Explore the trade-offs of analyzing email text and imagery together.",
-  healthcare: "See how one interface works across three database models.",
-  snaptask: "Follow a screenshot from capture to a proposed action.",
-  "movie-mania": "Follow a booking from film selection to seat reservation.",
+    "The Maryland team trained a model to spot phishing using both email text and brand logos.",
+  "terrapin-events":
+    "Fifty students want one seat. See how Akash’s registration service keeps the queue in order.",
+  healthcare:
+    "Compare how the team stored appointments, clinical notes and links between records.",
+  poetry:
+    "Akash added charts that show who contributes to discussions on Poetry’s GitHub issues.",
+  snaptask:
+    "AI suggests a plan from a screenshot. A separate tool formats the calendar entry.",
+  kickoff:
+    "Akash built the simulator to let fans try different outcomes while keeping official scores intact.",
+  tidewell:
+    "Akash worked on the transcript parents see and the choices they make about who gets alerts.",
+  "delightful-drips":
+    "The prototype checks soil moisture to decide when to water. The next reading closes the loop.",
+  terp: "Akash’s dashboard shows a course plan. A separate Python service checks degree requirements.",
+  biteright:
+    "Akash helped build the upload and results screens. Diners can review a list of possible ingredients.",
+  "movie-mania":
+    "When a customer picks a seat, PHP handles the request and MySQL stores the reservation.",
 };
 export const stopTitle = (id: string) =>
   project(id)?.name ??
-  (id === "education"
-    ? "Education & honors"
-    : id === "recruiter"
-      ? "Recruiter view"
+  (id === "recruiter"
+    ? "Recruiter view"
+    : id === "testimonials"
+      ? "Recommendations"
       : (locate(id)?.name ?? id));
 
 const evidence: Record<string, string[]> = {
   "Generative AI": ["omnipitch", "tidewell", "terp", "biteright", "snaptask"],
   "LLM Integration": ["terp", "tidewell", "snaptask"],
-  "Load testing": ["kickoff"],
+  "Load testing": ["kickoff", "terrapin-events"],
   Python: ["kickoff", "terp", "biteright"],
   TypeScript: ["kickoff"],
   SQL: ["healthcare", "movie-mania", "kickoff"],

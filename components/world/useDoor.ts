@@ -23,8 +23,11 @@ export function useDoor(
 ) {
   const [target, setTarget] = useState("");
   const tasks = useRef<number[]>([]);
+  const restore = useRef<(() => void) | null>(null);
   const cancel = useCallback(() => {
     if (tasks.current.length) {
+      restore.current?.();
+      restore.current = null;
       stopGuide();
       guide.alpha = 1;
       tasks.current.forEach((id) => window.clearTimeout(id));
@@ -74,7 +77,10 @@ export function useDoor(
     const delay = (f: () => void, ms: number) =>
       tasks.current.push(window.setTimeout(f, ms));
     const door = at.at;
-    const zoom = cam.getView().z;
+    const { x, y, z: zoom } = cam.getView();
+    // Unwind the approach while the interior covers the map. Browser Back,
+    // Escape and a return from a separate case study then share the same frame.
+    restore.current = () => cam.focus(x, y, zoom);
     setTarget(id);
     cam.focus(
       b?.x ?? site?.x ?? door.x,

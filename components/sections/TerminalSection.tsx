@@ -47,7 +47,7 @@ function runCommand(raw: string): string[] {
       ];
     }
     return [
-      "No résumé file configured.",
+      "No resume file configured.",
       "Add `resume.pdf` to /public and set personal.resumePath in lib/data.ts to `/resume.pdf`.",
     ];
   }

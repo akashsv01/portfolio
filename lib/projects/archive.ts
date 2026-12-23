@@ -10,25 +10,25 @@ export const archive: Project[] = [
     demo: "https://terp-planner.vercel.app",
     role: "Solo project",
     domain: "AI agents",
-    skills: ["Next.js", "FastAPI", "Claude API", "Render", "Vercel"],
-    desc: "Course recommendations for Maryland graduate engineering students, grounded in program requirements and course data.",
+    skills: ["Next.js", "FastAPI", "Tool calling", "Render", "Vercel"],
+    desc: "I built TerpPlanner to help graduate engineering students at Maryland compare course recommendations with their degree requirements.",
     problem:
-      "A course can look ideal and still fall outside a degree plan. MAGE students need to weigh requirements alongside the available classes.",
+      "A course can look ideal and still fall outside a degree plan. Students also need to know when a class is available before they can fit it into a semester.",
     decision:
-      "I gave the assistant tools to look up program and course information. FastAPI separates the agent loop from the data loaders, while a Next.js dashboard presents the resulting plan.",
+      "I gave the planning assistant separate tools for degree requirements and course schedules. The FastAPI backend coordinates those lookups, so the recommendation can draw on both sources before it reaches the Next.js dashboard.",
     contribution:
-      "I built the academic planning dashboard, connected the Claude API and deployed the frontend on Vercel and the backend on Render.",
+      "I built the planning dashboard, connected the language model to the course tools and deployed the frontend on Vercel and the backend on Render.",
     outcome:
-      "Students can ask for course recommendations and inspect them alongside their plan. Students still need to confirm requirements with their program.",
+      "Students can review suggestions alongside their plan and take specific questions to their program for confirmation.",
     flow: [
-      ["Degree sheets", "Program files supply MAGE requirements."],
+      ["Degree sheets", "The planner reads requirements for the student’s Maryland Applied Graduate Engineering program."],
       [
         "Course data",
         "Backend tools look up courses and scheduling information.",
       ],
       [
-        "Claude",
-        "An orchestrator coordinates tool calls and composes a recommendation.",
+        "Advice",
+        "The planning assistant uses the lookup results to suggest courses that fit the student’s program.",
       ],
       [
         "Plan",
@@ -38,6 +38,7 @@ export const archive: Project[] = [
   },
   {
     slug: "phishing",
+    report:"docs/Project_Report.pdf",
     name: "Multimodal phishing detection",
     repo: "Phishing-Email-Detection-Multimodal-Deep-Learning",
     revision: "a3fd6c078d6804cf0e7ab6e7a1fa89925e188379",
@@ -46,30 +47,31 @@ export const archive: Project[] = [
     role: "UMD team",
     domain: "Machine learning",
     skills: ["Python", "PyTorch", "CNNs"],
-    desc: "Combining email text and brand imagery to recognize phishing attempts.",
+    desc: "Our University of Maryland team trained a classifier to spot phishing attempts using both the words in an email and the logos it displays.",
     problem:
       "Familiar branding can make a misleading message look routine. A model that only reads text misses that visual context.",
     decision:
-      "Our team separated text and image feature extraction, then combined their representations in a PyTorch fusion model. Training notebooks and the inference script document different parts of the pipeline.",
+      "Our team used separate models to extract features from text and images. A PyTorch fusion model combined text, message metadata and available imagery to classify each message.",
     contribution:
-      "I worked on the team’s multimodal classifier. The training corpus included 76,346 emails and 72,652 brand logos.",
+      "I led integration and worked on dataset construction, PyTorch fusion and classification of HTML emails. Our training data included 76,346 emails and 72,652 brand logos.",
     outcome:
-      "Our evaluation reported 99.45% accuracy, 99.4% F1 and 0.999 ROC AUC. These are résumé-reported results on the project dataset. Performance on new traffic remains unknown.",
+      "My resume reports our team’s results on the project dataset. The classifier reached 99.45% accuracy, 99.4% F1 and 0.999 ROC AUC. Performance on new email traffic remains unknown.",
     flow: [
-      ["Inputs", "The dataset pairs email information with brand imagery."],
-      ["Features", "Separate models represent textual and visual features."],
+      ["Inputs", "The classifier reads message text and metadata, plus brand imagery when available."],
+      ["Features", "Each model turns its input into a numerical representation that captures patterns in the text or image."],
       [
         "Fusion",
-        "A PyTorch model combines the two representations for classification.",
+        "The fusion layer combines both representations so the classifier can weigh visual cues alongside the wording.",
       ],
       [
         "Evaluation",
-        "Accuracy, F1 and ROC AUC summarize the team’s dataset evaluation.",
+        "The team compared predictions with the dataset labels and reported accuracy, F1 and ROC AUC.",
       ],
     ],
   },
   {
     slug: "healthcare",
+    report:"docs/technical_report.pdf.pdf",
     name: "Polyglot healthcare platform",
     repo: "healthcare-management",
     revision: "957efa892e5cf833c32a4b64d2ca0070bd995fc8",
@@ -78,24 +80,24 @@ export const archive: Project[] = [
     role: "UMD team",
     domain: "Data systems",
     skills: ["Python", "PostgreSQL", "MongoDB", "Neo4j", "Docker"],
-    desc: "One command-line interface for patient records, clinical notes and relationships across three databases.",
+    desc: "Our team built one command-line interface for three kinds of healthcare data. A Python application routes each request to the database that fits it best.",
     problem:
-      "A scheduled appointment needs a consistent structure. Notes vary, and connections between records can span many entities. A single workflow has to handle all three.",
+      "Appointments have a predictable structure, clinical notes vary, and relationships can span many records. Each kind of data calls for a different query.",
     decision:
-      "Our Python CLI calls database-specific repositories. PostgreSQL stores structured records, MongoDB handles documents, and Neo4j supports graph queries. Docker Compose starts the services together.",
+      "PostgreSQL stores structured records, MongoDB handles documents and Neo4j supports graph queries. Each database has its own repository layer, keeping query details out of the command-line interface.",
     contribution:
-      "I helped build the containerized data platform and its unified operations as part of a University of Maryland team.",
+      "I set up Docker Compose, built the Python command-line interface and connected workflows that query more than one database.",
     outcome:
-      "A single command starts the project environment. The CLI exposes operations across all three stores. This was an academic system.",
+      "Docker Compose starts all three databases. The Python interface then lets a user combine clinical notes, appointments and relationships without switching database clients.",
     flow: [
-      ["Start", "Docker Compose provisions the different services together."],
+      ["Startup", "Docker Compose starts the database services together."],
       [
         "Request",
         "The Python CLI presents operations for records, notes and relationships.",
       ],
       [
         "Routing",
-        "Repository classes keep SQL, document queries and graph operations separate.",
+        "The requested operation determines which repository handles the query. Each repository speaks the language of its database.",
       ],
       [
         "Result",
@@ -111,26 +113,26 @@ export const archive: Project[] = [
     path: "lib/ics.ts",
     year: 2026,
     demo: "https://snaptask-cyan.vercel.app",
-    role: "Prototype",
+    role: "Prototype · Team project",
     domain: "Multimodal AI",
-    skills: ["Next.js", "TypeScript", "Gemini"],
-    desc: "Turning a saved screenshot into an action plan and a calendar file.",
+    skills: ["Next.js", "TypeScript", "Multimodal models", "iCalendar"],
+    desc: "SnapTask turns screenshots of things you meant to do later into tasks you can review and add to your calendar.",
     problem:
-      "Saving an event flyer as an image leaves its deadline stranded in the camera roll.",
+      "A screenshot saves the event flyer. It’s easy to forget the deadline when it’s buried in the camera roll.",
     decision:
-      "The analysis route uses Gemini, a structured schema and separate urgency logic. Calendar serialization runs separately so the model does not have to generate a valid calendar file.",
+      "A multimodal model extracts details into a fixed set of fields. Separate code determines urgency and writes the calendar file, so a model response never has to double as a valid calendar entry.",
     contribution:
-      "My repository contains the upload, analysis and action interfaces in two commits. The history gives little detail on how work was divided.",
+      "I built the screenshot upload, task checklist and calendar export for SnapTask. Our team finished as a Top 3 finalist at DevFest DC.",
     outcome:
-      "The prototype produces a reviewable plan and supports calendar export. Extraction accuracy was not measured.",
+      "The prototype lets people review suggested tasks before exporting an iCalendar file. Extraction accuracy wasn’t measured.",
     flow: [
-      ["Screenshot", "A local preview lets someone check the selected image."],
+      ["Preview", "A local preview shows which screenshot will go to the server."],
       [
         "Analysis",
-        "The server route requests a structured interpretation from Gemini.",
+        "The server asks a multimodal model to extract the task details from the image.",
       ],
-      ["Actions", "The interface presents suggested actions and urgency."],
-      ["Calendar", "An ICS utility formats calendar information for export."],
+      ["Tasks", "The review screen lists the suggested actions and how urgent they are."],
+      ["Calendar", "A separate formatter writes the event details to an iCalendar file for import."],
     ],
   },
   {
@@ -143,26 +145,26 @@ export const archive: Project[] = [
     role: "Course fork",
     domain: "Developer tools",
     skills: ["Python", "GitHub issues"],
-    desc: "Exploring who contributes to Poetry issues and how issues move toward resolution.",
+    desc: "Our course team analyzed GitHub issues for Poetry, a Python package manager, to see who contributed and how long different kinds of issues took to resolve.",
     problem:
       "Issue counts alone hide who participates and which labels are associated with delays.",
     decision:
-      "The course team separated data loading, analysis and visualization. Contributor, priority and resolution modules share the same application structure.",
+      "Our team used one loader for the issue history and separate analyses for participation, priority and resolution time. That let each view ask a different question of the same records.",
     contribution:
       "I added contributor analysis and visualization work to a fork of the ENPM611 course template.",
     outcome:
-      "The analysis makes patterns in contributor activity visible alongside the team’s label and priority views.",
+      "The charts let readers compare participation and resolution patterns across issue categories. A label alone can’t explain why an individual issue took longer.",
     flow: [
-      ["Load", "A common loader prepares issue data."],
+      ["Load", "A shared loader prepares the Poetry issue records for analysis."],
       [
         "Analyze",
         "Separate analyzers examine contributors, labels and priority.",
       ],
       [
-        "Coordinate",
-        "Controllers connect the selected analysis to its presentation.",
+        "Organize",
+        "A controller passes the results of each analysis to its corresponding view.",
       ],
-      ["Plot", "Visualizations summarize participation and issue patterns."],
+      ["Plot", "The label chart shows how resolution times vary across categories such as bugs, features and documentation."],
     ],
   },
   {
@@ -174,45 +176,46 @@ export const archive: Project[] = [
     year: 2025,
     role: "Hackathon fork",
     domain: "Image understanding",
-    skills: ["Next.js", "FastAPI", "Gemini"],
-    desc: "A dish photo and dietary preferences become a starting point for checking ingredients.",
+    skills: ["Next.js", "FastAPI", "Multimodal models"],
+    desc: "BiteRight pairs a photo of a dish with a diner’s dietary restrictions to suggest ingredients worth asking about.",
     problem:
-      "A menu photo may not tell a diner enough to ask the right questions about a dish.",
+      "A picture might show noodles, vegetables and an egg. It rarely tells you what went into the broth.",
     decision:
-      "The frontend pairs an image with restrictions. The Python service handles the model request and returns information to a separate results view.",
+      "The Next.js interface sends the photo and dietary restrictions to FastAPI. The backend identifies a likely dish and checks recipe text for potential conflicts.",
     contribution:
-      "I contributed image upload, dietary restriction selection and the results interface to this collaborative hackathon fork.",
+      "I worked on the photo upload, dietary restriction controls and results screen in our team’s hackathon fork.",
     outcome:
-      "The demo surfaces possible ingredients for review. It cannot verify ingredients or establish allergy safety.",
+      "The prototype suggests questions a diner could ask about a dish. It cannot verify ingredients or establish allergy safety.",
     flow: [
       ["Photo", "The upload component collects the dish image."],
       ["Preferences", "The diner selects relevant dietary restrictions."],
-      ["Analysis", "FastAPI sends the input to Gemini for interpretation."],
+      ["Analysis", "The service checks recipe text for the likely dish against the diner’s restrictions."],
       [
         "Review",
-        "A dedicated results screen presents the response for review.",
+        "The results screen lists possible ingredients for the diner to check.",
       ],
     ],
   },
   {
     slug: "movie-mania",
+    report:"MTBS_Project_Report_Final.pdf",
     name: "Movie Mania",
     repo: "Movie-Mania",
     revision: "6b51be26687d2d205ffde17772a99b6241105e2a",
     path: "BookTicket.php",
-    year: 2022,
-    role: "Early work",
+    year: 2021,
+    role: "Early work · Pair project",
     domain: "Full-stack",
     skills: ["PHP", "MySQL", "PHPMailer"],
-    desc: "A cinema booking flow from movie selection to seat reservations.",
+    desc: "A cinema booking app where moviegoers can create an account, browse films and reserve seats for a showing.",
     problem:
-      "A cinema catalogue and the state of an individual reservation change at different rates.",
+      "The same film can play at different times. A booking has to connect a customer and their seats to a specific showing.",
     decision:
-      "PHP pages separate movie browsing, registration and booking. MySQL stores records and PHPMailer handles email.",
+      "Separate PHP pages handle registration, film listings and booking. MySQL stores the records, and PHPMailer handles email.",
     contribution:
-      "My repository documents the booking and registration implementation. The upload history does not establish individual feature ownership.",
+      "I worked on registration and published the booking app that Bakshi Abhinith and I built at Vasavi College.",
     outcome:
-      "The project includes a film catalogue, account registration and seat booking. Current deployment and timing improvements are unverified.",
+      "The application carries a customer’s seat choices through to a recorded reservation in MySQL.",
     flow: [
       ["Account", "Registration collects customer details."],
       ["Catalogue", "The listing presents available films."],
@@ -222,26 +225,27 @@ export const archive: Project[] = [
   },
   {
     slug: "delightful-drips",
+    report:"Delightful_Drips_Theme_Based_Project_Report.pdf",
     name: "Delightful Drips",
     repo: "Delightful-Drips",
     revision: "8b87417d0ac5002cd3562301788576cca2494cd0",
     path: "Delightful_Drips_Theme_Based_Project_Report.pdf",
     year: 2022,
-    role: "Project report",
+    role: "Pair project · Project report",
     domain: "Embedded systems",
-    skills: ["IoT", "Soil sensing"],
-    desc: "A smart irrigation prototype that uses soil conditions to inform watering.",
+    skills: ["IoT", "ESP8266", "MQTT", "Raspberry Pi"],
+    desc: "An irrigation prototype that uses soil moisture readings to decide when a plant needs water.",
     problem:
       "A fixed watering schedule ignores the moisture already in the soil.",
     decision:
-      "The project connects soil moisture sensing to irrigation control. The physical feedback loop ties each decision to a measurement.",
+      "In our design an ESP8266 publishes soil moisture readings over MQTT. A Raspberry Pi uses the readings to control irrigation.",
     contribution:
-      "I published the project report and demonstration in this repository. The individual hardware and software responsibilities are unclear.",
+      "Bakshi Abhinith and I documented the prototype at Vasavi College. I published our report and video demonstration.",
     outcome:
-      "The repository preserves the design and video. Firmware, water savings and long-term performance could not be verified.",
+      "The report and video show the sensor setup. The available material doesn’t include firmware or establish water savings or long-term performance.",
     flow: [
-      ["Soil", "The soil is the input to the control loop."],
-      ["Sensor", "A probe measures moisture."],
+      ["Soil", "Moisture changes as the soil dries out between waterings."],
+      ["Sensor", "Probes in the pot take moisture readings near the plant."],
       [
         "Control",
         "The project design uses that measurement to decide when water is needed.",
@@ -251,27 +255,28 @@ export const archive: Project[] = [
   },
   {
     slug: "traffic-signs",
+    report:"PROJECT REPORT__TRAFFIC SIGNS CLASSIFIER.pdf",
     name: "Traffic sign classifier",
     repo: "Traffic-Signs-Classifier-Using-Neural-Networks",
     revision: "da6df072a29f32a236f673234a659f11b299c136",
     path: "gui.py",
     year: 2021,
-    role: "Early work",
+    role: "Pair project",
     domain: "Computer vision",
     skills: ["TensorFlow", "Keras", "Python", "Tkinter"],
-    desc: "A desktop interface for trying a trained traffic sign classifier on a new image.",
+    desc: "Open a photo of a road sign in a desktop app and see which sign a neural network predicts.",
     problem:
-      "A training notebook is a cumbersome place to inspect a single prediction.",
+      "Trying a single photo shouldn’t require opening a training notebook or running the whole experiment again.",
     decision:
-      "The training code uses a convolutional network. A separate Tkinter program opens an image and runs a saved model without redoing training.",
+      "A convolutional network learns from labeled images in Keras. A separate Tkinter application loads the saved model and prepares each new photo for prediction.",
     contribution:
-      "My repository contains the training notebook, Python script and desktop interface. The original team split is unverified.",
+      "Bakshi Abhinith and I built this together at Vasavi College. I published the training notebook, saved model and desktop application.",
     outcome:
-      "The interface maps a prediction to a sign label. The original accuracy and latency figures have not been reproduced.",
+      "The interface resizes each input to 30 × 30 pixels and predicts one of 43 sign classes. We evaluated the design as a classroom project.",
     flow: [
       ["Images", "Labeled road sign examples supply training data."],
       ["Training", "Keras builds and trains the classifier."],
-      ["Input", "The desktop program prepares a selected image for the model."],
+      ["Input", "The desktop program prepares a new image for the saved model."],
       ["Label", "The interface shows the predicted sign class."],
     ],
   },

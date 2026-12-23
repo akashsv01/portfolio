@@ -173,54 +173,535 @@
 .guide input::placeholder {
   color: var(--muted);
 }
-.mast.docked ~ .portfolio-chat-root .portfolio-chat-fab-btn {
-  padding: 4px;
+
+.asv .exchange {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--line);
 }
-.mast.docked ~ .portfolio-chat-root .portfolio-chat-fab-btn span {
+.asv .asked {
+  justify-self: end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 12px 12px 4px 12px;
+  background: var(--tint);
+  font-weight: 600;
+  font-size: 14px;
+}
+.asv .answer {
+  font-size: 15px;
+  line-height: 1.55;
+  display: grid;
+  gap: 8px;
+}
+.asv .answer ul {
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+}
+.asv .notice {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.asv .previews {
+  display: grid;
+  gap: 6px;
+}
+.asv .askProject {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: left;
+  color: inherit;
+  font-weight: 600;
+  font-size: 14px;
+}
+.asv .askProject img {
+  border-radius: 6px;
+}
+.asv .askProject small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+}
+.asv .askProject:hover {
+  border-color: var(--accent);
+}
+.asv .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.asv .actions a,
+.asv .actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.asv .followUps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.asv .followUps button {
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--text);
+}
+.asv .thinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.asv .thinking span {
+  width: 28px;
+  height: 8px;
+  background: radial-gradient(circle, currentColor 3px, transparent 3.5px) 0
+    50% / 9px 8px repeat-x;
+  animation: dots 1s steps(3) infinite;
+}
+@keyframes dots {
+  to {
+    background-position: 27px 50%;
+  }
+}
+.guideHeader[data-mood="thinking"] .orb {
+  animation: think 1.2s ease-in-out infinite;
+}
+@keyframes think {
+  50% {
+    transform: rotate(-12deg) translateY(-2px);
+  }
+}
+.guideHeader[data-mood="listening"] .orb {
+  filter: drop-shadow(0 0 6px #4dffd2);
+}
+
+.asv .answerSources {
+  margin: 8px 0 10px;
+  color: inherit;
+  font-size: 14px;
+}
+.asv .answerSources summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 6px 0;
+}
+.asv .answerSources :is(a, button) {
+  display: block;
+  text-align: left;
+  min-height: 32px;
+  padding: 6px 0;
+  color: inherit;
+  font-size: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.asv .answerSources :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* One companion across the island, project pages and recruiter document. */
+.asvDock {
+  --edge: clamp(16px, 2.5vw, 42px);
+  position: fixed;
+  inset: auto auto max(20px, env(safe-area-inset-bottom))
+    max(var(--edge), env(safe-area-inset-left));
+  z-index: 25;
+}
+.asvDock .portfolio-chat-fab-btn.compact {
+  position: static;
+  gap: 6px;
+  height: 52px;
+  padding: 4px 18px 4px 8px;
+  border: 1px solid #cce8ff66;
+  box-shadow:
+    0 5px 20px #04193330,
+    inset 0 1px #ffffff18;
+  background: linear-gradient(125deg, #123766, #061630 80%);
+  color: #fff;
+}
+.asvDock .compact .orb {
+  width: 40px;
+  height: 44px;
+  filter: drop-shadow(0 2px 5px #47dfff50);
+  animation: hoverBot 5s ease-in-out infinite;
+}
+.asvDock .orb path,
+.asv .orb path {
+  animation: none;
+}
+.asvDock .orb .eyes {
+  animation: botBlink 7s infinite;
+}
+.asvDock .portfolio-chat-fab-btn.compact > span {
+  display: block;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+  background: none;
+  box-shadow: none;
+}
+.asvDock .compact:hover {
+  border-color: #70e9ff;
+  transform: translateY(-2px);
+}
+.asvDock .compact:hover .orb {
+  transform: rotate(-7deg);
+}
+.asvDock .compact:focus-visible {
+  outline: 3px solid #ffe684;
+  outline-offset: 3px;
+}
+[data-theme="dark"] .asvDock .compact {
+  border-color: #5089b2;
+  box-shadow:
+    0 4px 18px #02051580,
+    inset 0 0 14px #0a95f82e;
+}
+@keyframes hoverBot {
+  50% {
+    translate: 0 -3px;
+  }
+}
+@keyframes botBlink {
+  0%,
+  93%,
+  97%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+body:has(.frozen) .asvDock .orb,
+body:has(.frozen) .asvDock .orb path {
+  animation: none;
+}
+.asv.portfolio-chat-panel {
+  inset: auto auto max(18px, env(safe-area-inset-bottom))
+    max(1.85vw, 14px, env(safe-area-inset-left));
+  height: min(624px, calc(100dvh - 108px));
+  width: min(425px, calc(100vw - 28px));
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow:
+    0 18px 65px #081b3c36,
+    0 2px 7px #03102d10;
+  transform-origin: bottom left;
+  transform: translateY(10px) scale(0.945);
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.26s var(--ease),
+    display 0.25s allow-discrete,
+    overlay 0.25s allow-discrete;
+}
+.asv.portfolio-chat-panel[open] {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .asv.portfolio-chat-panel[open] {
+    opacity: 0;
+    transform: translateY(16px) scale(0.91);
+  }
+}
+.asv.portfolio-chat-panel::backdrop {
+  background: #001a351a;
+}
+.asv .guide {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  font-size: 16px;
+}
+.asv .guideHeader {
+  padding: 10px 13px 10px 18px;
+  background: linear-gradient(125deg, var(--tint), var(--panel));
+}
+.asv .moodLabel {
+  font-size: 14px;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+.asv .guideHeader .orb,
+.asv .welcome svg {
+  flex: none;
+}
+.asv .guideLog {
+  padding: 16px 21px;
+  scroll-padding-top: 8px;
+}
+.asv .welcome h2 {
+  font-size: clamp(24px, 1.9vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  margin: 10px 0 12px;
+  text-wrap: balance;
+}
+.asv .welcome button {
+  min-height: 52px;
+  line-height: 1.38;
+}
+.asv .privacy {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+.asv .exchange p {
+  color: inherit;
+  margin: 0;
+  line-height: 1.5;
+}
+.asv .exchange {
+  border: 0;
+  margin: 0;
+  padding-block: 12px;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.asv .exchange + .exchange {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.asv .exchange :is(.answer, .asked) {
+  font-size: 16px;
+}
+.asv .exchange .answer ul {
+  list-style: disc;
+  margin-left: 4px;
+}
+.asv .exchange .answerSources {
+  margin: 0;
+  color: var(--muted);
+}
+.asv .exchange .notice {
+  color: var(--muted);
+  font-size: 14px;
+}
+.asv .actions:empty,
+.asv .followUps:empty {
   display: none;
 }
-@media (max-width: 900px) {
-  .portfolio-chat-fab-btn {
-    right: 12px;
-    bottom: 12px;
-    padding: 3px;
+.asv .actions :is(a, button),
+.asv .followUps button {
+  font-size: 14px;
+  min-height: 40px;
+  text-align: left;
+}
+.asv .actions .askProject {
+  padding: 7px 11px;
+  justify-content: flex-start;
+  flex: auto;
+}
+.asv .askProject small {
+  font-size: 13px;
+}
+.asv .followUps button:hover,
+.asv .actions :is(a, button):hover {
+  background: var(--pop);
+  color: var(--onPop);
+}
+.asv .askProject:hover small {
+  color: inherit;
+}
+.asv .guide form {
+  margin-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.asv input {
+  font-size: 16px;
+}
+body:has(.tourDialogue) .asv {
+  width: min(388px, calc(100vw - 28px));
+}
+@media (min-width: 901px) {
+  body:has(.tourDialogue) .asv {
+    bottom: calc(32px + var(--dock-height, 146px));
+    height: min(580px, 100dvh - 274px);
   }
-  .portfolio-chat-fab-btn span {
+  body:has(.world.inside) .asvDock .compact > span,
+  body:has(.world.touring) .asvDock .compact > span,
+  body:not(:has(.world)) .asvDock .compact > span {
     display: none;
   }
-  .portfolio-chat-fab-btn .orb {
-    width: 40px;
-    height: 40px;
-  }
-  body:has(.mast.docked) .portfolio-chat-fab-btn {
-    right: 0;
-    border-radius: 14px 0 0 14px;
-    padding: 2px;
-  }
-  body:has(#contact :focus, .more[aria-expanded="true"])
-    .portfolio-chat-fab-btn {
-    visibility: hidden;
-  }
-  .portfolio-chat-panel {
-    right: 4vw;
-    bottom: 3dvh;
-  }
-  .guideLog {
-    padding: 18px;
+  body:has(.world.inside, .world.touring) .asvDock .compact,
+  body:not(:has(.world)) .asvDock .compact {
+    padding-inline: 5px;
   }
 }
-@media (min-width: 1000px) {
-  body:has(.mast:not(.docked)) .portfolio-chat-panel {
-    right: auto;
-    left: 5vw;
-    bottom: 10vh;
+@media (max-width: 900px) {
+  .asvDock {
+    --edge: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .asvDock .portfolio-chat-fab-btn.compact {
+    padding: 2px 4px;
+    height: 48px;
+  }
+  .asvDock .portfolio-chat-fab-btn.compact > span {
+    display: none;
+  }
+  body:has(.tourDialogue) .asvDock {
+    bottom: calc(var(--dock-height, 190px) + 8px);
+  }
+  .asv.portfolio-chat-panel,
+  body:has(.tourDialogue) .asv {
+    width: min(448px, 100%);
+    inset: auto auto 0 0;
+    max-width: 100%;
+    height: min(640px, 83dvh);
+    max-height: calc(100dvh - 12px);
+    border-radius: 22px 22px 0 0;
+    transform-origin: bottom center;
+  }
+  .asv .guideLog {
+    padding: 12px 17px;
+  }
+  .asv .guideHeader {
+    padding: 6px 8px 6px 14px;
   }
 }
-@media (max-width: 700px) {
-  body:has(.mast:not(.docked)) .portfolio-chat-panel {
-    height: 48svh;
-    min-height: 270px;
-    top: 3svh;
-    bottom: auto;
+@media (prefers-reduced-motion: reduce) {
+  .asvDock .orb,
+  .asvDock .orb .eyes,
+  .asv .orb,
+  .asv .thinking span {
+    animation: none !important;
+  }
+  .asv.portfolio-chat-panel {
+    transition: none;
+  }
+}
+@media print {
+  .asvDock,
+  .asv {
+    display: none;
+  }
+}
+/* Desktop reading margins and compact, in-flow touch controls. */
+body:has(.world.inside, .listOverlay) .asvDock,
+body:not(:has(.world)) .asvDock {
+  --edge: clamp(5px, calc(4.7vw - 58px), 24px);
+}
+body:has(.listOverlay) .asvDock .compact {
+  padding-inline: 5px;
+}
+body:has(.listOverlay) .asvDock .compact > span {
+  display: none;
+}
+.asvSlot:empty {
+  display: none;
+}
+.asvSlot {
+  display: flex;
+  align-items: center;
+  flex: none;
+  pointer-events: auto;
+}
+body .asvSlot .portfolio-chat-fab-btn.compact {
+  position: static;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  border: 0;
+  box-shadow: none;
+  width: 36px;
+  height: 42px;
+  min-width: 34px;
+  min-height: 40px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+body .asvSlot .portfolio-chat-fab-btn.compact > span {
+  display: none;
+}
+body .asvSlot .portfolio-chat-fab-btn.compact .orb {
+  width: 31px;
+  height: 36px;
+  animation: none;
+  filter: drop-shadow(0 1px 3px #256cb93d);
+}
+body .asvSlot .orb path {
+  animation: none;
+}
+body .asvSlot .orb .eyes {
+  animation: botBlink 7s infinite;
+}
+@media (max-width: 1150px) {
+  body .asvDock .portfolio-chat-fab-btn.compact {
+    height: 44px;
+    width: auto;
+    min-width: 44px;
+    padding: 3px 7px;
+  }
+  body .asvDock .portfolio-chat-fab-btn.compact > span {
+    display: none;
+  }
+  body .asvDock .portfolio-chat-fab-btn.compact .orb {
+    width: 31px;
+    height: 38px;
+  }
+}
+@media print {
+  .asvSlot {
+    display: none;
+  }
+}
+
+/* Keep the itinerary visible underneath a modal conversation. A keyboard
+   or short landscape viewport still gets a usable conversation area. */
+@media (max-width: 900px) and (min-height: 520px) {
+  body:has(.tourDialogue) .asv.portfolio-chat-panel {
+    --clearance: min(var(--guide-clearance, 192px), 43dvh);
+    bottom: var(--clearance);
+    height: min(610px, 100dvh - var(--clearance) - 14px);
+    border-radius: 20px;
+  }
+}
+@media (min-width: 901px) and (min-height: 540px) {
+  body:has(.tourDialogue) .asv.portfolio-chat-panel {
+    --clearance: min(var(--guide-clearance, 156px), 41dvh);
+    bottom: var(--clearance);
+    height: min(580px, 100dvh - var(--clearance) - 86px);
+  }
+}
+@media (min-width: 1130px) {
+  body:has(.asv[open]) {
+    --reader-inset: min(32vw, 455px);
+  }
+  body:has(.asv[open]) .asv.portfolio-chat-panel {
+    width: calc(var(--reader-inset) - max(2vw, 20px) - 12px);
+  }
+  body:has(.asv[open]) :is(.project-story, .world.v2 .interior.destination, .world.v2 .recruiterSurface, main.profileReader) {
+    padding-inline-start: var(--reader-inset);
+  }
+  body:has(.asv[open]) .project-edition {
+    --project-gutter: clamp(24px, 3.1vw, 68px);
   }
 }

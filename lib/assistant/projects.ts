@@ -1,6 +1,5 @@
 import type { Study } from "../studies";
-import { matchesSkill } from "../world";
-import { DB_TERMS } from "./corpus";
+import { DB_TERMS, usesSkill } from "./corpus";
 import { norm, words, type Facet } from "./context";
 
 export const list = (xs: string[]) =>
@@ -10,21 +9,42 @@ export const list = (xs: string[]) =>
 export function describe(s: string) {
   return s.replace(/\bI also\b/g, "He also").replace(/\bI\b/g, "Akash")
     .replace(/\bMy\b/g, "Akash’s").replace(/\bmy\b/g, "his")
-    .replace(/\bOur team\b/g, "The team").replace(/\bOur\b/g, "The team’s")
+    .replace(/\bOur team\b/g, "The team").replace(/\bOur\b/g, "The team’s").replace(/\bour team\b/g, "the team").replace(/\bour\b/g, "the team’s")
+    .replace(/\bWe\b/g, "The team").replace(/\bwe\b/g, "the team")
     .trim();
 }
 
-const description = (p: Study) => describe(p.desc.replace(/^[^?]+\?\s+/, ""));
+// A short introduction keeps the technical decisions and the individual
+// contribution for their own follow-ups. These describe the same public cases.
+const introductions: Record<string, string> = {
+  "terrapin-events": "students register for Maryland campus events. When the last seat goes, new requests join a first-in, first-out waitlist.",
+  kickoff: "fans can check World Cup scores, try different tournament outcomes and talk through the odds in fan rooms.",
+  omnipitch: "fans can pause a football replay, listen to English or Spanish commentary and check the simulated events behind an explanation.",
+  tidewell: "new parents can record a voice check-in, review the transcript and decide who can receive an alert.",
+  terp: "Maryland engineering students can check course suggestions against the requirements of their graduate program.",
+  phishing: "a PyTorch model checks email text and brand imagery together for signs of phishing.",
+  healthcare: "one command-line interface lets users work with patient records, clinical notes and relationships across three databases.",
+  snaptask: "someone with a screenshot of an event can turn it into a plan, review the details and export a calendar entry.",
+  poetry: "the charts show who contributes to Poetry issues and which labels go with longer resolution times.",
+  biteright: "diners can check possible ingredients against dietary restrictions using a dish photo. They still need to confirm ingredients themselves.",
+  "movie-mania": "moviegoers can browse films, register and reserve seats.",
+  "delightful-drips": "a soil moisture sensor guides when an irrigation prototype waters plants.",
+  "traffic-signs": "a desktop app uses a trained TensorFlow model to identify a traffic sign in an image.",
+};
+function description(p: Study) {
+  return introductions[p.slug] ? "In " + p.name + " (" + p.role + "), " + introductions[p.slug]
+    : p.name + " (" + p.role + "). " + describe(p.desc);
+}
 const databases = (p: Study) => p.skills.filter((s) => DB_TERMS.includes(s));
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/);
-const generic = new Set("akash about explain describe project projects would which where there their please could what under these those does other using compare details".split(" "));
+const generic = new Set("akash about explain describe project projects would which where there their please could what under these those does other using compare details software application worked system built overview summary team".split(" "));
 
 /** Match focused questions such as consent or simulation against the requested project only. */
 function detail(p: Study, question: string) {
   const aliases = new Set(words(p.name + " " + p.slug + " " + p.repo));
   const terms = words(question).map((w) => w.replace(/\.$/, "")).filter((w) => w.length >= 5 && !aliases.has(w) && !generic.has(w));
   if (!terms.length) return "";
-  const candidates = [p.decision, p.contribution, p.problem, ...p.flow.map(([, text]) => text)];
+  const candidates = [p.decision, ...p.flow.map(([, text]) => text), p.contribution, p.problem];
   // Preserve qualifiers when a result or limitation matches.
   const hits = [...candidates.flatMap(sentences), p.outcome].map((text) => ({
     text, score: terms.filter((t) => norm(text).includes(t.slice(0, Math.max(5, t.length - 3)))).length,
@@ -34,46 +54,75 @@ function detail(p: Study, question: string) {
 
 export function projectFacet(p: Study, f: Facet[], question: string): string {
   const parts: string[] = [];
+  const q = norm(question);
   const dbs = databases(p);
+  if (p.slug === "terrapin-events" && !f.includes("results") &&
+      /\b(race|50|concurren(?:t|cy)|how many|overbook\w*|stress test\w*|tested|testing|tests?)\b/.test(q)) {
+    if (!f.length) return p.outcome;
+    parts.push(p.outcome);
+  }
+  if(p.privateRepo && /\b(?:code behind|access to the code|can i see the code)\b/.test(q)) return "The team’s repository is private. "+describe(p.decision);
   if (f.includes("database")) {
     const storage = [p.decision, ...p.flow.map(([, text]) => text)].flatMap(sentences)
       .find((s) => /\b(stores?|holds|handles documents|supports graph queries)\b/i.test(s));
-    parts.push(dbs.length ? p.name + " uses " + list(dbs) + "." + (storage ? " " + storage : "")
-      : "The verified notes for " + p.name + " don’t name a database.");
+    parts.push(dbs.length ? p.name + " uses " + list(dbs) + "." + (storage && !f.includes("why") && !f.includes("architecture") ? " " + describe(storage) : "")
+      : "The project notes for " + p.name + " don’t name a database.");
   }
-  if (f.includes("stack")) parts.push(p.name + " uses " + list(p.skills) + ".");
-  if (f.includes("why")) parts.push(describe(p.problem));
+  if (f.includes("stack") && !f.includes("database")) parts.push(p.name + " uses " + list(p.skills) + ".");
+  if (f.includes("problem") || f.includes("why")) parts.push(describe(p.problem));
   if (f.includes("architecture") || f.includes("why")) {
-    parts.push(describe(p.decision));
-    if (f.includes("architecture") && !f.includes("why")) parts.push(p.flow.map(([step, text]) => "• " + step + " — " + describe(text)).join("\n"));
+    const detailed = /\b(walk me through|step by step|in detail|deep dive|break down|each step)\b/.test(q);
+    const specific = detail(p, question);
+    parts.push(specific && !detailed && !f.includes("why") && !/\b(architecture|design|flow|pipeline)\b/.test(q)
+      ? specific : describe(p.decision));
+    if (detailed) parts.push(p.flow.map(([step, text]) => "• " + step + " — " + describe(text)).join("\n"));
   }
-  if (f.includes("contribution")) parts.push(p.role + ". " + describe(p.contribution));
+  if (f.includes("contribution")) parts.push(p.name + " (" + p.role + ")\n" + describe(p.contribution));
   if (f.includes("results")) parts.push(describe(p.outcome));
-  if (f.includes("demo")) parts.push("Repository — " + p.url + (p.demo ? "\nLive demo — " + p.demo : "\nThere is no verified live demo for this project."));
+  if (f.includes("usage")) parts.push(description(p));
+  if (f.includes("demo")) {
+    const source = /\b(repo|repository|github|source|codebase|report)\b/.test(q);
+    const demo = /\b(demo|live|try)\b/.test(q);
+    if (source || !demo) parts.push(p.privateRepo ? "The team’s repository is private. I can walk you through the architecture or the recorded concurrency test." : p.name + " on GitHub — " + p.url);
+    if (demo || !source) parts.push(p.demo ? "Live demo — " + p.demo : "I don’t have a verified demo link for " + p.name + ".");
+  }
   if (f.includes("when")) parts.push(p.name + " is from " + p.year + " (" + p.role.toLowerCase() + ").");
   if (!parts.length) {
     const extra = detail(p, question);
-    if (extra) return p.name + " — " + p.role + ". " + extra;
-    parts.push(p.name + " — " + p.role + ", " + p.year + ". " + description(p) + "\n\nThe stack includes " + list(p.skills) + ".");
+    if (extra) return p.name + " (" + p.role + ")\n" + extra;
+    parts.push(description(p));
   }
   return [...new Set(parts)].join("\n\n");
 }
 
 export function compareProjects(a: Study, b: Study, f: Facet[]) {
   const shared = a.skills.filter((s) => b.skills.includes(s));
-  const points = f.filter((x) => x !== "problem");
+  const points = f.filter((x) => x !== "problem" && x !== "usage");
+  if (!points.length && [a.slug, b.slug].includes("omnipitch") && [a.slug, b.slug].includes("kickoff")) {
+    const football = {
+      omnipitch: "OmniPitch (Team project) looks back at a play. The replay clock keeps commentary tied to simulated match events so viewers can check the explanation.",
+      kickoff: "KickOff26 (Solo project) looks ahead. It uses Elo ratings and Monte Carlo trials to show possible paths through the World Cup bracket.",
+    };
+    return a.slug === "omnipitch" ? football.omnipitch + "\n\n" + football.kickoff : football.kickoff + "\n\n" + football.omnipitch;
+  }
   const line = (p: Study) => {
-    const body = points.length ? projectFacet(p, points, "") : description(p) + " It uses " + list(p.skills) + ".";
-    return "• " + p.name + (points.includes("contribution") ? " — " : " (" + p.role + ") — ") + body.replace(/\n+/g, " ");
+    if (points.length) {
+      const body = projectFacet(p, points, "");
+      return body.includes(p.name) ? body : p.name + " (" + p.role + ")\n" + body;
+    }
+    const dbs = databases(p);
+    return description(p) + (dbs.length ? " It uses " + list(dbs) + "." : "");
   };
-  return [line(a), line(b), ...(!points.length && shared.length ? ["• Shared technologies include " + list(shared) + "."] : [])].join("\n");
+  return [line(a), line(b), ...(!points.length && shared.length ? ["Shared technologies include " + list(shared) + "."] : [])].join("\n\n");
 }
 
 // Editorial order reflects direct evidence of the requested work in the case studies.
 // Deliberately omit projects with no evidence for a criterion.
 const criteria: [RegExp, string, string[]][] = [
-  [/\b(back[- ]?end|server|apis?|systems engineering|distributed)\b/, "backend engineering", ["kickoff", "healthcare", "terp", "tidewell", "movie-mania", "biteright"]],
-  [/\b(database|databases|data (?:engineering|modeling|systems|projects?)|storage|sql)\b/, "database design", ["healthcare", "kickoff", "movie-mania"]],
+  [/\b(concurrency|transactions?|waitlist|locking|concurrent)\b/, "concurrency", ["terrapin-events"]],
+  [/\b(system[s]? design|software architecture)\b/, "system design", ["kickoff", "terrapin-events", "healthcare", "omnipitch", "tidewell", "terp"]],
+  [/\b(back[- ]?end|server|apis?|systems engineering|distributed)\b/, "backend engineering", ["kickoff", "terrapin-events", "healthcare", "terp", "tidewell", "movie-mania", "biteright"]],
+  [/\b(database|databases|data (?:engineering|modeling|systems|projects?)|storage|sql)\b/, "database design", ["healthcare", "terrapin-events", "kickoff", "movie-mania"]],
   [/\b(cloud|deployment|deploying|infrastructure|devops)\b/, "cloud delivery", ["terp", "kickoff", "omnipitch"]],
   [/\b(full[- ]?stack|solo|end[- ]to[- ]end|ownership)\b/, "end-to-end ownership", ["kickoff", "terp"]],
   [/\b(front[- ]?end|interaction|ux|interface|ui)\b/, "interface work", ["omnipitch", "tidewell", "terp", "kickoff", "biteright"]],
@@ -90,7 +139,7 @@ export function criterion(q: string, skill?: string): { label: string; order: st
 }
 
 export function rankProjects(ps: Study[], topic: NonNullable<ReturnType<typeof criterion>>) {
-  if (!topic.order.length) return ps.filter((p) => matchesSkill(p, topic.label));
+  if (!topic.order.length) return ps.filter((p) => usesSkill(p, topic.label));
   return ps.filter((p) => topic.order.includes(p.slug)).sort((a, b) => topic.order.indexOf(a.slug) - topic.order.indexOf(b.slug));
 }
 
@@ -98,10 +147,12 @@ export function recommendation(p: Study, label: string, other?: Study) {
   const evidence = label === "cloud delivery" || label === "interface work" || label === "end-to-end ownership"
     ? describe(p.contribution) : describe(p.decision);
   const ownership = p.role.toLowerCase();
-  const alternative = other ? "\n\n" + other.name + " (" + other.role.toLowerCase() + ") — " + describe(other.contribution) : "";
+  const alternative = other ? "\n\n" + (other.slug === "omnipitch"
+    ? "OmniPitch shows a different skill. His work there centered on replay controls and commentary timing."
+    : other.name + " (" + other.role.toLowerCase() + ")\n" + describe(other.contribution)) : "";
   const lead = "For " + label + ", start with " + p.name + " (" + ownership + "). ";
   if (p.slug === "kickoff" && /backend|real-time/.test(label))
-    return lead + "Akash designed and load-tested the REST APIs. FastAPI reads tournament data from PostgreSQL, and a separate WebSocket gateway handles chat. His résumé reports an average under 300 ms across 1,000+ requests with 100+ concurrent users in a load test." + alternative;
+    return lead + "Akash designed and load-tested the REST APIs. FastAPI reads tournament data from PostgreSQL, and a shared WebSocket gateway handles chat and match updates. His resume reports an average under 300 ms across 1,000+ requests with 100+ concurrent users in a load test." + alternative;
   if (p.slug === "omnipitch" && label === "AI engineering")
     return lead + "Viewers can trace commentary to the simulated events behind it. " + describe(p.contribution) + alternative;
   return lead + evidence + alternative;

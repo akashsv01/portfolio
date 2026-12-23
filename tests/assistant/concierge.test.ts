@@ -254,11 +254,11 @@ test("deterministic | verified technologies, education, awards and credentials",
 test("deterministic | limitations remain attached to claims", () => {
   assert.match(
     respond("How fast was KickOff26?").answer,
-    /load test.*under 300 ms.*1,000\+.*100\+.*résumé/,
+    /load test.*under 300 ms.*1,000\+.*100\+.*resume/,
   );
   assert.match(
     respond("How accurate was phishing detection?").answer,
-    /99.45%.*project dataset.*unknown/,
+    /project dataset.*99\.45%.*unknown/,
   );
   assert.match(
     respond("What were TideWell’s results?").answer,
@@ -266,7 +266,7 @@ test("deterministic | limitations remain attached to claims", () => {
   );
   assert.match(
     respond("Did he build the traffic sign classifier alone?").answer,
-    /team split is unverified/,
+    /Pair project[\s\S]+Bakshi Abhinith/,
   );
   assert.match(
     respond("What did he contribute to BiteRight?").answer,

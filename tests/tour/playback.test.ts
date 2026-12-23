@@ -5,7 +5,7 @@ import { entrance } from "../../components/world/tour/journey";
 import { decode, fresh, key } from "../../components/world/tour/progress";
 import { guide, placeGuide, stepGuide, type SceneId } from "../../components/world/engine/walker";
 import { buildCity } from "../../lib/projectCity";
-import { tours } from "../../lib/world";
+import { buildings, directions, stopTitle, tours } from "../../lib/world";
 
 const city = buildCity();
 
@@ -239,7 +239,7 @@ test("reduced motion, missing storage and invalid commands are safe", () => {
 });
 
 test("v2 is migrated once, unknown versions and invalid indices are discarded", () => {
-  for (const raw of [null, "{", "null", "[]", '{"version":4}', '{"version":3,"bookmark":{}}'])
+  for (const raw of [null, "{", "null", "[]", '{"version":5}', '{"version":3,"bookmark":{}}'])
     assert.deepEqual(decode(raw), fresh);
   for (const stop of [-1, 0.25, 999, "1", null])
     assert.deepEqual(decode(JSON.stringify({ tour: 0, stop, status: "exploring" }), true), fresh);
@@ -250,6 +250,111 @@ test("v2 is migrated once, unknown versions and invalid indices are discarded", 
   f.reload();
   assert.equal(f.state().status, "paused");
   assert.equal(f.state().stop, 1);
-  assert.equal(JSON.parse(f.store.get(key)!).version, 3);
+  assert.equal(JSON.parse(f.store.get(key)!).version, 4);
+  f.done();
+});
+
+test("the six menu entries keep their action indices and cover every project once", () => {
+  assert.deepEqual(tours.map((t) => t.name), [
+    "Explore Akash World", "AI & Automation", "Backend & Data Systems",
+    "Recruiter Express", "Software Engineering", "Full-Stack Development",
+  ]);
+  assert.deepEqual(tours[0].steps, ["about", "experience", "projects", "skills", "education", "honors", "contact"]);
+  assert.deepEqual(tours[1].steps.slice(0, 2), ["automation", "omnipitch"]);
+  assert.equal(tours[3].steps[0], "recruiter");
+  const slugs = buildings.map((b) => b.slug);
+  assert.equal(slugs.length, 13);
+  assert.deepEqual(tours.flatMap((t) => t.steps).filter((s) => slugs.includes(s)).sort(), slugs.sort());
+  assert.equal(new Set(tours.map((t) => t.id)).size, tours.length);
+  for (const route of tours) {
+    assert.equal(new Set(route.steps).size, route.steps.length);
+    assert.ok(route.description && !route.description.includes("→"));
+    for (const id of route.steps) {
+      assert.ok(directions[id], id);
+      assert.notEqual(stopTitle(id), id);
+    }
+  }
+});
+
+test("old indices and display names migrate by destination, never by the new position", () => {
+  const v2 = (tour: number, stop: number) =>
+    decode(JSON.stringify({ tour, stop, status: "exploring" }), true).state;
+  assert.equal(v2(0, 5).stop, 6); // Contact moved past Achievements.
+  assert.equal(v2(3, 3).stop, 2);
+  assert.equal(v2(5, 3).stop, 2);
+  for (const [tour, stop] of [[0, 6], [1, 2], [2, 2], [3, 1], [4, 2], [5, 1]])
+    assert.deepEqual(v2(tour, stop), fresh.state);
+
+  const f = fixture();
+  f.store.delete(key);
+  f.store.set("asv-tour-v3", JSON.stringify({
+    version: 3,
+    completed: ["Island tour", "AI & automation", "Unknown"],
+    bookmark: { route: "Recruiter overview", destination: "contact", status: "exploring" },
+  }));
+  f.visit("contact");
+  f.reload();
+  assert.deepEqual(f.state(), { tour: 3, stop: 2, status: "exploring", resume: "exploring" });
+  assert.deepEqual(f.snapshot().completed, [0, 1]);
+  const saved = JSON.parse(f.store.get(key)!);
+  assert.deepEqual(saved.completed, ["explore", "ai"]);
+  assert.equal(saved.bookmark.route, "recruiter");
+  assert.equal(saved.bookmark.destination, "contact");
+  f.actions.exit();
+  f.reload();
+  assert.equal(f.state().status, "inactive");
+  f.done();
+});
+
+test("retired bookmarks leave replay history intact without opening another building", () => {
+  for (const [version, route] of [[3, "AI & automation"], [4, "ai"]]) {
+    const saved = decode(JSON.stringify({
+      version, completed: [route],
+      bookmark: { route, destination: "tidewell", status: "paused", resume: "exploring" },
+    }));
+    assert.deepEqual(saved, { state: fresh.state, completed: [1] });
+  }
+});
+
+test("starting from the assistant waits for dismissal and restores the OmniPitch deep link", () => {
+  const f = fixture();
+  f.dialog(true);
+  f.actions.start(1);
+  f.advance(5);
+  assert.equal(f.state().status, "paused");
+  assert.deepEqual(f.entered, []);
+  f.dialog(false);
+  f.advance(5);
+  f.actions.next();
+  f.advance(5);
+  assert.deepEqual(f.entered, ["automation", "omnipitch"]);
+  f.location.hash = "";
+  f.location.search = "?place=omnipitch";
+  f.reload();
+  assert.deepEqual(f.state(), { tour: 1, stop: 1, status: "exploring", resume: "exploring" });
+  f.done();
+});
+
+test("recruiter, previous, jump and achievement aliases survive the right refresh", () => {
+  const f = fixture();
+  f.reduced();
+  f.actions.start(3);
+  assert.equal(f.location.hash, "#recruiter");
+  f.reload();
+  assert.equal(f.state().status, "exploring");
+  f.actions.next();
+  assert.equal(f.location.hash, "#testimonials");
+  f.actions.prev();
+  assert.equal(f.location.hash, "#recruiter");
+  f.actions.start(0);
+  f.actions.goto(5);
+  for (const page of ["honors", "achievements", "certifications"]) {
+    f.visit(page);
+    f.reload();
+    assert.equal(f.state().status, "exploring");
+    assert.equal(f.state().stop, 5);
+  }
+  f.visit("education");
+  assert.equal(f.state().status, "inactive");
   f.done();
 });

@@ -4,7 +4,8 @@ export { skillsNetworkGroups, skillCategories } from "./skills";
 export const personal = {
   name: "Akash S Vora",
   title: "Software Engineer",
-  tagline: "Software engineer focused on AI and backend systems.",
+  tagline: "Software engineer working across web applications, backend systems and AI.",
+  intro: "I build software that helps people plan courses, troubleshoot networks and understand live data.",
   subTagline:
     "M.S. Software Engineering at the University of Maryland · May 2027 expected",
   status:

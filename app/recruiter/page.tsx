@@ -1,77 +1,34 @@
 import Link from "next/link";
-import About from "@/components/sections/About";
-import CareerTimeline from "@/components/sections/CareerTimeline";
-import Skills from "@/components/sections/Skills";
-import Certifications from "@/components/sections/Certifications";
-import Testimonials from "@/components/sections/Testimonials";
-import HonorsAwards from "@/components/sections/HonorsAwards";
-import Contact from "@/components/sections/Contact";
+import { ArrowLeft } from "lucide-react";
+import { ChatSlot } from "@/components/chat/ChatLauncher";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import { personal, projects, skillsNetworkGroups } from "@/lib/data";
-import "../world.css";
+import Recruiter from "@/components/world/Recruiter";
+import { personal } from "@/lib/data";
+import "../professional.css";
+
 export const metadata = {
-  title: "Recruiter view · Akash S Vora",
+  title: `Recruiter view · ${personal.name}`,
+  description: `${personal.name} · ${personal.title}. ${personal.subTagline}. ${personal.status}`,
   alternates: { canonical: "/recruiter" },
 };
-export default function Resume() {
+
+export default function RecruiterPage() {
   return (
-    <main className="reader wrap">
-      <header>
-        <Link href="/#home">← Akash World</Link>
-        <a href={personal.resumePath}>Résumé ↗</a>
-        <ThemeToggle />
-      </header>
-      <div className="readerIntro">
-        <h1>{personal.name}</h1>
-        <p>
-          {personal.tagline} {personal.status}
-        </p>
-      </div>
-      <nav aria-label="Portfolio sections">
-        {[
-          "about",
-          "experience",
-          "projects",
-          "skills",
-          "education",
-          "honors",
-          "certifications",
-          "contact",
-        ].map((s) => (
-          <a key={s} href={"#" + s}>
-            {s}
-          </a>
-        ))}
-      </nav>
-      <About />
-      <CareerTimeline />
-      <section className="wrap" id="projects">
-        <h2>Projects</h2>
-        <div className="results">
-          {projects.map((p) => (
-            <a key={p.slug} href={"/projects/" + p.slug}>
-              <span>
-                {p.name}
-                <small>{p.desc}</small>
-              </span>
-              ↗
-            </a>
-          ))}
+    <>
+      <header className="profileMast">
+        <div>
+          <span className="profileMark" aria-hidden="true">ASV<span>.</span></span>
+          <span>Recruiter view</span>
+          <Link href="/#home" prefetch={false}>
+            <ArrowLeft aria-hidden="true" size={17} />
+            Back to island
+          </Link>
+          <ChatSlot/><ThemeToggle />
         </div>
-      </section>
-      <Skills />
-      <noscript>
-        {skillsNetworkGroups.map((g) => (
-          <p key={g.id}>
-            {g.label} · {g.items.join(", ")}
-          </p>
-        ))}
-      </noscript>
-      <CareerTimeline academic />
-      <HonorsAwards />
-      <Certifications />
-      <Testimonials />
-      <Contact />
-    </main>
+      </header>
+      <main>
+        <Recruiter />
+      </main>
+    </>
   );
 }

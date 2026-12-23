@@ -47,14 +47,14 @@ export default function HonorsAwards() {
   return (
     <section className="wrap split" id="honors">
       <div>
-        <h2>
-          Honors &<br /> hackathons
-        </h2>
+        <h2>Awards &amp; honors</h2>
       </div>
       <div>
-        {honors.map((h) => (
-          <Award key={h.id} honor={h} />
-        ))}
+        {honors
+          .filter((h) => !h.projectSlug)
+          .map((h) => (
+            <Award key={h.id} honor={h} />
+          ))}
       </div>
     </section>
   );

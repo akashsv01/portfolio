@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { studies } from "@/lib/studies";
-import Icon from "@/components/ui/Icon";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { StoryLink } from "@/components/world/ProjectNavigation";
 import ProjectStory from "@/components/world/ProjectStory";
+import { ChatSlot } from "@/components/chat/ChatLauncher";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import Image from "next/image";
+import "@/app/project-edition.css";
+
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => studies.map(({ slug }) => ({ slug }));
@@ -30,30 +33,32 @@ export async function generateMetadata(props: Props) {
 }
 export default async function CaseStudy(props: Props) {
   const p = await find(props);
-  const next = studies[(studies.indexOf(p) + 1) % studies.length];
+  const index = studies.indexOf(p);
+  const previous = studies[(index + studies.length - 1) % studies.length];
+  const next = studies[(index + 1) % studies.length];
+
   return (
-    <main className="wrap case">
-      <nav className="sectionTop">
-        <Link href={"/#" + p.slug} className="textLink">
-          <span className="reverse">
-            <Icon name="arrow" />
-          </span>
-          Back to Akash World
-        </Link>
-        <ThemeToggle />
+    <main className="project-story project-edition" data-location={p.slug}>
+      <nav className="project-bar" aria-label="Case study navigation">
+        <StoryLink slug={p.slug} />
+        <div className="project-crumb">
+          <Link href="/">Akash World</Link>
+          <ChevronRight size={14} aria-hidden="true" />
+          <Link href="/#projects" aria-label="Back to Project City">Project City</Link>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span aria-current="page">{p.name}</span>
+        </div>
+        <div className="project-pager">
+          <StoryLink slug={previous.slug} label={"Previous project, " + previous.name}>
+            <ChevronLeft size={19} aria-hidden="true" />
+          </StoryLink>
+          <StoryLink slug={next.slug} label={"Next project, " + next.name}>
+            <ChevronRight size={19} aria-hidden="true" />
+          </StoryLink>
+          <ChatSlot/><ThemeToggle />
+        </div>
       </nav>
-      <ProjectStory p={p} />
-      <Link className="sectionTop nextCase" href={"/projects/" + next.slug}>
-        <span>Next project</span>
-        <strong>{next.name} ↗</strong>
-        <Image
-          src={next.thumbnail}
-          alt=""
-          width={108}
-          height={72}
-          unoptimized
-        />
-      </Link>
+      <ProjectStory key={p.slug} p={p} />
     </main>
   );
 }

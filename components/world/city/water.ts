@@ -10,44 +10,46 @@ function trace(c: Path2D, points: number[][], rise = 0) {
 export function openWater() {
   const mask = new Path2D();
   mask.rect(-1500, -1500, CITY_W + 3000, CITY_H + 3000);
-  trace(mask, shore, 49);
-  // Exclude the pier decks & bridge too. The bay is visible under its arch.
-  return { mask };
+  // Clip separately so overlapping contours cannot punch holes through land.
+  trace(mask, shore);
+  const cliffs=new Path2D();
+  cliffs.rect(-1500,-1500,CITY_W+3000,CITY_H+3000);
+  trace(cliffs,shore,49);
+  const docks=new Path2D();
+  docks.rect(-1500,-1500,CITY_W+3000,CITY_H+3000);
+  trace(docks,[[1160,1070],[1310,1050],[1460,1150],[1460,1185],[1325,1240],[1150,1180]]);
+  trace(docks,[[1890,960],[1990,916],[2155,1014],[2155,1080],[2065,1110],[1880,1010]]);
+  return {mask,cliffs,docks};
 }
 export function tide(
   c: Ctx,
   t: number,
   night: boolean,
   lite: boolean,
-  { mask }: ReturnType<typeof openWater>,
+  {mask,cliffs,docks}: ReturnType<typeof openWater>,
 ) {
   c.save();
   c.clip(mask, "evenodd");
+  c.clip(cliffs,"evenodd");
+  c.clip(docks,"evenodd");
   const noDock = (x: number, y: number) =>
     !((x > 1100 && x < 1590 && y < 1290) || (x > 1850 && x < 2270 && y < 1190));
   c.lineCap = "round";
-  // Short wind waves and longer swells move at different speeds and angles.
-  for (let i = 0; i < (lite ? 380 : 910); i++) {
-    const a = i * 37,
-      b = i * 1.14,
-      h = ((a * 13) % 1890) - 180;
-    const x = ((i * 953 + t * (6 + 4 * cos(a))) % 2900) - 240;
-    const y = h + 6 * sin(t * 0.66 + x * 0.014 + b) + 2.1 * sin(i + t * 1.1);
-    if (!noDock(x, y) || (y < 500 && x > 525 && x < 1650)) continue;
-    const width = 16 + 12 * cos(i * 7.3) + 4 * sin(b + t * 0.95);
-    c.strokeStyle = night ? "#79caff" : "#c2fbff";
-    c.globalAlpha = (night ? 0.16 : 0.2) * (1 + 0.9 * cos(i + t * 0.9));
-    c.lineWidth = 0.8 + 0.9 * (1 + cos(i * 23));
+  // One path per depth band. Stagger the crests along a common current
+  // without hundreds of separate strokes or a tile boundary at the pier.
+  for(let band=0;band<(lite?2:4);band++){
     c.beginPath();
-    c.moveTo(x, y);
-    c.bezierCurveTo(
-      x + width * 0.4,
-      y - 2.7,
-      x + width * 0.7,
-      y + 1,
-      x + width,
-      y + 2 * sin(t + i),
-    );
+    c.strokeStyle = night ? "#8ed4ff" : "#dcfdff";
+    c.lineWidth=1+.45*band;
+    c.globalAlpha=(night?.085:.14)+.026*band;
+    for(let i=band;i<(lite?740:1060);i+=4){
+      const phase = i*7.13 + t*.76;
+      const x=((i*953+t*(7+band*2))%2900)-245;
+      const y=((i*481)%1930)-220 + 5.5*sin(x*.014+t*.72)+ 2.8*cos(phase);
+      const len=(12+band*8)*(1+.6*cos(phase));
+      c.moveTo(x,y);
+      c.bezierCurveTo(x+len*.34,y-1.8,x+len*.68,y+1.1,x+len,y-1.3+sin(phase));
+    }
     c.stroke();
   }
   for (let k = 0; k < shore.length; k++) {
@@ -73,13 +75,13 @@ export function tide(
       }
     }
   }
-  c.restore();
+  c.globalAlpha=1;
   // Moored launch, small passenger ferry in the north channel and a returning skiff.
-  drawBoat(c, 1460 + sin(t * 0.61) * 2, 1222, 0.45, 1.8, "#c24524", night, t);
+  drawBoat(c, 1460 + sin(t * 0.61) * 2, 1222, 0.45, 1.8, "#c24524", night, t, false);
   drawBoat(
     c,
     ((t * 26 + 1000) % 2910) - 230,
-    115 + sin(t * 0.2) * 7,
+    60 + sin(t * 0.2) * 7,
     0.01,
     1.66,
     "#c48b27",
@@ -89,11 +91,12 @@ export function tide(
   drawBoat(
     c,
     2650 - ((t * 32 + 980) % 2950),
-    1360 + 103 * sin(((t * 32 + 980) / 2950) * 3.14),
+    1386 + 65 * sin(((t * 32 + 980) / 2950) * 3.14),
     Math.PI,
     2.15,
     "#197c9c",
     night,
     t,
   );
+  c.restore();
 }

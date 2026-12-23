@@ -1,4 +1,4 @@
-import { intersections, roads, plaza, buildCity } from "@/lib/projectCity";
+import { intersections, roads, plaza, buildCity, pierRoute } from "@/lib/projectCity";
 import { drawGuide, facingFor } from "../engine/guide";
 type Ctx = CanvasRenderingContext2D;
 const { sin, cos, PI } = Math;
@@ -88,13 +88,34 @@ export function drawBoat(
   color: string,
   night: boolean,
   t: number,
+  moving = true,
 ) {
-  // Wake: two fading lines trailing behind.
+  // A split wake follows the hull. A moored boat only casts a reflection.
   const bx = -cos(angle),
     by = -sin(angle) * 0.5;
   c.save();
   c.strokeStyle = night ? "rgba(170,210,255,0.5)" : "rgba(255,255,255,0.85)";
-  for (let k = 1; k <= 6; k++) {
+  c.translate(x,y);
+  c.rotate(Math.atan2(sin(angle)*0.5,cos(angle)));
+  c.fillStyle=night?"#051126":"#063457";
+  c.globalAlpha=.29;
+  c.beginPath();
+  c.ellipse(0,5*size,21*size,6*size,0,0,Math.PI*2);
+  c.fill();
+  if (moving) {
+    for (const side of [-1,1]){
+      c.beginPath();
+      c.globalAlpha=.32;
+      c.lineWidth=1.6*size;
+      c.moveTo(-4*size,side*4*size);
+      c.quadraticCurveTo(-24*size,side*(8+sin(t*1.8))*size,-54*size,side*(12+.8*cos(t))*size);
+      c.stroke();
+    }
+  }
+  c.restore();
+  c.save();
+  c.strokeStyle = night ? "#b0dfff" : "#fff";
+  for (let k = 1; k <= 6 && moving; k++) {
     c.globalAlpha = 0.6 * (1 - k / 7);
     c.lineWidth = 2;
     const spread = k * 3.2 * size;
@@ -164,7 +185,30 @@ const center = circuit([3, 25, 43, 26, 19, 40, 48, 49, 20, 21, 22, 23, 24, 2]);
 const boardwalk = circuit([20, 17, 18, 19, 40, 48, 49]);
 const loops = [outer, center, boardwalk];
 const cars = ["#ae3834", "#2661a1", "#e6b53e", "#fbf5df"];
+function drawEventPier(c:Ctx,night:boolean){
+  c.save();
+  c.lineJoin="round";c.lineCap="round";
+  c.beginPath();
+  for (const i of pierRoute) c.lineTo(...intersections[i]);
+  const bands: [number,string][]=[[48,"#001d3f65"],[43,night?"#101d34":"#724b33"],[38,night?"#576581":"#f5cf87"],[32,night?"#283754":"#b9865d"],[30,night?"#394862":"#e0b47f"]];
+  for(const [w,color] of bands){c.lineWidth=w;c.strokeStyle=color;c.stroke()}
+  c.lineWidth=1.3;
+  c.setLineDash([2,8]);c.lineWidth=30;c.strokeStyle=night?"#1a26485c":"#7c492552";c.stroke();c.setLineDash([]);
+  for(let k=1;k<pierRoute.length;k++){
+   const [x,y]=intersections[pierRoute[k-1]], [a,b]=intersections[pierRoute[k]];
+   const d=Math.hypot(a-x,b-y);
+   for(let t=18;t<d;t+=42)for(const side of [-18,18]){
+    const px=x+(t*(a-x)-side*(b-y))/d,py=y+(t*(b-y)+side*(a-x))/d;
+    c.fillStyle=night?"#091225":"#6d4332";
+    c.fillRect(px-2.5,py-10,5,13);
+    c.fillStyle=night?"#ffda96":"#fff1be";
+    c.fillRect(px-3.5,py-12,7,4);
+   }
+  }
+  c.restore();
+}
 export function activity(c: Ctx, t: number, night: boolean, low: boolean) {
+  drawEventPier(c, night);
   const [x, y] = plaza;
   c.save();
   c.translate(x, y);

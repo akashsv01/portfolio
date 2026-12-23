@@ -1,15 +1,23 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
+  BriefcaseBusiness,
   ChevronLeft,
   ChevronRight,
+  CircuitBoard,
+  CodeXml,
+  Compass,
   Crosshair,
+  Database,
   FastForward,
+  PanelsTopLeft,
   Pause,
   Play,
+  RotateCcw,
   X,
 } from "lucide-react";
-import { stopTitle, tours } from "@/lib/world";
+import "@/app/itinerary.css";
+import { directions, stopTitle, tours } from "@/lib/world";
 import { guideFrame } from "../engine/guide";
 import type { Tour } from "./useTour";
 
@@ -73,6 +81,15 @@ export function GuidePortrait({
   );
 }
 
+const routeIcons: Record<string, typeof Compass> = {
+  explore: Compass,
+  ai: CircuitBoard,
+  backend: Database,
+  recruiter: BriefcaseBusiness,
+  software: CodeXml,
+  "full-stack": PanelsTopLeft,
+};
+
 export function TourChooser({
   start,
   close,
@@ -86,58 +103,59 @@ export function TourChooser({
   const resume =
     saved && saved.tour >= 0 && saved.status !== "completed" ? saved : null;
   return (
-    <section className="chooser" aria-labelledby="chooser-title">
+    <section className="chooser itinerary" aria-labelledby="chooser-title">
       <div className="chooserHead">
-        <GuidePortrait size={56} wave />
+        <GuidePortrait size={52} wave />
         <div>
-          <small>Guided tours</small>
-          <h2 id="chooser-title">Where shall we go?</h2>
-          <p>
-            Pick a route. You can move the map, skip a walk, or leave and come
-            back.
-          </p>
+          <h2 id="chooser-title">Guided tours</h2>
+          <p>Choose a route and set your own pace.</p>
         </div>
         <button
           className="iconBtn"
           aria-label="Close tour list"
           onClick={close}
         >
-          <X size={18} />
+          <X size={19} />
         </button>
       </div>
       <ol className="routes">
         {resume && tour && (
-          <li>
+          <li className="continueRoute">
             <button onClick={tour.resume}>
+              <Play size={21} aria-hidden="true" />
               <b>Continue tour</b>
+              <em>
+                Stop {resume.stop + 1} of {tours[resume.tour].steps.length}
+              </em>
               <span>
                 {tours[resume.tour].name} ·{" "}
                 {stopTitle(tours[resume.tour].steps[resume.stop])}
               </span>
-              <em>
-                Stop {resume.stop + 1} of {tours[resume.tour].steps.length}
-              </em>
-              <ChevronRight size={18} aria-hidden="true" />
             </button>
           </li>
         )}
-        {tours.map((t, i) => (
-          <li key={t.name}>
-            <button onClick={() => start(i)}>
-              <b>{t.name}</b>
-              <span>{t.steps.map(stopTitle).join(" → ")}</span>
-              <em>
-                {resume?.tour === i
-                  ? "Restart tour"
-                  : tour?.completed.includes(i)
-                    ? "Retake tour"
-                    : "Start tour"}{" "}
-                · {t.steps.length} stops
-              </em>
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
-          </li>
-        ))}
+        {tours.map((t, i) => {
+          const Icon = routeIcons[t.id];
+          const replay =
+            resume?.tour === i
+              ? "Restart tour"
+              : tour?.completed.includes(i)
+                ? "Retake tour"
+                : null;
+          return (
+            <li key={t.id}>
+              <button data-route={t.id} onClick={() => start(i)}>
+                <Icon size={22} aria-hidden="true" />
+                <b>{t.name}</b>
+                <em>{t.steps.length} stops</em>
+                <span>{t.description}</span>
+                <small className={replay ? undefined : "sr-only"}>
+                  {replay ?? "Start tour"}
+                </small>
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );
@@ -174,87 +192,58 @@ export function GuideIntro({
   );
 }
 
+const landmarks: Record<string, string> = {
+  about: "City Hall",
+  projects: "Project City",
+  automation: "AI Observatory",
+};
+
 /** Keep travel copy short enough to read during the walk. */
-const stories: Record<string, [string, string]> = {
-  about: [
-    "Let’s start at City Hall. I’ll introduce you to Akash.",
-    "Before we head to the towers, see what drew Akash to engineering.",
-  ],
-  experience: [
-    "See those towers? They trace Akash’s career.",
-    "Start at S&P Global, then see how Akash automated network tasks at Cisco.",
-  ],
-  projects: [
-    "Through the gateway, every building holds a project.",
-    "Pick a building to explore. I’ll keep our place on the tour.",
-  ],
-  skills: [
-    "Let’s see what Akash builds with.",
-    "Choose a tool here to find a project or role where Akash used it.",
-  ],
-  education: [
-    "We’ll take the campus path to the university.",
-    "Explore both degree programs. You’ll also find Akash’s honors here.",
-  ],
-  contact: [
-    "Let’s finish by the water at Collaboration Harbour.",
-    "Here’s where to reach Akash about 2027 roles, or connect on LinkedIn.",
-  ],
-  recruiter: [
-    "I’ll show you the highlights first.",
-    "Here’s Akash’s résumé alongside three projects worth a closer look.",
-  ],
-  automation: [
-    "Follow me up the hill to the AI Observatory.",
-    "How do you check an AI answer? At our next stop, we’ll use a football replay.",
-  ],
-  omnipitch: [
-    "At OmniPitch, we can pause a football match.",
-    "Pick a line of commentary and check it against the play that inspired it.",
-  ],
-  tidewell: [
-    "Next up is TideWell, a voice check-in for new parents.",
-    "Follow a spoken update from the transcript to the decision to share it.",
-  ],
-  kickoff: [
-    "Let’s try a tournament prediction at KickOff26.",
-    "What if your team draws? Track where the live scores end and the simulation begins.",
-  ],
-  healthcare: [
-    "Here’s a project with three databases behind one interface.",
-    "Follow a patient record, a clinical note and a relationship through the same command line.",
-  ],
-  phishing: [
-    "In this lab, a suspicious email has two kinds of clues.",
-    "See how the detector uses both the words in an email and the brand imagery.",
-  ],
-  terp: [
-    "Let’s see how TerpPlanner suggests a course.",
-    "Trace a recommendation back to Maryland’s course data and degree requirements.",
-  ],
-  snaptask: [
-    "Ever taken a screenshot to remember a task?",
-    "SnapTask turns the screenshot into a plan. Follow it all the way to a calendar file.",
-  ],
-  "movie-mania": [
-    "Our last stop is the Movie Mania cinema.",
-    "Choose a film, then follow the booking through to a seat reservation.",
-  ],
+const walkLines: Record<string, string> = {
+  about: "I’ll introduce you to Akash at City Hall.",
+  experience: "The towers tell the story of Akash’s first jobs.",
+  projects: "Through this gate, each project has an address.",
+  skills: "Let’s see where Akash puts Python to work.",
+  education: "The campus is just up the path.",
+  honors: "We’ll stop at the Hall of Distinction.",
+  contact: "We’ll finish at the harbour.",
+  recruiter: "I’ll take you straight to Akash’s profile.",
+  testimonials: "Let’s hear from the people who worked with him.",
+  automation: "Our first clue is in a network log.",
+  "terrapin-events": "Let’s cross the pier to see what happens when a campus event fills up.",
+  omnipitch: "What did the commentator see on the pitch?",
+  "traffic-signs": "Can a model read this road sign?",
+  phishing: "A familiar logo can hide a suspicious email.",
+  healthcare: "Where would you store a doctor’s notes?",
+  poetry: "Let’s look at who helps resolve a bug.",
+  snaptask: "Let’s get a deadline out of a screenshot.",
+  kickoff: "What if the match ends in a draw?",
+  tidewell: "Here, new parents can check in by voice.",
+  "delightful-drips": "Does the garden need water today?",
+  terp: "Let’s plan a semester at Maryland.",
+  biteright: "What can a photo tell us about a dish?",
+  "movie-mania": "Let’s follow a booking at the cinema.",
 };
 
 function narration(tour: Tour, id: string) {
   const { status, resume } = tour.state;
+  const route = tours[tour.state.tour].id;
   if (status === "completed")
-    return "Thanks for joining me. We can walk this route again, or you can explore on your own.";
+    return "Thanks for coming along. You can revisit this route or explore on your own.";
   if (status === "paused")
     return resume === "exploring"
-      ? "Take your time here. I’ve saved our place."
-      : "I’ll wait here. We can pick up the walk whenever you’re ready.";
-  // Keep the sentence stable through the brief pointing gesture.
-  return (
-    stories[id]?.[status === "exploring" ? 1 : 0] ??
-    `Let’s take a closer look at ${stopTitle(id)}.`
-  );
+      ? "Take your time. I’ve saved our place here."
+      : "I’ll wait here until you’re ready to go.";
+  const reading = status === "exploring";
+  if (id === "experience" && route === "backend")
+    return reading
+      ? "At S&P Global, Akash connected Python APIs to AWS Lambda and cut manual processing time by 67%."
+      : "Our first stop is a data pipeline at S&P Global.";
+  if (id === "contact" && route === "recruiter")
+    return reading
+      ? "Have a 2027 opening in mind? You can email Akash or connect on LinkedIn."
+      : "I’ll show you how to get in touch.";
+  return reading ? directions[id] : walkLines[id];
 }
 
 export function TourDock({
@@ -269,12 +258,13 @@ export function TourDock({
   stopFollow: () => void;
 }) {
   const [expandedAt, setExpandedAt] = useState<string | null>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
   const { state, steps } = tour;
   const key = state.tour + "/" + state.stop;
   const more = expandedAt === key;
   if (state.status === "inactive" || state.status === "intro") return null;
   const id = steps[state.stop];
-  const title = stopTitle(id);
+  const route = tours[state.tour];
   const travelling =
     state.status === "travelling" || state.status === "arriving";
   const paused = state.status === "paused";
@@ -282,6 +272,12 @@ export function TourDock({
   const done = state.status === "completed";
   const last = state.stop + 1 >= steps.length;
   const nextTitle = last ? "" : stopTitle(steps[state.stop + 1]);
+  const shortNext = nextTitle.length > 14;
+  const reading = state.status === "exploring";
+  const choose = (action: () => void) => () => {
+    setExpandedAt(null);
+    action();
+  };
   return (
     <>
       {moving && (
@@ -296,23 +292,24 @@ export function TourDock({
         </button>
       )}
       <section
-        className={"tourDialogue" + (more ? " expanded" : "")}
-        aria-label={"Guided tour: " + tours[state.tour]?.name}
+        className={"tourDialogue itineraryGuide" + (more && !done ? " expanded" : "")}
+        data-route={route.id}
+        data-stop={id}
+        aria-label={"Guided tour, " + route.name}
+        onKeyDown={(event) => {
+          if (more && event.key === "Escape") {
+            event.stopPropagation();
+            setExpandedAt(null);
+            moreButton.current?.focus();
+          }
+        }}
       >
         <GuidePortrait size={56} wave={done || state.status === "arriving"} />
         <div className="talk">
           <p className="who">
-            <b>
-              {done
-                ? "Tour complete"
-                : id === "about"
-                  ? "City Hall"
-                  : id === "projects"
-                    ? "Project City"
-                    : title}
-            </b>
+            <b>{done ? "Tour complete" : landmarks[id] ?? stopTitle(id)}</b>
             <span>
-              {tours[state.tour]?.name} · {done ? steps.length : state.stop + 1}
+              {route.name} · {done ? steps.length : state.stop + 1}
               /{steps.length}
             </span>
           </p>
@@ -345,19 +342,33 @@ export function TourDock({
               </>
             ) : (
               <>
+                {reading && state.stop > 0 && (
+                  <button
+                    className="ghost previous"
+                    aria-label="Previous stop"
+                    title={stopTitle(steps[state.stop - 1])}
+                    onClick={choose(tour.prev)}
+                  >
+                    <ChevronLeft size={18} aria-hidden="true" />
+                  </button>
+                )}
                 {paused ? (
-                  <button className="primary" onClick={tour.resume}>
+                  <button className="primary" onClick={choose(tour.resume)}>
                     <Play size={15} /> {moving ? "Keep walking" : "Resume tour"}
                   </button>
                 ) : travelling ? (
-                  <button className="primary" onClick={tour.skip}>
+                  <button className="primary" onClick={choose(tour.skip)}>
                     Take me there <FastForward size={15} />
                   </button>
                 ) : (
-                  <button className="primary" onClick={tour.next}>
+                  <button
+                    className="primary"
+                    aria-label={shortNext ? "Next stop, " + nextTitle : undefined}
+                    onClick={choose(tour.next)}
+                  >
                     {last
                       ? "Finish the tour"
-                      : nextTitle.length > 17
+                      : shortNext
                         ? "Next stop"
                         : `On to ${nextTitle}`}{" "}
                     <ChevronRight size={16} />
@@ -368,14 +379,16 @@ export function TourDock({
                     className="ghost"
                     aria-label="Pause"
                     title="Pause"
-                    onClick={tour.pause}
+                    onClick={choose(tour.pause)}
                   >
                     <Pause size={16} />
                   </button>
                 )}
                 <button
+                  ref={moreButton}
                   className="ghost"
                   aria-expanded={more}
+                  aria-controls={more ? "tour-options" : undefined}
                   onClick={() => setExpandedAt(more ? null : key)}
                 >
                   More
@@ -384,29 +397,36 @@ export function TourDock({
             )}
           </div>
           {more && !done && (
-            <div className="moreControls">
-              <button onClick={tour.prev} disabled={state.stop === 0}>
-                <ChevronLeft size={15} /> Previous stop
-              </button>
-              {state.status === "exploring" && (
-                <button onClick={tour.pause}>
+            <div id="tour-options" className="moreControls">
+              {!reading && state.stop > 0 && (
+                <button onClick={choose(tour.prev)}>
+                  <ChevronLeft size={15} /> Previous stop
+                </button>
+              )}
+              {reading && (
+                <button onClick={choose(tour.pause)}>
                   <Pause size={15} /> Pause
                 </button>
               )}
               {moving && following && (
-                <button onClick={stopFollow}>
+                <button onClick={choose(stopFollow)}>
                   <Crosshair size={15} /> Stop following
                 </button>
               )}
               {paused && moving && (
-                <button onClick={tour.skip}>Take me there</button>
+                <button onClick={choose(tour.skip)}>Take me there</button>
               )}
-              <button onClick={tour.restart}>Restart tour</button>
+              <button onClick={choose(tour.restart)}>
+                <RotateCcw size={15} /> Restart tour
+              </button>
               <label className="jump">
                 <span className="sr-only">Jump to stop</span>
                 <select
                   value={state.stop}
-                  onChange={(e) => tour.goto(+e.target.value)}
+                  onChange={(e) => {
+                    setExpandedAt(null);
+                    tour.goto(+e.target.value);
+                  }}
                 >
                   {steps.map((s, i) => (
                     <option key={s} value={i}>
@@ -415,7 +435,7 @@ export function TourDock({
                   ))}
                 </select>
               </label>
-              <button onClick={tour.exit}>
+              <button onClick={choose(tour.exit)}>
                 <X size={15} /> Leave the tour
               </button>
             </div>

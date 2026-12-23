@@ -1,6 +1,6 @@
 /**
  * Structured, verified knowledge for ASV.ai. Built only from repository data
- * (résumé-backed lib/data.ts, curated project records, credentials, honours).
+ * (resume-backed lib/data.ts, curated project records, credentials, honors).
  * Nothing here is fetched from the network.
  */
 import { personal, experiences, education, aboutParagraphs } from "../data";
@@ -23,15 +23,19 @@ export type Entity = {
 export type Doc = { id: string; entity: string; title: string; text: string; keywords?: string };
 
 const lc = (s: string) => s.toLowerCase();
+export const vendor = /\b(?:claude|gemini|groq|openai|chatgpt|anthropic|llama|mistral|deepseek|gpt-?\d*)\b/i;
+const publicSkills = (skills: string[]) => skills.filter((s) => !vendor.test(s) && s !== "Cursor");
+export { studies };
 const projectAliases: Record<string, string[]> = {
+  "terrapin-events": ["terrapin events","terrapin","campus events","event pavilion","event registration","team terpstudio"],
   kickoff: ["kickoff", "kick off", "kick off 26", "kick-off26", "kickoff 26", "world cup app", "stadium"],
   tidewell: ["tide well", "tidewell", "marine station", "voice check-in"],
-  omnipitch: ["omni pitch", "omnipitch", "broadcast studio", "football replay"],
+  omnipitch: ["omni pitch", "omni-pitch", "omnipitch", "broadcast studio", "football replay"],
   terp: ["terp planner", "terpplanner", "terp", "course planner", "planning office"],
   phishing: ["phishing", "phishing detection", "security lab", "multimodal phishing"],
   healthcare: ["healthcare", "health care", "polyglot", "hospital", "healthcare platform"],
   snaptask: ["snap task", "snaptask", "screenshot app", "capture studio"],
-  poetry: ["poetry", "poetry analytics", "issue analytics", "archive"],
+  poetry: ["poetry", "poetry analytics", "issue analytics"],
   biteright: ["bite right", "biteright", "restaurant", "food app"],
   "movie-mania": ["movie mania", "moviemania", "cinema", "movie booking"],
   "delightful-drips": ["delightful drips", "greenhouse", "irrigation", "drips"],
@@ -39,11 +43,12 @@ const projectAliases: Record<string, string[]> = {
 };
 /** Plain-language topic words implied by each project's verified description. */
 const topics: Record<string, string> = {
+  "terrapin-events": "events campus registration waitlist database concurrency locks django",
   kickoff: "football soccer sports world cup tournament real-time live scores",
   omnipitch: "football soccer sports replay commentary bilingual",
   tidewell: "voice speech parents health transcript notifications",
   terp: "university courses students planning education",
-  phishing: "security email fraud machine learning vision",
+  phishing: "security email fraud machine learning vision multimodal detection",
   healthcare: "medical patients clinical records databases",
   snaptask: "screenshot vision productivity calendar",
   poetry: "open source github issues analytics data",
@@ -63,10 +68,28 @@ const skillAliases: Record<string, string[]> = {
   "Next.js": ["next.js", "nextjs", "next js"],
   "Node.js": ["node.js", "nodejs", "node"],
   "Generative AI": ["generative ai", "genai", "gen ai"],
-  "LLM Integration": ["llm", "llms", "large language model"],
-  "RAG Pipelines": ["rag", "retrieval augmented"],
+  "LLM Integration": ["llm", "llms", "large language model", "large language models"],
+  "RAG Pipelines": ["rag", "retrieval augmented", "retrieval-augmented"],
   AWS: ["aws", "amazon web services", "lambda"],
   Azure: ["azure"],
+  "Routing & switching": ["routing and switching"],
+  "Spring Boot": ["springboot"],
+  Go: ["golang"],
+  "REST APIs": ["rest api", "restful", "rest"],
+  "Scikit-learn": ["sklearn", "scikit learn"],
+  Kubernetes: ["k8s"],
+  "CI/CD": ["ci cd", "cicd", "continuous integration"],
+  WebSockets: ["websocket", "web sockets"],
+  MongoDB: ["mongo", "mongo db"],
+  "Cisco IOS XR": ["ios xr"],
+};
+const honorAliases: Record<string, string[]> = {
+  sih: ["smart india hackathon", "smart india", "sih"],
+  "vce-gold-medal": ["gold medal", "gold medalist"],
+  "csi-volunteer": ["student volunteer", "csi volunteer", "computer society of india"],
+  "young-leader": ["young leader"],
+  "devfest-dc": ["devfest", "dev fest", "devfestdc", "dev-fest", "dc hackathon"],
+  "microsoft-pl": ["microsoft premier league", "microsoft pl", "microsoft hackathon", "microsoft's hackathon", "premier league hackathon", "inside the game", "pl hackathon"],
 };
 
 export function buildCorpus() {
@@ -91,7 +114,7 @@ export function buildCorpus() {
       id,
       type: "role",
       name: e.company + " " + e.role,
-      aliases: [lc(e.company), lc(e.role)].concat(e.company === "S&P Global" ? ["s&p", "s & p", "s and p", "sp global", "s&p global", "s and p global"] : []),
+      aliases: [lc(e.company), lc(e.role)].concat(e.company === "S&P Global" ? ["s&p", "s & p", "s and p", "sp global", "s&p global", "s and p global", "s&pglobal", "snp global"] : ["csico", "cisoc", "ciso"]),
       destination: "experience",
     });
     docs.push({ id: "doc:" + id, entity: id, title: e.company + " · " + e.role, text: [e.role, e.company, e.location, e.period, ...e.points].join(" ") });
@@ -124,16 +147,16 @@ export function buildCorpus() {
       entity: id,
       title: p.name,
       keywords: topics[p.slug],
-      text: [p.name, p.domain, p.role, String(p.year), p.desc, p.problem, p.decision, p.contribution, p.outcome, p.skills.join(", "), p.url, p.demo ?? "", ...p.flow.map(([a, b]) => a + ": " + b)].join(" "),
+      text: [p.name, p.domain, p.role, String(p.year), p.desc, p.problem, p.decision, p.contribution, p.outcome, p.skills.join(", "), p.source ?? "", p.demo ?? "", ...p.flow.map(([a, b]) => a + ": " + b)].join(" "),
     });
   }
-  const skillNames = new Set<string>([...skillsNetworkGroups.flatMap((g) => g.items), ...studies.flatMap((p) => p.skills)]);
-  docs.push({ id: "doc:skills", entity: "skills", title: "Technical skills", text: skillsNetworkGroups.map((g) => g.label + " — " + g.items.join(", ")).join(". ") });
+  const skillNames = new Set(publicSkills([...skillsNetworkGroups.flatMap((g) => g.items), ...studies.flatMap((p) => p.skills)]));
+  docs.push({ id: "doc:skills", entity: "skills", title: "Technical skills", text: skillsNetworkGroups.map((g) => g.label + " — " + publicSkills(g.items).join(", ")).join(". ") });
   for (const s of skillNames) {
     const id = "skill:" + s;
-    const projects = studies.filter((p) => matchesSkill(p, s)).map((p) => p.name);
+    const projects = studies.filter((p) => usesSkill(p, s)).map((p) => p.name);
     docs.push({ id: "doc:" + id, entity: id, title: s, text: projects.length ? s + " appears in " + projects.join(", ") + "." : s + " is listed as a skill." });
-    entities.push({ id, type: "skill", name: s, aliases: [lc(s), ...(skillAliases[s] ?? [])], destination: "skills" });
+    entities.push({ id, type: "skill", name: s, aliases: [...new Set([lc(s), ...(skillAliases[s] ?? [])])], destination: "skills" });
   }
   for (const c of certifications) {
     const id = "cert:" + c.id;
@@ -148,8 +171,12 @@ export function buildCorpus() {
   }
   for (const h of honors) {
     const id = "honor:" + h.id;
-    entities.push({ id, type: "honor", name: h.title, aliases: [lc(h.title), ...(h.id === "sih" ? ["smart india hackathon", "sih"] : h.id === "vce-gold-medal" ? ["gold medal", "gold medalist"] : h.id === "csi-volunteer" ? ["student volunteer", "csi volunteer"] : ["young leader"])], destination: "honors" });
-    docs.push({ id: "doc:" + id, entity: id, title: h.title, text: [h.title, h.organization, h.dateLine, h.description].join(" ") });
+    const aliases = honorAliases[h.id] ?? [];
+    // A placement like “Participant” is not a unique event name.
+    const event = ["sih", "devfest-dc", "microsoft-pl"].includes(h.id);
+    const title = event ? h.organization : h.title;
+    entities.push({ id, type: "honor", name: title, aliases: [lc(title), ...aliases], destination: "honors" });
+    docs.push({ id: "doc:" + id, entity: id, title, text: [h.title, h.organization, h.dateLine, h.description].join(" ") });
   }
   for (const t of testimonials) {
     const id = "rec:" + t.id;
@@ -157,6 +184,12 @@ export function buildCorpus() {
     docs.push({ id: "doc:" + id, entity: id, title: "Recommendation from " + t.name, text: [t.name, t.title, t.company, t.date, t.relationship, t.text].join(" ") });
   }
   return { entities, docs };
+}
+export function usesSkill(p: Study, name: string) {
+  if (matchesSkill(p, name)) return true;
+  if (name === "Docker Compose") return p.outcome.includes("Docker Compose");
+  if (["REST APIs", "API design", "API testing"].includes(name)) return p.contribution.includes("load-tested the REST APIs");
+  return false;
 }
 export { testimonials };
 export const corpus = buildCorpus();

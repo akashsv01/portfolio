@@ -11,7 +11,6 @@ import {
 import { personal, experiences, education } from "@/lib/data";
 import { certifications } from "@/lib/certifications";
 import { honors } from "@/lib/honors";
-import { skillsNetworkGroups } from "@/lib/skills";
 import { studies } from "@/lib/studies";
 import { building, project } from "@/lib/world";
 import { Room, type District } from "./Room";
@@ -48,28 +47,6 @@ const profile = [
   },
 ];
 const jobs = [...experiences].reverse();
-const domains = [
-  "data",
-  "network",
-  "api",
-  "cloud",
-  "ai",
-  "tests",
-  "languages",
-].map((id) => skillsNetworkGroups.find((group) => group.id === id)!);
-const examples: Record<string, string> = {
-  data: "PostgreSQL stores structured records, MongoDB handles documents, and Neo4j supports graph queries.",
-  network:
-    "At Cisco I owned configuration and reliability for production IOS XR networks serving 10,000+ users. I resolved 95% of incidents within SLA.",
-  api: "TerpPlanner pairs a Next.js dashboard with FastAPI tools that look up course and degree information.",
-  cloud:
-    "Docker Compose starts the healthcare project’s three database services together. At S&P Global, I connected Python APIs to AWS Lambda for data processing.",
-  ai: "Our team used PyTorch to combine email text and brand images in a multimodal classifier.",
-  tests:
-    "My KickOff26 REST API load test averaged under 300 ms across 1,000+ requests with 100+ concurrent users. These résumé figures describe the test workload.",
-  languages:
-    "In KickOff26, Python services manage tournament data and simulation while a TypeScript client presents the bracket.",
-};
 const observations = [
   {
     slug: "terp",
@@ -90,10 +67,8 @@ const observations = [
     start: 1,
   },
 ];
-const awards = [
-  ...honors.filter((item) => item.imageSrc),
-  ...honors.filter((item) => !item.imageSrc),
-];
+const events = honors.filter(item=>item.projectSlug);
+const awards = honors.filter(item=>!item.projectSlug);
 
 function Gallery({ credentials }: { credentials: boolean }) {
   const [index, select] = useState(0);
@@ -176,9 +151,7 @@ export function DistrictExhibit({ district, place, night, read }: Props) {
         ? jobs.length - 1
         : 0,
   );
-  const active =
-    district === "skills" && choice > 2 ? (choice === 3 ? 0 : 2) : choice;
-  const scene = { district, night, active, onSelect: select };
+  const scene = { district, night, active: choice, onSelect: select };
 
   switch (district) {
     case "about": {
@@ -187,10 +160,7 @@ export function DistrictExhibit({ district, place, night, read }: Props) {
         <>
           <Room {...scene}>
             <h2>{personal.name}</h2>
-            <p>
-              I build AI tools for network engineers and backend systems for
-              real-time apps.
-            </p>
+            <p>{personal.intro}</p>
             <div className="dest-actions">
               <a
                 className="dest-primary"
@@ -198,7 +168,7 @@ export function DistrictExhibit({ district, place, night, read }: Props) {
                 target="_blank"
                 rel="noopener"
               >
-                View résumé <ArrowUpRight size={17} />
+                View resume <ArrowUpRight size={17} />
               </a>
               <a href="#contact">
                 Get in touch <ArrowRight size={17} />
@@ -285,51 +255,6 @@ export function DistrictExhibit({ district, place, night, read }: Props) {
                     See all contributions <ArrowDown size={16} />
                   </button>
                 )}
-              </div>
-            </div>
-          </section>
-        </>
-      );
-    }
-    case "skills": {
-      const domain = domains[choice];
-      const example = project(domain.slug);
-      return (
-        <>
-          <Room {...scene}>
-            <h2>Technology District</h2>
-            <p>
-              Explore the tools behind network operations, web services and data
-              systems.
-            </p>
-          </Room>
-          <section className="dest-section">
-            <div
-              className="dest-options"
-              role="group"
-              aria-label="Technical domains"
-            >
-              {domains.map((item, index) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  aria-pressed={choice === index}
-                  onClick={() => select(index)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <div className="dest-spread" aria-live="polite">
-              <div>
-                <h3>{domain.description}</h3>
-                <p>{domain.items.join(" · ")}</p>
-              </div>
-              <div>
-                <p>{examples[domain.id]}</p>
-                <a href={"#" + (example?.slug ?? "experience")}>
-                  {example?.name ?? "Cisco experience"} <ArrowRight size={17} />
-                </a>
               </div>
             </div>
           </section>
@@ -433,10 +358,21 @@ export function DistrictExhibit({ district, place, night, read }: Props) {
           <Room {...scene}>
             <h2>Hall of Distinction</h2>
             <p>
-              Academic awards, hackathon recognition and Cisco certifications.
+              Explore my hackathon projects, academic awards and Cisco certifications.
             </p>
           </Room>
           <section className="dest-section">
+            <div className="eventSpread">
+              {events.map(item=><article key={item.id}>
+                 <span className="dest-meta">{item.dateLine}</span>
+                 <h3>{item.organization} <span>— {item.title}</span></h3>
+                 <p>{item.description}</p>
+                 <div className="dest-actions">
+                  <a href={"#" + item.projectSlug}>{project(item.projectSlug!)?.name} <ArrowRight size={16}/></a>
+                  <a href={item.link} target="_blank" rel="noopener noreferrer">{item.id === "devfest-dc" ? "My LinkedIn post" : "Tanmayee’s LinkedIn post"} <ArrowUpRight size={16}/></a>
+                 </div>
+              </article>)}
+            </div>
             <div className="dest-options" role="group" aria-label="Collections">
               {["Awards", "Certifications"].map((label, index) => (
                 <button
@@ -471,7 +407,7 @@ export function DistrictExhibit({ district, place, night, read }: Props) {
               GitHub <ArrowUpRight size={16} />
             </a>
             <a href={personal.resumePath} target="_blank" rel="noopener">
-              Résumé <ArrowUpRight size={16} />
+              Resume <ArrowUpRight size={16} />
             </a>
           </div>
           <p className="dest-note" aria-live="polite">

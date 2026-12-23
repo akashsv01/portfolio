@@ -1,0 +1,172 @@
+/* Shared world surfaces and controls. */
+.world.v2 .recruiterSurface {
+  position: fixed;
+  inset: var(--nav) 0 0;
+  overflow-y: auto;
+  z-index: 8;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color: var(--text);
+  scrollbar-gutter: stable;
+  scroll-padding-block: 85px 72px;
+  padding-bottom: 76px;
+}
+.world.v2.touring .recruiterSurface {
+  bottom: var(--reserve);
+}
+.world.v2 .ocean[data-overlay="recruiter"] > .viewfinder {
+  visibility: hidden;
+}
+.world.v2 .interior.destination {
+  padding-bottom: 86px;
+}
+.world.v2 .eventSpread {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(26px, 5vw, 80px);
+  margin-bottom: 36px;
+}
+.eventSpread article {
+  border-top: 2px solid var(--dest-ink);
+  padding-top: 22px;
+}
+.eventSpread article h3 {
+  font-size: clamp(24px, 2.1vw, 32px);
+  line-height: 1.13;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin: 10px 0 14px;
+}
+.eventSpread article h3 span {
+  color: var(--dest-blue);
+}
+.eventSpread article p {
+  line-height: 1.55;
+  color: var(--dest-soft);
+  max-width: 53ch;
+}
+.eventSpread .dest-actions {
+  margin-top: 12px;
+}
+@media (max-width: 740px) {
+  .world.v2 .eventSpread {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 901px) and (min-aspect-ratio: 5/4), (min-width: 1150px) {
+  .world.v2 .guideIntro {
+    left: calc(2.5vw + 148px);
+    bottom: 20px;
+    max-width: min(395px, 32vw);
+    padding: 13px 16px;
+  }
+  .world.v2:not(.inside) .tourDialogue {
+    left: 50%;
+    translate: -50% 0;
+    bottom: 18px;
+    width: min(570px, 58vw);
+  }
+  .world.v2.inside .tourDialogue {
+    padding-left: max(104px, 8vw);
+  }
+}
+@media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {
+  .world.v2 .worldHeader .download {
+    display: flex;
+  }
+  .world.v2 .mobilePlaces,
+  .world.v2 .cityIndex {
+    padding-bottom: 90px;
+  }
+  .world.v2 .listOverlay {
+    padding-bottom: 70px;
+  }
+  .world.v2 .ocean[data-overlay="recruiter"] {
+    min-height: calc(100svh - var(--nav));
+    overflow: hidden;
+  }
+}
+.world.v2 .plate {
+  transform: translate(-50%, -100%) scale(calc(1 / var(--z, 1)))
+    translateY(calc(-1 * var(--rise, 0px)));
+  font-size: clamp(13px, 0.95vw, 16px);
+  font-weight: 650;
+  padding: 8px 11px;
+  min-height: 32px;
+  background: #071c35ee;
+  border-radius: 9px;
+  box-shadow:
+    0 3px 9px #00163536,
+    inset 0 0 0 1px #ffffff38;
+}
+.world.v2 .plate::after {
+  width: 2px;
+  margin-left: -1px;
+  height: calc(10px + var(--rise, 0px));
+  background: linear-gradient(#081d39, #ffffffdc);
+  pointer-events: none;
+}
+.world.v2 .plate:is(.lit, :hover, :focus-visible) {
+  background: #ffdf86;
+  color: #061c36;
+  z-index: 4;
+  box-shadow:
+    0 4px 12px #061c3650,
+    0 0 0 2px #fff;
+}
+.world.v2 .plate:focus-visible {
+  outline: 3px solid #061c36;
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .world.v2 .plate {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+}
+.world.v2 .recruiterSurface:focus {
+  outline: none;
+}
+@media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {
+  .world.v2:not(.touring) .mapDock .asvSlot .portfolio-chat-fab-btn.compact {
+    background: #081d3b;
+    border-radius: 13px;
+    width: 42px;
+  }
+  .world.v2:not(.touring) .mapDock .zoomer button {
+    width: clamp(32px, 9vw, 40px);
+  }
+  .world.v2 .mapDock .sceneSwitch a {
+    padding-inline: clamp(5px, 1.7vw, 12px);
+  }
+  .world.v2 .mobilePlaces,
+  .world.v2 .cityIndex {
+    padding-bottom: 24px;
+  }
+}
+@media (max-width: 415px) {
+  .world.v2:not(.touring) .mapDock {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .world.v2 .mapDock .sceneSwitch {
+    gap: 4px;
+  }
+  .world.v2 .mapDock .sceneSwitch a {
+    font-size: 13px;
+  }
+  .world.v2.scene-city .mapDock .sceneSwitch svg {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .world.v2 .worldActions .tourLink svg {
+    display: none;
+  }
+  .world.v2.scene-city:not(.touring) .mapDock .zoomer button {
+    width: 30px;
+  }
+  .world.v2 .mapDock a {
+    white-space: nowrap;
+  }
+}

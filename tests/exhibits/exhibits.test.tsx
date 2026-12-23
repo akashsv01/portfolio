@@ -20,26 +20,31 @@ function render(place: string, night = false) {
       origin={{ x: 100, y: 100 }}
       content={p ? <ProjectReading p={p} /> : <p>Supplemental material</p>}
       onBack={() => {}}
-      onClose={() => {}}
     />,
   );
 }
 
-test("The fallback renderer covers seven island destinations and eleven project exhibits", () => {
+test("The fallback renderer covers seven island destinations and twelve project exhibits", () => {
   assert.equal(districts.length, 7);
-  assert.equal(projects.length, 11);
+  assert.equal(projects.length, 12);
   for (const key of [...districts.map((d) => d.id), ...projects.map((p) => p.slug)]) {
     const html = render(key);
     assert.match(html, /class="interior destination open"/);
     assert.match(html, /class="interiorBar"/);
     assert.match(html, /aria-label="Back to (island|Project City)"/);
-    assert.match(html, /class="closeRoom"[^>]*aria-label="Leave building"/);
+    assert.doesNotMatch(html, /class="closeRoom"/);
+    assert.match(html, /aria-label="Next (project|destination), /);
     assert.match(html, /aria-current="page"/);
     assert.doesNotMatch(html, /roomArt|wallL|wallR|flowWall|NaN|undefined/);
   }
 });
 
-for (const { id } of districts) {
+test("The skills directory opens directly without intermediate tabs",()=>{
+  const directory=render("skills");
+  assert.match(directory,/Supplemental material/);
+  assert.doesNotMatch(directory,/dest-appendix|Technical domains/);
+});
+for (const { id } of districts.filter(p=>p.id!=="skills")) {
   test(id + " keeps registered object coordinates, supplemental reading and a selected landmark across themes", () => {
     const day = render(id);
     const night = render(id, true);
@@ -56,8 +61,12 @@ for (const { id } of districts) {
 for (const study of projects) {
   test(study.name + " uses the portfolio evidence and the published case route", () => {
     const html = render(study.slug, true);
-    for (const link of [study.source, study.url, "/projects/" + study.slug, study.demo].filter(Boolean)) {
+    for (const link of [study.source, study.reportURL, "/projects/" + study.slug, study.demo].filter(Boolean)) {
       assert.ok(html.includes('href="' + link + '"'), link);
+    }
+    if (study.privateRepo) {
+      assert.match(html,/Private team repository/);
+      assert.ok(!html.includes(study.url));
     }
     for (const [label] of study.flow) assert.ok(html.includes(label), label);
     assert.ok(html.includes("Concept illustration"));

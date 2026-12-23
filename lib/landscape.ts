@@ -20,7 +20,7 @@ export const ridges = [
   {
     id: "projects",
     label: "Build",
-    hint: "Selected projects",
+    hint: "Engineering projects",
     preview: "KickOff26 and 11 more case studies.",
     x: 0.48,
     mobile: 0.16,
