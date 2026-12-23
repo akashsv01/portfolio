@@ -6,7 +6,10 @@ See the [audit, comparisons and results](design-v6/README.md). This section supe
 
 - All 13 projects use `ProjectExhibit` in the world and `ProjectStory` on `/projects/[slug]`. `PaintedInterior` is gone. `StudioExhibit.tsx` draws the OmniPitch studio inside `ProjectCover`. To give another project an interactive painting, add it to `lib/destinations.ts`.
 - `ProjectDemo` holds the seat queue and the comparisons. It follows the workflow and never replaces the architecture section.
-- `lib/certifications.ts` is the only place to add a credential. The gallery, Recruiter View, search and ASV.ai read from it. Set `aliases` to the names visitors might type. ASV.ai declines any issuer that is not in the list.
+- `DistrictExhibit.tsx` holds the full content of each district. Only Skills and Contact receive a section from `app/page.tsx`. Do not put district content behind a dropdown. Section IDs such as `#certifications`, `#testimonials` and the job IDs open on that section.
+- Show the issue date of a certification only. Do not add expiry dates.
+- `PreloadIsland.tsx` must match the breakpoints in `IslandScene.tsx`. The contact form needs `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` at build time.
+- `lib/certifications.ts` is the only place to add a credential. Achievements, Recruiter View, search and ASV.ai read from it. Set `aliases` to the names visitors might type. ASV.ai declines any issuer that is not in the list.
 - Use DM Sans for dates and metadata. Keep monospace for the seat grid and pixel type for signs.
 - Playwright 1.61.1 expects its own Chromium build. If it is missing, install it or set `BROWSER_CHANNEL`.
 

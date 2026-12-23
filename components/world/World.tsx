@@ -649,8 +649,11 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
                 type="button"
                 onClick={() => {
                   dismissIntro();
-                  islandCam.focus(786, 330, 1.35);
-                  if (matchMedia("(max-width: 900px)").matches)
+                  // Close enough to feel like arriving, wide enough to keep
+                  // every landmark and its label in the frame.
+                  const phone = matchMedia("(max-width: 900px)").matches;
+                  islandCam.focus(phone ? 770 : 775, 300, phone ? 1.08 : 1.22);
+                  if (phone)
                     document
                       .querySelector(".viewfinder")
                       ?.scrollIntoView({ block: "start" });

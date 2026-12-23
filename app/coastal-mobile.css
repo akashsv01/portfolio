@@ -744,3 +744,20 @@
     left: 45% !important;
   }
 }
+/* Exploring on a phone: a taller map that shows every landmark, then the
+   list of places on the page colour down to the end of the screen. */
+@media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {
+  .world.v2.scene-island.away:not(.inside, .touring) {
+    background: var(--panel);
+  }
+  .world.v2.scene-island.away:not(.inside, .touring) .ocean:not([data-overlay="tours"]) {
+    background: var(--panel);
+  }
+  .world.v2.scene-island.away:not(.inside, .touring) .viewfinder {
+    height: min(88vw, 50svh);
+  }
+  .world.v2.scene-island.away:not(.inside, .touring) .mobilePlaces a {
+    min-height: 60px;
+    font-size: 16px;
+  }
+}

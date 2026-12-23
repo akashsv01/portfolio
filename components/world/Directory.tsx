@@ -69,7 +69,7 @@ const destinations = [
     id: "certifications",
     title: c.name,
     type: "Credential",
-    terms: [c.name, ...c.skills].join(" "),
+    terms: [c.name, c.issuer, "certification", ...c.skills].join(" "),
   })),
   ...education.map((e) => ({
     id: "education",

@@ -22,7 +22,7 @@ const mono = localFont({
   preload: false,
   display: "swap",
 });
-const initTheme = `(()=>{const root=document.documentElement;let choice;try{choice=localStorage.getItem('asv-theme')}catch{} if(choice==='dark'||choice==='light')root.dataset.preference=choice;root.dataset.theme=root.dataset.preference||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(location.pathname==='/'){const link=document.createElement('link');link.rel='preload';link.as='image';link.fetchPriority='high';const small=matchMedia('(max-width:900px),(max-width:1149px) and (max-aspect-ratio:5/4)').matches;link.href='/world/'+(root.dataset.theme==='dark'?'night':'day')+(small?'-small':'')+'.webp';document.head.append(link)}})()`;
+const initTheme = `(()=>{const root=document.documentElement;let choice;try{choice=localStorage.getItem('asv-theme')}catch{} if(choice==='dark'||choice==='light')root.dataset.preference=choice;root.dataset.theme=root.dataset.preference||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})()`;
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,

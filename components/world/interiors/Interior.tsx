@@ -13,17 +13,6 @@ const title = (id: string) =>
   project(id)?.name ??
   (id === "projects" ? "Project City" : (locate(id)?.name ?? id));
 
-const readingTitles: Record<string, string> = {
-  about: "More about Akash",
-  experience: "Full work history and recommendations",
-  testimonials: "Recommendations",
-  automation: "Explore the technical skills behind the projects",
-  education: "Academic record",
-  contact: "Contact details and message form",
-  honors: "All awards and certifications",
-  certifications: "Academic awards",
-};
-
 type InteriorProps = {
   place: string;
   night: boolean;
@@ -40,7 +29,6 @@ export function Interior({
   onBack,
 }: InteriorProps) {
   const article = useRef<HTMLElement>(null);
-  const reading = useRef<HTMLDetailsElement>(null);
   const study = project(place);
   const district = locate(place);
   const address = study && addresses.find((b) => b.slug === place);
@@ -53,30 +41,20 @@ export function Interior({
         : title(place));
   const area = study ? "Project City" : district?.site;
 
-  function read(id?: string) {
-    const section = reading.current;
-    if (!section) return;
-    section.open = true;
-    const target =
-      (id && section.querySelector<HTMLElement>("#" + id)) || section;
-    if (target instanceof HTMLDetailsElement) target.open = true;
-    const focus = target.querySelector<HTMLElement>("summary, h2") ?? target;
-    if (focus.tagName !== "SUMMARY") focus.tabIndex = -1;
-    focus.focus({ preventScroll: true });
-    focus.scrollIntoView({ block: "start", behavior: "instant" });
-  }
-
   useEffect(() => {
     const el = article.current;
     if (!el) return;
     el.scrollTop = 0;
     el.focus({ preventScroll: true });
-    // A direct link to the credentials opens on the credentials.
-    if (place === "certifications")
-      el.querySelector(".dest-options")?.scrollIntoView({
-        block: "start",
-        behavior: "instant",
-      });
+    // Links such as #certifications or #sp open on that part of the page.
+    const locateSection = () => {
+      const id = location.hash.slice(1);
+      const section = id && el.querySelector("#" + CSS.escape(id));
+      if (section) section.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+    locateSection();
+    window.addEventListener("hashchange", locateSection);
+    return () => window.removeEventListener("hashchange", locateSection);
   }, [place]);
 
   return (
@@ -96,32 +74,23 @@ export function Interior({
       }
     >
       <LocationBar place={place} leave={onBack} />
-      {place === "skills" ? content : study ? (
-        <ProjectExhibit key={place} study={study} night={night} />
+      {study ? (
+        <>
+          <ProjectExhibit key={place} study={study} night={night} />
+          {content && (
+            <div className="dest-reading reading chapter">{content}</div>
+          )}
+        </>
       ) : district && isDistrict(district.id) ? (
         <DistrictExhibit
           key={place}
           district={district.id}
           place={place}
           night={night}
-          read={read}
-        />
+        >
+          {content}
+        </DistrictExhibit>
       ) : null}
-      {place !== "skills" && content &&
-        (study ? (
-          <div className="dest-reading reading chapter">{content}</div>
-        ) : (
-          <details
-            key={"reading-" + place}
-            className="dest-appendix"
-            ref={reading}
-            open={place === "testimonials"}
-          >
-            <summary>{readingTitles[place] ?? "Read more"}</summary>
-            <div className="dest-reading reading chapter">{content}</div>
-          </details>
-        ))}
-
     </article>
   );
 }

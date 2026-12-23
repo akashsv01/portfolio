@@ -324,20 +324,8 @@ a:is(.resume, .secondary, .textLink):hover svg {
   :root:active-view-transition * {
     transition: none !important;
   }
-  .timeline details::details-content {
-    interpolate-size: allow-keywords;
-    block-size: 0;
-    overflow: clip;
-    transition:
-      block-size 0.4s var(--ease),
-      content-visibility 0.4s allow-discrete;
-  }
-  .timeline details[open]::details-content {
-    block-size: auto;
-  }
   @supports (animation-timeline: view()) {
-    .feature .art,
-    .award {
+    .feature .art {
       animation: arrive linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 48%;

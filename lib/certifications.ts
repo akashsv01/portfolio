@@ -17,6 +17,18 @@ export type Certification = {
 
 export const certifications: Certification[] = [
   {
+    id: "aws-ai-practitioner",
+    name: "AWS Certified AI Practitioner",
+    issuer: "Amazon Web Services",
+    issuerUrl: "https://aws.amazon.com/certification/",
+    issued: "Dec 2026",
+    credentialUrl:
+      "https://www.credly.com/badges/8ec04f3a-49b7-4628-ba36-37ae83100fd4/public_url",
+    skills: ["Generative AI", "Machine Learning", "AWS Cloud"],
+    aliases: ["ai practitioner"],
+    badgeImage: "/certifications/aws-ai-practitioner.png",
+  },
+  {
     id: "genai-blue-belt",
     name: "Cisco Generative AI Blue Belt 2024",
     issuer: "Cisco",

@@ -211,7 +211,7 @@ export const directions: Record<string, string> = {
   contact:
     "Akash is looking for software and AI engineering roles in 2027. You can reach him here.",
   recruiter:
-    "Start with Akash’s Resume or scroll through his experience, projects and education.",
+    "Start with Akash’s resume or scroll through his experience, projects and education.",
   testimonials:
     "Read what Akash’s colleagues noticed about the way he works with others.",
   automation:

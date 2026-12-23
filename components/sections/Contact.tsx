@@ -64,30 +64,21 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="band">
-      <div className="wrap split">
-        <div>
-          <h2>Get in touch</h2>
-          <p>
-            I’m looking for 2027 new grad roles in software and AI engineering.
-            I expect to graduate from Maryland in May 2027.
-          </p>
-          <div className="addresses">
-            <a href={"mailto:" + personal.email}>{personal.email}</a>
-            <a href={"tel:" + personal.phone.replace(/[^0-9+]/g, "")}>
-              {personal.phone}
-            </a>
-            <div>
-              <a href={personal.linkedin} className="textLink">
-                LinkedIn <Icon name="external" size={15} />
-              </a>
-              <a href={personal.github} className="textLink">
-                GitHub <Icon name="external" size={15} />
-              </a>
-            </div>
-          </div>
-        </div>
-        <form onSubmit={handleSubmit}>
+    <section className="dest-section dest-write" aria-label="Send a message">
+      <div>
+        <h3>Send me a message</h3>
+        <p>
+          Hiring for 2027, or working on something I could help with? Tell me a
+          little about it. I expect to graduate from Maryland in May 2027.
+        </p>
+        <p>
+          Prefer to call?{" "}
+          <a href={"tel:" + personal.phone.replace(/[^0-9+]/g, "")}>
+            {personal.phone}
+          </a>
+        </p>
+      </div>
+        <form id="contact-form" onSubmit={handleSubmit}>
           <label>
             Name
             <input
@@ -113,7 +104,7 @@ export default function Contact() {
             Message
             <textarea
               name="message"
-              rows={4}
+              rows={6}
               required
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
@@ -131,7 +122,6 @@ export default function Contact() {
                 : ""}
           </p>
         </form>
-      </div>
     </section>
   );
 }

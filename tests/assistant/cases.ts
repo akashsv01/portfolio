@@ -70,6 +70,7 @@ export const cases: Case[] = [
   { id: "pr-events-personal",area:"projects",turns:["What did Akash contribute to Terrapin Events?"],all:["registration API","waitlist"] },
   { id: "pr-events-how",area:"projects",turns:["How does Terrapin Events stop double booking?"],all:["locks the event row"] },
   { id: "cert-issuer",area:"skills",turns:["Does he have an Azure badge?"],all:["can’t verify","CCNA"] },
+  { id: "cert-aws",area:"skills",turns:["Is he AWS certified?"],all:["AWS Certified AI Practitioner","Dec 2026"],none:["can’t verify","CCNA"] },
   { id: "cert-unverified",area:"skills",turns:["Is he an AWS certified solutions architect?"],all:["can’t verify"] },
   { id: "typo-role-ciso",area:"experience",turns:["What did he work on at Ciso?"],all:["Cisco"] },
   { id: "pr-count", area: "projects", turns: ["Show me his projects"], all: ["13"], action: "go:projects" },

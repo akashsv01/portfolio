@@ -19,7 +19,7 @@ const LivingScene = dynamic(() => import("../scene/LivingScene"), {
 const compactArt =
   "(max-width:900px),(max-width:1149px) and (max-aspect-ratio:5/4)";
 
-// Match the head preload and CSS on the very first effect. The React theme
+// Match PreloadIsland and the CSS on the very first effect. The React theme
 // observer may still be hydrating, especially on a dark-mode phone.
 function watchPainting(image: HTMLImageElement) {
   const media = matchMedia(compactArt);

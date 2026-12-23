@@ -67,23 +67,27 @@ function Tool({ name, icon }: { name: string; icon: string }) {
 export default function Skills({
   id = "skills",
   recruiter = false,
+  embedded = false,
 }: {
   id?: string;
   recruiter?: boolean;
+  /** The district page already carries the title. */
+  embedded?: boolean;
 }) {
   return (
     <section
       className="techDirectory"
       id={id}
       tabIndex={-1}
-      aria-labelledby={`${id}-title`}
+      aria-label="Technical skills"
     >
-      <h2 id={`${id}-title`}>Technical skills</h2>
+      {!embedded && <h2>Technical skills</h2>}
+      <div className="techDomains">
       {skillsNetworkGroups.map((group) => {
         const project = projects.find((p) => p.slug === group.slug);
         const job = experiences.find((e) => e.id === group.experience);
         return (
-          <div className="techDomain" key={group.id}>
+          <div className="techDomain" id={`${id}-${group.id}`} key={group.id}>
             <h3>{group.label}</h3>
             <ul>
               {group.tools.map(([name, icon]) => (
@@ -108,6 +112,7 @@ export default function Skills({
           </div>
         );
       })}
+      </div>
     </section>
   );
 }

@@ -71,9 +71,7 @@ h3 {
 .row,
 .row a,
 .projectLinks,
-figcaption,
-.quoteNav,
-.addresses div {
+figcaption {
   display: flex;
   gap: 20px;
   align-items: center;
@@ -81,74 +79,6 @@ figcaption,
 .sectionTop {
   justify-content: space-between;
 }
-.timeline {
-  padding-left: 26px;
-  border-left: 1px solid var(--line);
-}
-.timeline details {
-  padding-block: 26px;
-  border-bottom: 1px solid var(--line);
-  position: relative;
-}
-.timeline details:first-child {
-  padding-top: 0;
-}
-.timeline details:last-child {
-  border: 0;
-  padding-bottom: 0;
-}
-.timeline summary {
-  position: relative;
-  list-style: none;
-  padding-right: 36px;
-  color: var(--muted);
-}
-.timeline summary::-webkit-details-marker {
-  display: none;
-}
-.timeline summary:before {
-  content: "";
-  position: absolute;
-  top: 7px;
-  left: -32px;
-  width: 11px;
-  height: 11px;
-  background: var(--bg);
-  border: 2px solid var(--muted);
-  border-radius: 100%;
-}
-.timeline [open] summary:before {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.timeline strong {
-  display: block;
-  margin: 6px 0;
-  font-size: clamp(21px, 2vw, 30px);
-  color: var(--text);
-  font-weight: 550;
-  letter-spacing: -0.03em;
-}
-.timeline svg {
-  position: absolute;
-  right: 2px;
-  top: 36%;
-  transition: transform 0.4s var(--ease);
-}
-.timeline [open] svg {
-  transform: rotate(45deg);
-}
-.timeline ul {
-  list-style: disc;
-  padding-left: 18px;
-}
-.timeline li + li {
-  margin-top: 10px;
-}
-.timeline li::marker {
-  color: var(--accent);
-}
-.timeline details[open] > :not(summary),
 .tools,
 figure,
 .case article {
@@ -174,8 +104,7 @@ figure,
 .projectLinks {
   margin-top: 20px;
 }
-.repo,
-.quoteNav button {
+.repo {
   display: grid;
   place-items: center;
   min-width: 42px;
@@ -258,8 +187,7 @@ figure,
   margin: 28px 0;
 }
 .badges h3,
-.contests h3,
-.award h3 {
+.contests h3 {
   font-size: 24px;
   letter-spacing: -0.025em;
   margin-top: 10px;
@@ -270,26 +198,6 @@ figure,
 }
 .badges .textLink {
   margin-top: auto;
-}
-.quoteNav {
-  gap: 0;
-}
-.quoteNav button {
-  min-width: 26px;
-}
-.quoteNav button:first-child,
-.quoteNav button:last-child {
-  width: 44px;
-}
-.quoteNav i {
-  width: 7px;
-  height: 7px;
-  border-radius: 100%;
-  background: var(--muted);
-}
-.quoteNav [aria-pressed="true"] i {
-  background: var(--accent);
-  transform: scale(1.55);
 }
 .reverse {
   display: inline-flex;
@@ -320,32 +228,10 @@ figcaption img {
   font-size: 20px;
   margin-top: 28px;
 }
-.contests p,
-.award p {
+.contests p {
   margin-top: 8px;
   font-size: 16px;
 }
-.award {
-  display: grid;
-  grid-template-columns: 1fr 22%;
-  gap: 6%;
-  align-items: center;
-}
-.award + .award {
-  padding-top: 28px;
-  margin-top: 28px;
-  border-top: 1px solid var(--line);
-}
-.award > button {
-  position: relative;
-}
-.award > button img {
-  border-radius: 5px;
-}
-.award > button:hover {
-  transform: scale(1.06);
-}
-.award > button svg,
 dialog button {
   position: absolute;
   right: 0;
@@ -381,12 +267,6 @@ dialog::backdrop {
 }
 body:has(dialog[open]) {
   overflow: hidden;
-}
-.addresses {
-  display: grid;
-  gap: 14px;
-  margin-top: 32px;
-  font-size: 18px;
 }
 #contact label {
   display: block;
@@ -475,10 +355,6 @@ footer > svg {
   figcaption img {
     width: 44px;
     height: 44px;
-  }
-  .award {
-    grid-template-columns: 1fr 26%;
-    gap: 4%;
   }
   footer .sectionTop {
     padding-right: 55px;

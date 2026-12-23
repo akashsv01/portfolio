@@ -7,6 +7,8 @@ import { Interior } from "../../components/world/interiors/Interior";
 import { ProjectReading } from "../../components/world/interiors/ProjectReading";
 import { places, project } from "../../lib/world";
 import { studies } from "../../lib/studies";
+import { experiences } from "../../lib/data";
+import { certifications } from "../../lib/certifications";
 import { painted } from "../../lib/destinations";
 import ProjectStory from "../../components/world/ProjectStory";
 
@@ -47,12 +49,11 @@ test("The skills directory opens directly without intermediate tabs",()=>{
   assert.doesNotMatch(directory,/dest-appendix|Technical domains/);
 });
 for (const { id } of districts.filter(p=>p.id!=="skills")) {
-  test(id + " keeps registered object coordinates, supplemental reading and a selected landmark across themes", () => {
+  test(id + " keeps registered object coordinates and a selected landmark across themes", () => {
     const day = render(id);
     const night = render(id, true);
     assert.ok(day.includes('src="/world/day.webp"'));
     assert.ok(night.includes('src="/world/night.webp"'));
-    assert.ok(day.includes("Supplemental material"));
     const targets = (html: string) => html.match(/<button class="dest-object"[^>]*>/g) ?? [];
     const buttons = targets(day);
     assert.ok(buttons.length >= 2);
@@ -95,7 +96,19 @@ test("Every case study follows the same order and names its architecture", () =>
   }
 });
 test("Direct aliases open the correct collection or recommendations", () => {
-  assert.match(render("certifications"), /Verify credential/);
-  assert.match(render("testimonials"), /<details class="dest-appendix" open=""/);
-  assert.match(render("testimonials"), /Recommendations/);
+  assert.match(render("certifications"), /id="certifications"[\s\S]*Verify credential/);
+  assert.match(render("testimonials"), /id="testimonials"[\s\S]*Recommendations/);
+});
+test("District pages show their content without dropdowns", () => {
+  for (const { id } of districts) assert.doesNotMatch(render(id), /<details|<summary/, id);
+  assert.match(render("contact"), /Supplemental material/);
+  const work = render("experience");
+  for (const job of experiences)
+    for (const point of job.points) assert.ok(work.includes(point.replaceAll("&", "&amp;")), point);
+  const honors = render("honors");
+  for (const c of certifications) {
+    assert.ok(honors.includes(c.credentialUrl), c.name);
+    assert.ok(honors.includes(c.issued), c.name);
+  }
+  assert.doesNotMatch(honors, /expire/i);
 });

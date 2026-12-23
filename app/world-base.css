@@ -59,8 +59,7 @@
 .mobilePlaces a,
 .fullLink,
 .reader header,
-.reader nav,
-.branch {
+.reader nav {
   display: flex;
   align-items: center;
 }

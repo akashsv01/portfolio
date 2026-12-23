@@ -20,21 +20,7 @@ export default function Destination({
   onBack,
 }: Props) {
   const study = project(place);
-  const section =
-    place === "automation"
-      ? "skills"
-      : place === "certifications"
-        ? "honors"
-        : place;
-  const content = study ? (
-    <ProjectReading p={study} />
-  ) : (
-    <>
-      {pages[section]}
-      {place === "honors" && pages.certifications}
-      {place === "experience" && pages.testimonials}
-    </>
-  );
+  const content = study ? <ProjectReading p={study} /> : pages[place];
   return (
     <Interior
       place={place}

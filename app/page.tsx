@@ -1,10 +1,6 @@
 import World from "@/components/world/World";
-import About from "@/components/sections/About";
-import CareerTimeline from "@/components/sections/CareerTimeline";
+import { PreloadIsland } from "@/components/world/PreloadIsland";
 import Skills from "@/components/sections/Skills";
-import Certifications from "@/components/sections/Certifications";
-import Testimonials from "@/components/sections/Testimonials";
-import HonorsAwards from "@/components/sections/HonorsAwards";
 import Contact from "@/components/sections/Contact";
 import "./world.css";
 import "./atlas.css";
@@ -13,6 +9,7 @@ export const metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <>
+      <PreloadIsland />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -32,13 +29,7 @@ export default function Home() {
       </noscript>
       <World
         pages={{
-          about: <About />,
-          experience: <CareerTimeline />,
-          education: <CareerTimeline academic />,
-          skills: <Skills />,
-          certifications: <Certifications />,
-          testimonials: <Testimonials />,
-          honors: <HonorsAwards />,
+          skills: <Skills embedded />,
           contact: <Contact />,
         }}
       />

@@ -236,7 +236,7 @@ test("deterministic | verified technologies, education, awards and credentials",
   );
   assert.match(
     respond("Is his CCNA still active?").answer,
-    /validity is unverified/,
+    /only have issue dates.*Credly page shows the current status/,
   );
   const award = respond("Did he win the Smart India Hackathon?");
   assert.match(award.answer, /finalist/i);

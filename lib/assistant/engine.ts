@@ -785,7 +785,10 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
     ? /\b(?:aws|amazon|azure|microsoft|gcp|google|oracle|pmp|kubernetes|cisco)\b/.exec(q)?.[0].replace("aws", "amazon")
     : undefined;
   const fromVendor = certifications.filter((c) => credentialIssuer && c.issuer.toLowerCase().includes(credentialIssuer));
-  if (credentialIssuer && !fromVendor.length) {
+  // Holding one AWS credential says nothing about the others.
+  const otherAws = credentialIssuer === "amazon" && !certs.length &&
+    /\b(architect|developer|sysops|devops|cloud practitioner|cloudops|data engineer|security|networking|machine learning|professional|associate|specialty)\b/.test(q);
+  if (credentialIssuer && (!fromVendor.length || otherAws)) {
     return reply({intent:"unsupported",grounded:false,
       answer:"I can’t verify that credential. Akash’s listed certifications are " + list(certifications.map((c) => c.name)) + ".",
       destinations:["certifications"],focus:certifications.map(x=>"cert:"+x.id)});
@@ -802,11 +805,11 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
         : credentialIssuer
           ? fromVendor.includes(x)
           : /\b(ai|generative)\b/.test(q)
-          ? x.id === "genai-blue-belt"
+          ? x.skills.includes("Generative AI")
           : true,
     );
     const status = /\b(active|current\w*|valid|expire\w*|renew\w*)\b/.test(q)
-      ? " The records establish issue dates only. Current validity is unverified."
+      ? " I only have issue dates here. The linked Credly page shows the current status."
       : "";
     return reply({
       intent: certs.length ? "cert" : "certs",

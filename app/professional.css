@@ -85,8 +85,7 @@
   isolation: isolate;
   padding-block: clamp(36px, 3.75vw, 60px);
 }
-.profileIntro::after,
-.destination > .techDirectory > h2::after {
+.profileIntro::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -334,25 +333,24 @@
   container: skills / inline-size;
 }
 .destination > .techDirectory {
-  padding: 0 var(--dest-gutter) max(100px, env(safe-area-inset-bottom));
+  padding: clamp(14px, 1.6vw, 26px) var(--dest-gutter) max(104px, env(safe-area-inset-bottom));
 }
-.destination > .techDirectory > h2 {
-  position: relative;
-  isolation: isolate;
-  margin: 0;
-  padding-block: clamp(32px, 4vw, 64px);
-  font-size: var(--type-destination);
-}
-.destination > .techDirectory > h2::after {
-  background-size: max(175%, 580px) auto;
-  background-position: right 65%;
+/* Two balanced columns keep every tool within about two screens. */
+.techDomains {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(32px, 5.5%, 72px);
 }
 .techDomain {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr) minmax(0, 1.45fr);
-  gap: 14px 3.2%;
-  padding-block: clamp(22px, 2.2vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-block: clamp(22px, 2.2vw, 30px);
   border-top: 1px solid var(--rule);
+  scroll-margin-block: 90px;
+}
+.techDomain h3:focus {
+  outline: none;
 }
 .techDirectory .techDomain h3 {
   font-size: clamp(1.125rem, 1.5vw, 1.375rem);
@@ -388,7 +386,9 @@
     [src$="/flask.svg"],
     [src$="/langchain.svg"],
     [src$="/amazonwebservices.svg"],
-    [src$="/java.svg"]
+    [src$="/java.svg"],
+    [src$="/mysql.svg"],
+    [src$="/neo4j.svg"]
   ) {
   filter: brightness(0) invert(1);
 }
@@ -411,25 +411,12 @@
   text-wrap: pretty;
   max-width: 66ch;
 }
-@container skills (max-width: 58rem) {
-  .techDomain {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 18px 6%;
-  }
-  .techDomain h3 {
-    grid-column: 1 / -1;
-  }
-}
-@container skills (max-width: 40rem) {
-  .techDomain {
-    grid-template-columns: 1fr;
-    gap: 16px;
+@container skills (max-width: 46rem) {
+  .techDomains {
+    grid-template-columns: minmax(0, 1fr);
   }
   .techDomain ul {
     gap: 12px 20px;
-  }
-  .techPractice :is(a, strong) {
-    padding-bottom: 5px;
   }
 }
 @media (max-width: 58rem) {
@@ -515,11 +502,6 @@
   .profileIndex a {
     padding-block: 9px;
   }
-  .destination > .techDirectory > h2::after {
-    left: 55%;
-    background-size: 440px auto;
-    mask-image: linear-gradient(to right, transparent, #000 48%);
-  }
 }
 @media (max-width: 30rem) {
   .profileMast > div,
@@ -547,13 +529,6 @@
   }
   .profileLinks a:not(.profileResume) svg {
     display: none;
-  }
-  .destination > .techDirectory > h2 {
-    font-size: 1.75rem;
-  }
-  .destination > .techDirectory > h2::after {
-    left: 57%;
-    background-size: 360px auto;
   }
 }
 @media (max-width: 22rem) {

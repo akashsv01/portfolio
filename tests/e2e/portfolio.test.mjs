@@ -144,6 +144,10 @@ test("Reading surfaces make skills, events and recruiter navigation directly ava
     await events.locator('a[href*="linkedin.com/posts/"]').count(),
     2,
   );
+  await p.goto(root + "#contact");
+  const form = p.locator("#contact-form");
+  for (const field of ["Name", "Email", "Message"])
+    assert.ok(await form.getByLabel(field).isVisible(), field);
   await p.goto(root + "#recruiter");
   await p.locator(".profileNav").waitFor();
   await checkCopy(p);

@@ -22,22 +22,21 @@
 }
 .world.v2 .eventSpread {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(26px, 5vw, 80px);
-  margin-bottom: 36px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(26px, 3.4vw, 56px);
 }
 .eventSpread article {
-  border-top: 2px solid var(--dest-ink);
-  padding-top: 22px;
+  border-top: 1px solid var(--dest-line);
+  padding-top: 20px;
 }
-.eventSpread article h3 {
-  font-size: clamp(24px, 2.1vw, 32px);
+.world .eventSpread article h4 {
+  font-size: clamp(21px, 1.7vw, 26px);
   line-height: 1.13;
   letter-spacing: -0.035em;
   text-wrap: balance;
   margin: 10px 0 14px;
 }
-.eventSpread article h3 span {
+.eventSpread article h4 span {
   color: var(--dest-blue);
 }
 .eventSpread article p {
@@ -48,7 +47,7 @@
 .eventSpread .dest-actions {
   margin-top: 12px;
 }
-@media (max-width: 740px) {
+@media (max-width: 900px) {
   .world.v2 .eventSpread {
     grid-template-columns: 1fr;
   }
