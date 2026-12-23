@@ -1,6 +1,29 @@
 # Akash World development handover
 
-## 16 December 2026 · World, journey and concierge
+## 22 December 2026 · Professional profile and Project City
+
+Start with the [browser review](design-v5/README.md), [evidence matrix](design-v5/project-verification.md) and [verification results](design-v5/results.md). The local starting checkpoint is `df4f8a6a1ed9a80063288fc1146053c3723c965e` on `main-g6b362`. The owner subsequently requested updates on `main`. Application commits `0119bd1` and `f985082` reached GitHub and the existing Vercel integration published the update. Public URLs and the hosted PDF were checked. The older notes below describe previous versions.
+
+### Current architecture
+
+- Next.js App Router, TypeScript, local fonts, Tailwind and route styles. Two registered Canvas 2D environments share a world camera, path network and guide. The portal, project signs, text, reading controls and navigation remain HTML. No database or external model is required.
+- `lib/data.ts`, `lib/skills.ts`, `lib/honors.ts` and the certification records supply the professional sections. `public/resume.pdf` is the approved November 17 original. Keep it intact until a replacement is approved.
+- `lib/projects/featured.ts` and `archive.ts` feed `lib/studies.ts`. A public source URL must lead to the repository root. Reports can lead to actual PDFs at pinned revisions. A private record uses `privateRepo`. Keep team scope, personal work and controlled results separate. No remote fetch is needed to render a case.
+- `components/world/interiors/Destination.tsx` is the dynamic boundary between the island and its exhibits. Its code loads on approach or direct entry. The island reuses the same tram geometry and navigator color ramps across visits. Keep the 96 street intervals aligned with the curve in `components/world/scene/city.ts`.
+- `ProjectExhibit`, `ProjectReading`, `ProjectCapture`, `Workflow` and `app/project-edition.css` supply the introduction, technical story, diagrams, enlarged captures and case navigation. OmniPitch retains its painted studio. Terrapin Events includes a front-end queue illustration in `SeatQueue.tsx`. It never sends a registration. Run `node scripts/art/pavilion.cjs` from the repo root to regenerate the two map sprites and two case image sizes.
+- Project City has 13 addresses. `lib/projectCity.ts` extends the street graph to South Pier. `ProjectCity.tsx` measures actual labels, moves them above nearby names where possible and keeps the directory available. The narrow portrait layout prioritizes touch targets and lists all projects below the map.
+- `World.tsx` and `useDoor.ts` own hash routes, camera restoration and approach transitions. Preserve App Router history when changing a hash. Test Back from a case during an active tour. `lib/world.ts` and `components/world/tour` hold six routes, narration and playback. State in session storage uses stable route and destination IDs. Keep the legacy display-name table for bookmark migration.
+- `Recruiter.tsx` supplies both `/#recruiter` and `/recruiter`. It links back to cases with origin context. `Skills.tsx` renders all eight groups directly. `professional.css`, `atlas.css` and `itinerary.css` control the reading, navigation and tour layouts.
+- ASV.ai persists in the root layout during client navigation. It docks on the left at desktop widths and moves to compact controls on small screens. The conversation stays in memory. A validated location and recent context help interpret follow-ups. Explicit navigation uses the registered world actions. The optional server provider can choose an existing fact, with the final wording and actions controlled locally. Set `ASV_OFFLINE=1` to prevent provider calls, even with a key.
+
+### Verification and maintenance
+
+Run `npm test`, `npm run lint`, `node node_modules/typescript/bin/tsc --noEmit` and `npm run build`. For local browser checks set `$env:ASV_OFFLINE="1"` and run `npm run start -- -H 127.0.0.1 -p 3042`. In another terminal set `$env:PORT="3042"` and `$env:BROWSER_CHANNEL="chrome"` for installed Chrome. Run `npm run test:smoke` and `npm run test:e2e`.
+
+Local checks passed for the build, standalone types, ESLint, 84 unit and integration tests, three smoke tests and 23 browser tests. The desktop Lighthouse score was 99. Mobile ranged from 71 to 93 with a median of 73. Initial interaction cost and physical phone testing remain priorities. The [results log](design-v5/results.md) separates the release checks from the remaining real-device, contrast, assistive technology, outside service and live-provider work. When adding a project, update the case record, project art, placement, walking graph, itinerary, assistant evidence and associated test expectations together. Check the mobile title, map names, source actions, recruiter path, assistant and tour replay. Keep raw recordings, debug logs and environment files out of new commits.
+
+## Historical handover · 16 December 2026 · World, journey and concierge
+
 
 Starting checkpoint `c23ab88e4f674249de8787d53fe7fc3081f4da07` on `main-g6b362`. The working tree was clean at the audit. The changes from this pass remain local. No new checkpoint, push, deployment or paid calls. Keep the approved 17 November PDF. Its SHA-256 digest matches `public/resume.pdf` byte for byte. See [public repository review](github-audit.md), [prioritized audit and concept boards](design-v4/README.md) and [test results and open work](design-v4/results.md). The archived notes at the end describe an earlier slice.
 
