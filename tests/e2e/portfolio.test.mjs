@@ -172,12 +172,12 @@ test("Reading surfaces make skills, events and recruiter navigation directly ava
       await jump.getAttribute("aria-controls"),
     );
   }
-  await p.locator('.profileIndex a[href*="biteright"]').click();
+  await p.locator('.profileFeature a[href*="omnipitch"]').click();
   await p.getByRole("link", { name: "Back to Recruiter View" }).first().click();
   await p.locator(".profileReader").waitFor();
   await p.waitForFunction(() => {
-    const box = document.querySelector("#project-biteright").getBoundingClientRect();
-    return box.top >= 0 && box.bottom <= innerHeight;
+    const box = document.querySelector("#project-omnipitch").getBoundingClientRect();
+    return box.top >= 0 && box.top < innerHeight / 2;
   });
   await checkCopy(p);
 });

@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight, Download, Mail } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight, Download, Mail } from "lucide-react";
 import Skills from "@/components/sections/Skills";
 import Icon from "@/components/ui/Icon";
 import { education, personal, projects, story } from "@/lib/data";
 import { certifications } from "@/lib/certifications";
 import { academicAwards, hackathons } from "@/lib/honors";
 import { toolsIn } from "@/lib/technology";
+import { recruiterPicks } from "@/lib/recruiter";
 import { TechList } from "@/components/ui/Technology";
 import { Enlarge } from "@/components/ui/Enlarge";
 import { CareerPath } from "./CareerPath";
@@ -140,15 +141,15 @@ function ProjectLink({ project }: { project: (typeof projects)[number] }) {
   );
 }
 
-function Projects() {
+function Projects({ embedded }: { embedded: boolean }) {
   return (
     <>
-      {projects
-        .filter((p) => p.featured)
-        .map((project) => (
+      {recruiterPicks.map((slug) => {
+        const project = projects.find((p) => p.slug === slug)!;
+        return (
           <article
-            key={project.slug}
-            id={"project-" + project.slug}
+            key={slug}
+            id={"project-" + slug}
             className="profileEntry profileFeature"
           >
             <Image
@@ -167,32 +168,14 @@ function Projects() {
               </p>
               <p>{project.desc}</p>
               <p>{project.contribution}</p>
-              <TechList names={toolsIn(project.slug).slice(0, 6)} />
+              <TechList names={toolsIn(slug).slice(0, 6)} />
             </div>
           </article>
-        ))}
-      <ul className="profileIndex">
-        {projects
-          .filter((p) => !p.featured)
-          .map((project) => (
-            <li key={project.slug} id={"project-" + project.slug}>
-              <Image
-                src={project.thumbnail}
-                alt=""
-                width={108}
-                height={72}
-                unoptimized
-              />
-              <div>
-                <ProjectLink project={project} />
-                <span className="profileMeta">
-                  {project.role} · {project.year}
-                </span>
-              </div>
-              <p>{project.desc}</p>
-            </li>
-          ))}
-      </ul>
+        );
+      })}
+      <a className="profileMore" href={(embedded ? "" : "/") + "#archive"}>
+        Explore all projects <ArrowRight aria-hidden="true" size={18} />
+      </a>
     </>
   );
 }
@@ -288,7 +271,7 @@ export default function Recruiter({
       data-embedded={embedded}
       aria-labelledby={prefix + "name"}
     >
-      <header className="profileIntro" id={prefix + "about"} tabIndex={-1}>
+      <header className="profileIntro" id={prefix + "top"} tabIndex={-1}>
         <div>
           <h1 id={prefix + "name"}>{personal.name}</h1>
           <p className="profileRole">
@@ -322,7 +305,7 @@ export default function Recruiter({
         </section>
         <section id={prefix + "projects"} tabIndex={-1}>
           <h2>Projects</h2>
-          <Projects />
+          <Projects embedded={embedded} />
         </section>
         <Skills id={prefix + "skills"} recruiter />
         <section id={prefix + "education"} tabIndex={-1}>
@@ -371,7 +354,7 @@ export default function Recruiter({
             {personal.email}
           </a>
           <ProfileLinks />
-          <Jump embedded={embedded} to={prefix + "about"}>
+          <Jump embedded={embedded} to={prefix + "top"}>
             <ArrowUp aria-hidden="true" size={16} /> Back to top
           </Jump>
         </footer>

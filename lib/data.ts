@@ -24,24 +24,24 @@ export const story = [
     id: "background",
     title: "A little about me",
     body: [
-      "I grew into software in Hyderabad, where I studied computer science at Vasavi College of Engineering. An internship at S&P Global was my first look at how much time a small piece of automation can give back to a team.",
-      "Then I joined Cisco in Bengaluru, first as an intern and then as an engineer. I spent two years helping keep production networks running. When something broke, the answer was usually somewhere in thousands of lines of logs.",
+      "I found my way into software in Hyderabad, where I studied computer science. Early on I saw how much time a small, well-made tool can give back to people. That idea still shapes what I choose to build.",
+      "I then spent two years as an engineer, helping keep systems running that people relied on every day. It taught me to stay calm when something breaks and to find the real cause before reaching for a fix. Now I’m in Maryland, finishing my master’s and still learning.",
     ],
   },
   {
     id: "work",
     title: "What I work on",
     body: [
-      "I like problems where good software has to make sense of messy information. At Cisco I built Python automation and a generative AI tool that helped engineers find the relevant part of a log.",
-      "At the University of Maryland I’ve kept following that thread. I’ve built a course planner that checks its suggestions against degree requirements, a tournament simulator with live fan rooms and, with a team, a football replay viewer where you can check the commentary for yourself.",
+      "I like problems where there’s plenty of information and not much clarity. My favorite kind of work turns something messy into something a person can understand and act on.",
+      "These days that often involves AI. I care about making it useful, but also easy to check, so people can see where an answer came from and make up their own minds.",
     ],
   },
   {
     id: "approach",
     title: "My engineering approach",
     body: [
-      "I start with the person who has to use the result. What do they need to decide, and what would make them trust it? That usually tells me what to build first and what to leave out.",
-      "I also try to break my own work early. For Terrapin Events that meant sending 50 requests at one seat and checking that exactly one person got it, 20 times in a row.",
+      "I start with the person who’ll use the result. What do they need to decide, and what would make them trust it? That usually tells me what to build first and what to leave out.",
+      "Then I try to break my own work before anyone else can. I’d rather find the weak spot early, fix it, and hand over something people can depend on.",
     ],
   },
   {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
+import { recruiterReturn } from "@/lib/recruiter";
 
 type LinkProps = {
   slug: string;
@@ -21,7 +22,7 @@ function Destination({
     return (
       <Link
         className="project-return"
-        href={recruiter ? "/recruiter#project-" + slug : "/#" + slug}
+        href={recruiter ? recruiterReturn(slug) : "/#" + slug}
       >
         <ArrowLeft size={18} aria-hidden="true" />
         {recruiter ? "Back to Recruiter View" : "Back to exhibit"}
@@ -57,8 +58,8 @@ export function StoryLink(props: LinkProps) {
 
 function Return({ slug, recruiter = false }: { slug: string; recruiter?: boolean }) {
   return (
-    <Link href={recruiter ? "/recruiter#project-" + slug : "/#projects"}>
-      <span>All projects</span>
+    <Link href={recruiter ? recruiterReturn(slug) : "/#projects"}>
+      <span>{recruiter ? "Return" : "All projects"}</span>
       <strong>{recruiter ? "Back to Recruiter View" : "Back to Project City"}</strong>
     </Link>
   );

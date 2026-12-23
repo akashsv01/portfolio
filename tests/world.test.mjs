@@ -41,7 +41,10 @@ test("Project links in the recruiter view and sitemap stay in sync", async () =>
     [...new Set(text.match(/\/projects\/[a-z0-9-]+(?=[?"<])/g))].sort();
   const pages = paths(xml);
   assert.ok(pages.length === 13);
-  assert.deepEqual(paths(html), pages);
+  const projects = html.slice(html.indexOf('id="projects"'), html.indexOf('id="skills"'));
+  assert.equal(paths(projects).length, 4, "recruiters see the strongest few");
+  assert.match(projects, /href="\/#archive"[^>]*>Explore all projects/);
+  for (const url of paths(html)) assert.ok(pages.includes(url), url);
   for (const url of pages) {
     const page = await (await read(url)).text();
     if (url.endsWith("/terrapin-events")) {

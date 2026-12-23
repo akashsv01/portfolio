@@ -22,10 +22,9 @@ type Props = {
 };
 
 /** Where each part of the story leads next. */
-const storyLinks: Record<string, [string, string]> = {
+const storyLinks: Record<string, [string, string] | undefined> = {
   background: ["experience", "See my experience"],
   work: ["projects", "Explore my projects"],
-  approach: ["terrapin-events", "See the test for Terrapin Events"],
   next: ["contact", "Get in touch"],
 };
 /** Experience artwork runs left to right in time. The page reads newest first. */
@@ -108,9 +107,11 @@ export function DistrictExhibit({ district, night, children }: Props) {
                   {part.body.map((text) => (
                     <p key={text}>{text}</p>
                   ))}
-                  <a href={"#" + storyLinks[part.id][0]}>
-                    {storyLinks[part.id][1]} <ArrowRight size={17} />
-                  </a>
+                  {storyLinks[part.id] && (
+                    <a href={"#" + storyLinks[part.id]![0]}>
+                      {storyLinks[part.id]![1]} <ArrowRight size={17} />
+                    </a>
+                  )}
                 </div>
               </section>
             ))}

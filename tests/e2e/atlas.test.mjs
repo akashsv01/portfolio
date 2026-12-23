@@ -34,6 +34,7 @@ test("Every destination is in the header or one labelled menu at every width", a
       if (await menu.isVisible()) {
         await menu.click();
         nav = p.getByRole("navigation", { name: "All destinations" });
+        await nav.waitFor();
       }
       for (const name of names)
         assert.ok(await nav.getByRole("link", { name: new RegExp("^" + name) }).first().isVisible(), width + " " + name);
@@ -121,4 +122,31 @@ test("A new destination starts at the top and names itself once", async () => {
   await p.waitForTimeout(900);
   assert.ok((await p.evaluate(() => scrollY)) < 20);
   assert.match(await p.title(), /The Vora Atlas/);
+});
+
+test("Recruiter sections stay on one line each and all projects are a link away", async () => {
+  await Promise.all(
+    [360, 390, 768, 800, 929, 1024, 1280, 1366, 1440, 1536, 1811, 1920, 2560].map(async (width) => {
+      const p = await open("recruiter", width, 900);
+      const state = await p.locator(".profileNav").evaluate((nav) => {
+        const links = [...nav.querySelectorAll("a")];
+        return {
+          split: links.filter((a) => {
+            const text = document.createRange();
+            text.selectNodeContents(a);
+            return new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+          }).map((a) => a.textContent),
+          rows: new Set(links.map((a) => Math.round(a.getBoundingClientRect().top))).size,
+          wide: document.documentElement.scrollWidth > innerWidth,
+        };
+      });
+      assert.deepEqual(state.split, [], width + " px");
+      assert.ok(!state.wide, width + " px overflows");
+      if (width >= 1024) assert.equal(state.rows, 1, width + " px rows");
+    }),
+  );
+  const p = await open("recruiter");
+  assert.equal(await p.locator("[id]").evaluateAll((all) => all.length - new Set(all.map((e) => e.id)).size), 0, "unique ids");
+  await p.getByRole("link", { name: "Explore all projects" }).click();
+  await p.getByRole("heading", { name: "Project directory" }).waitFor();
 });
