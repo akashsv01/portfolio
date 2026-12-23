@@ -1,23 +1,11 @@
 "use client";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
-import { studies, type Study } from "@/lib/studies";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   painted,
   type PaintedDestination,
   type HotspotKind,
 } from "@/lib/destinations";
-import { LocationBar } from "./LocationBar";
-import { ProjectActions } from "./ProjectExhibit";
-import { ProjectCapture } from "./ProjectCapture";
-import { RelatedProjects } from "./ProjectReading";
-import { Workflow } from "./Workflow";
-import "@/app/project-edition.css";
 import { drawGuide, facingFor, type Facing, type Pose } from "../engine/guide";
 import { useLatest } from "../engine/useLatest";
 
@@ -274,54 +262,26 @@ function AmbientLayer({
   return <canvas ref={ref} className="ambient" aria-hidden="true" />;
 }
 
-const sections: Record<HotspotKind, { label: string; heading: string }> = {
-  desk: { label: "Overview", heading: "A closer look at the play" },
-  screen: { label: "Match replay", heading: "Match replay" },
-  gallery: { label: "Commentary", heading: "How a play becomes commentary" },
-  rack: { label: "Architecture", heading: "The replay clock" },
-  lounge: { label: "My contribution", heading: "My contribution" },
-  roof: { label: "Related projects", heading: "Related projects" },
+/** Every object leads to a section of the shared project page. */
+const exhibits: Record<HotspotKind, { note: string; target?: string }> = {
+  desk: { note: "Choose an object to look around" },
+  screen: { note: "Product screen", target: ".project-capture" },
+  gallery: { note: "How a play becomes commentary", target: ".project-flow" },
+  rack: { note: "Technology", target: ".project-edition > .project-stack" },
+  lounge: { note: "My contribution", target: ".project-notes" },
+  roof: { note: "Related projects", target: ".project-related" },
 };
 
-function Segment({ p, id }: { p: Study; id: HotspotKind }) {
-  switch (id) {
-    case "desk":
-      return <p className="project-intro">{p.desc}</p>;
-    case "screen":
-      return (
-        <>
-          {p.screen && <ProjectCapture slug={p.slug} src={p.screen} caption={p.caption} eager />}
-          <p>{p.outcome}</p>
-        </>
-      );
-    case "gallery":
-      return <Workflow study={p} />;
-    case "rack":
-      return (
-        <>
-          <p>{p.decision}</p>
-          <p className="project-stack">{p.skills.join(" · ")}</p>
-        </>
-      );
-    case "lounge":
-      return <p>{p.contribution}</p>;
-    case "roof":
-      return <RelatedProjects slug={p.slug} />;
-  }
-}
-
-export function PaintedInterior({
+/** The broadcast studio, shown in the art position of the shared project cover. */
+export function StudioExhibit({
   slug,
   night,
-  onBack,
 }: {
   slug: string;
   night: boolean;
-  onBack: () => void;
 }) {
   const d = painted[slug];
-  const p = studies.find((s) => s.slug === slug)!;
-  const [sel, setSel] = useState<HotspotKind>("desk");
+  const [index, setIndex] = useState(0);
   const [hover, setHover] = useState<HotspotKind | null>(null);
   const [seen, setSeen] = useState<Set<HotspotKind>>(
     () => new Set<HotspotKind>(["desk"]),
@@ -332,187 +292,139 @@ export function PaintedInterior({
     y: d.hotspots[0].y,
     at: 0,
   });
-  const [phase, setPhase] = useState<"start" | "open">("start");
-  const ref = useRef<HTMLElement>(null);
+  const figure = useRef<HTMLElement>(null);
+  const count = d.hotspots.length;
+  const current = d.hotspots[index];
+  const lit = hover ?? current.id;
+  const exhibit = exhibits[current.id];
 
-  // The live city handles the approach. Reveal the studio directly in place.
-  useLayoutEffect(() => {
-    ref.current?.focus({ preventScroll: true });
-    const id = requestAnimationFrame(() => setPhase("open"));
-    return () => cancelAnimationFrame(id);
-  }, [d]);
-
-  const panel = useRef<HTMLElement>(null);
-  const choose = (id: HotspotKind, at: number) => {
-    const h = d.hotspots.find((x) => x.id === id)!;
-    setSel(id);
-    if (panel.current) {
-      panel.current.scrollTop = 0;
-      if (panel.current.getBoundingClientRect().top > window.innerHeight / 3) {
-        panel.current.scrollIntoView({ block: "start", behavior: "instant" });
-      }
-    }
-    setSeen((s) => new Set(s).add(id));
+  function choose(next: number, at: number) {
+    const i = (next + count) % count;
+    const h = d.hotspots[i];
+    setIndex(i);
+    setSeen((s) => new Set(s).add(h.id));
     setTarget({ stand: h.stand, x: h.x, y: h.y, at });
-  };
-  const current = d.hotspots.find((h) => h.id === sel)!;
-  const lit = hover ?? sel;
-  const style = {
-    "--studio-bg": night ? d.background.night : d.background.day,
-    "--fx": (current.x / d.art.w) * 100 + "%",
-    "--fy": (current.y / d.art.h) * 100 + "%",
-  } as CSSProperties;
+  }
+
+  function show(selector: string) {
+    const section = figure.current
+      ?.closest(".interior")
+      ?.querySelector<HTMLElement>(selector);
+    if (!section) return;
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({
+      block: "center",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+
   return (
-    <article
-      ref={ref}
-      className={"interior painted " + phase + " destination" + (target.at ? " engaged" : "")}
-      data-destination={slug}
-      data-light={night ? "night" : "day"}
-      style={style}
-      tabIndex={-1}
-      aria-label={p.name + " · " + d.room}
+    <figure
+      ref={figure}
+      className={"project-art studio" + (target.at ? " engaged" : "")}
     >
-      <LocationBar place={slug} leave={onBack} />
-      <div className="studio">
-        <div className="scene">
-          <div
-            className="frame"
-            style={{ aspectRatio: d.art.w + " / " + d.art.h }}
-          >
-            <div className="lens">
-              <picture>
-                <source
-                  media="(max-width: 900px)"
-                  srcSet={night ? d.art.small.night : d.art.small.day}
-                />
-                <img
-                  className="art"
-                  src={night ? d.art.night : d.art.day}
-                  alt={
-                    "Cutaway of the " +
-                    d.room +
-                    ": " +
-                    d.hotspots.map((h) => h.object.toLowerCase()).join(", ")
-                  }
-                  width={d.art.w}
-                  height={d.art.h}
-                />
-              </picture>
-              <AmbientLayer d={d} night={night} target={target} />
-              <svg
-                className="objects"
-                viewBox={`0 0 ${d.art.w} ${d.art.h}`}
-                aria-label="Exhibits in the studio"
-                role="group"
-              >
-                <defs>
-                  <filter
-                    id="objGlow"
-                    x="-20%"
-                    y="-20%"
-                    width="140%"
-                    height="140%"
-                  >
-                    <feGaussianBlur stdDeviation="6" />
-                  </filter>
-                </defs>
-                {d.hotspots.map((h) => {
-                  const pts = h.area.map((q) => q.join(",")).join(" ");
-                  return (
-                    <g
-                      key={h.id}
-                      className={
-                        "obj" +
-                        (lit === h.id ? " lit" : "") +
-                        (sel === h.id ? " sel" : "")
-                      }
-                      role="button"
-                      tabIndex={0}
-                      aria-pressed={sel === h.id}
-                      aria-label={h.object + ", " + sections[h.id].label}
-                      onPointerEnter={() => setHover(h.id)}
-                      onPointerLeave={() => setHover(null)}
-                      onFocus={() => setHover(h.id)}
-                      onBlur={() => setHover(null)}
-                      onClick={(e) => choose(h.id, e.timeStamp)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          choose(h.id, e.timeStamp);
-                        }
-                      }}
-                    >
-                      <polygon
-                        points={pts}
-                        className="halo"
-                        filter="url(#objGlow)"
-                      />
-                      <polygon points={pts} className="edge" />
-                      {!seen.has(h.id) && (
-                        <circle cx={h.x} cy={h.y} r="5" className="hint" />
-                      )}
-                    </g>
-                  );
-                })}
-              </svg>
-              {d.hotspots.map((h) => (
-                <span
-                  key={h.id}
-                  className={"objLabel" + (lit === h.id ? " show" : "")}
-                  data-object={h.id}
-                  style={{
-                    left: (h.x / d.art.w) * 100 + "%",
-                    top:
-                      (Math.min(...h.area.map((q) => q[1])) / d.art.h) * 100 +
-                      "%",
-                  }}
-                  aria-hidden="true"
-                >
-                  {h.object}
-                  <small>{sections[h.id].label}</small>
-                </span>
-              ))}
-            </div>
-          </div>
-          <p className="sceneHint" aria-hidden="true">
-            Choose an object to explore the studio
-          </p>
-        </div>
-        <aside ref={panel} className="rundown project-edition" aria-label={p.name + " broadcast studio"}>
-          <header>
-            <h2>{p.name}</h2>
-            <p className="project-meta">{p.role} · {p.year} · {p.domain}</p>
-          </header>
-          <nav className="studio-chapters" aria-label="Explore the studio">
-            {d.hotspots.map((h) => (
-              <button
-                type="button"
+      <div
+        className="lens"
+        style={{ aspectRatio: d.art.w + " / " + d.art.h }}
+      >
+        <picture>
+          <source
+            media="(max-width: 900px)"
+            srcSet={night ? d.art.small.night : d.art.small.day}
+          />
+          <img
+            className="art"
+            src={night ? d.art.night : d.art.day}
+            alt={
+              "Cutaway of the " +
+              d.room +
+              ": " +
+              d.hotspots.map((h) => h.object.toLowerCase()).join(", ")
+            }
+            width={d.art.w}
+            height={d.art.h}
+          />
+        </picture>
+        <AmbientLayer d={d} night={night} target={target} />
+        <svg
+          className="objects"
+          viewBox={`0 0 ${d.art.w} ${d.art.h}`}
+          aria-label={"Objects in the " + d.room}
+          role="group"
+        >
+          <defs>
+            <filter id="objGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="6" />
+            </filter>
+          </defs>
+          {d.hotspots.map((h, i) => {
+            const pts = h.area.map((q) => q.join(",")).join(" ");
+            return (
+              <g
                 key={h.id}
-                aria-pressed={sel === h.id}
-                aria-controls="studio-segment"
-                onFocus={() => setHover(h.id)}
-                onBlur={() => setHover(null)}
+                className={
+                  "obj" +
+                  (lit === h.id ? " lit" : "") +
+                  (index === i ? " sel" : "")
+                }
+                role="button"
+                tabIndex={0}
+                aria-pressed={index === i}
+                aria-label={h.object + ", " + exhibits[h.id].note}
                 onPointerEnter={() => setHover(h.id)}
                 onPointerLeave={() => setHover(null)}
-                onClick={(e) => choose(h.id, e.timeStamp)}
+                onFocus={() => setHover(h.id)}
+                onBlur={() => setHover(null)}
+                onClick={(e) => choose(i, e.timeStamp)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    choose(i, e.timeStamp);
+                  }
+                }}
               >
-                {sections[h.id].label}
-              </button>
-            ))}
-          </nav>
-          <div id="studio-segment" aria-live="polite">
-            <section className="segment" key={sel}>
-              <p className="nowShowing"><i aria-hidden="true" />{current.object}</p>
-              {sel !== "roof" && <h3>{sections[sel].heading}</h3>}
-              <Segment p={p} id={sel} />
-            </section>
-          </div>
-          <footer>
-            <ProjectActions study={p} />
-          </footer>
-        </aside>
+                <polygon points={pts} className="halo" filter="url(#objGlow)" />
+                <polygon points={pts} className="edge" />
+                {!seen.has(h.id) && (
+                  <circle cx={h.x} cy={h.y} r="5" className="hint" />
+                )}
+              </g>
+            );
+          })}
+        </svg>
       </div>
-    </article>
+      <figcaption>
+        <button
+          type="button"
+          aria-label="Previous object"
+          onClick={(e) => choose(index - 1, e.timeStamp)}
+        >
+          <ChevronLeft size={18} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="Next object"
+          onClick={(e) => choose(index + 1, e.timeStamp)}
+        >
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>
+        <span className="studio-note" aria-live="polite">
+          <strong>{current.object}</strong>
+          {exhibit.target ? (
+            <button type="button" onClick={() => show(exhibit.target!)}>
+              {exhibit.note} <ArrowDown size={15} aria-hidden="true" />
+            </button>
+          ) : (
+            <span>{exhibit.note}</span>
+          )}
+        </span>
+        <small>Concept illustration</small>
+      </figcaption>
+    </figure>
   );
 }
-export const hasPainted = (slug: string) => !!painted[slug];
+
+export const studioFor = (slug: string) => painted[slug];

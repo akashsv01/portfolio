@@ -71,6 +71,12 @@ export function Interior({
     if (!el) return;
     el.scrollTop = 0;
     el.focus({ preventScroll: true });
+    // A direct link to the credentials opens on the credentials.
+    if (place === "certifications")
+      el.querySelector(".dest-options")?.scrollIntoView({
+        block: "start",
+        behavior: "instant",
+      });
   }, [place]);
 
   return (
@@ -91,7 +97,7 @@ export function Interior({
     >
       <LocationBar place={place} leave={onBack} />
       {place === "skills" ? content : study ? (
-        <ProjectExhibit key={place} study={study} quarter={address?.quarter} />
+        <ProjectExhibit key={place} study={study} night={night} />
       ) : district && isDistrict(district.id) ? (
         <DistrictExhibit
           key={place}

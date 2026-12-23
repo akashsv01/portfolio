@@ -1,5 +1,5 @@
 import type { Study } from "@/lib/studies";
-import { ProjectCover, ProjectWalkthrough, presentations } from "./interiors/ProjectExhibit";
+import { ProjectCover, ProjectDemo, ProjectWalkthrough, presentations } from "./interiors/ProjectExhibit";
 import { ProjectReading } from "./interiors/ProjectReading";
 
 export default function ProjectStory({ p }: { p: Study }) {
@@ -9,17 +9,10 @@ export default function ProjectStory({ p }: { p: Study }) {
       <ProjectCover study={p} story />
       <section className="project-challenge">
         <h2>{view.design}</h2>
-        <div>
-          <p>{p.problem}</p>
-          {view.comparison && (
-            <>
-              <p>{p.decision}</p>
-              <p className="project-stack">{p.skills.join(" · ")}</p>
-            </>
-          )}
-        </div>
+        <p>{p.problem}</p>
       </section>
       <ProjectWalkthrough study={p} story />
+      <ProjectDemo study={p} story />
       <ProjectReading p={p} story />
     </article>
   );

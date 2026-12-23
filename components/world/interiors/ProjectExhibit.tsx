@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, FileText } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { Study } from "@/lib/studies";
 import { ProjectCapture } from "./ProjectCapture";
+import { StudioExhibit, studioFor } from "./StudioExhibit";
 import { ProjectComparison, Workflow } from "./Workflow";
 
 type Presentation = {
@@ -13,7 +14,6 @@ type Presentation = {
   heading: string;
   design: string;
   result: string;
-  start?: number;
   comparison?: {
     title: string;
     options: [string, string, string][];
@@ -27,7 +27,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "From registration to waitlist",
     design: "The last seat problem",
     result: "One confirmation in every round",
-    start: 1,
   },
   kickoff: {
     ground: "#06123c",
@@ -35,7 +34,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "How a draw changes the bracket",
     design: "Live scores and real-time fan rooms",
     result: "API load testing and automation",
-    start: 2,
   },
   tidewell: {
     ground: "#021e2d",
@@ -43,7 +41,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "From a voice note to a follow-up",
     design: "Keeping parents in control",
     result: "What the prototype supports",
-    start: 1,
   },
   omnipitch: {
     ground: "#df3806",
@@ -51,7 +48,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "How a play becomes commentary",
     design: "Keeping the replay in sync",
     result: "Two views of the same play",
-    start: 2,
   },
   terp: {
     ground: "#ffd5b6",
@@ -59,7 +55,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "How a course makes the plan",
     design: "Matching classes to a degree",
     result: "Reviewing a semester plan",
-    start: 2,
   },
   snaptask: {
     ground: "#5da3f9",
@@ -67,7 +62,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "From screenshot to calendar",
     design: "Turning an image into an event",
     result: "Review before export",
-    start: 1,
   },
   "movie-mania": {
     ground: "#260608",
@@ -75,7 +69,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "Reserving a seat",
     design: "Connecting a film to a showing",
     result: "The booking record",
-    start: 2,
   },
   "delightful-drips": {
     ground: "#b5d68c",
@@ -83,7 +76,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "The watering cycle",
     design: "When does the plant need water?",
     result: "What the prototype shows",
-    start: 1,
   },
   poetry: {
     ground: "#2c0f30",
@@ -91,7 +83,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "Reading Poetry’s issue history",
     design: "Looking beyond issue counts",
     result: "Interpreting the charts",
-    start: 1,
   },
   healthcare: {
     ground: "#e9e6e9",
@@ -99,7 +90,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "How the interface routes a query",
     design: "Working across three databases",
     result: "One environment for all three stores",
-    start: 2,
     comparison: {
       title: "Which database handles it?",
       options: [
@@ -127,7 +117,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "Combining text and brand imagery",
     design: "Recognizing a misleading message",
     result: "Results on the project dataset",
-    start: 2,
     comparison: {
       title: "Reading the evaluation",
       options: [
@@ -155,7 +144,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "Reading a dish photo",
     design: "What a photo can tell a diner",
     result: "Limits of a visual check",
-    start: 1,
     comparison: {
       title: "What needs a closer look?",
       options: [
@@ -178,7 +166,6 @@ export const presentations: Record<string, Presentation> = {
     heading: "From examples to a sign label",
     design: "Taking a model out of the notebook",
     result: "Desktop predictions",
-    start: 2,
     comparison: {
       title: "When does the model learn?",
       options: [
@@ -256,12 +243,20 @@ export function ProjectActions({
 export function ProjectCover({
   study,
   story = false,
+  night = false,
 }: {
   study: Study;
   story?: boolean;
+  night?: boolean;
 }) {
-  const { ground, ink } = presentations[study.slug];
   const screen = story && study.screen;
+  const studio = story ? undefined : studioFor(study.slug);
+  // The studio is painted for both themes. Other illustrations keep one ground.
+  const { ground, ink } = studio
+    ? night
+      ? { ground: studio.background.night, ink: "#f5f9ff" }
+      : { ground: studio.background.day, ink: "#07172e" }
+    : presentations[study.slug];
   const Title = story ? "h1" : "h2";
   return (
     <header
@@ -284,6 +279,8 @@ export function ProjectCover({
           caption={study.caption}
           eager
         />
+      ) : studio ? (
+        <StudioExhibit slug={study.slug} night={night} />
       ) : (
         <figure className="project-art">
           <Image
@@ -301,6 +298,29 @@ export function ProjectCover({
   );
 }
 
+/** Something to try: the seat queue, or a comparison of the alternatives. */
+export function ProjectDemo({
+  study,
+  story = false,
+}: {
+  study: Study;
+  story?: boolean;
+}) {
+  const { comparison } = presentations[study.slug];
+  const queue = study.slug === "terrapin-events";
+  if (!queue && !comparison) return null;
+  const Heading = story ? "h2" : "h3";
+  const demo = queue ? (
+    <SeatQueue />
+  ) : (
+    <>
+      <Heading>{comparison!.title}</Heading>
+      <ProjectComparison {...comparison!} />
+    </>
+  );
+  return story ? <section className="project-demo">{demo}</section> : <div>{demo}</div>;
+}
+
 export function ProjectWalkthrough({
   study,
   story = false,
@@ -308,47 +328,43 @@ export function ProjectWalkthrough({
   study: Study;
   story?: boolean;
 }) {
-  const { heading, start, comparison } = presentations[study.slug];
+  const { heading } = presentations[study.slug];
   const Heading = story ? "h2" : "h3";
   return (
     <section className="project-walkthrough">
       <div>
         <Heading>{heading}</Heading>
-        <Workflow
-          study={{ name: study.name, flow: study.flow }}
-          start={start}
-        />
+        <Workflow study={{ name: study.name, flow: study.flow }} />
       </div>
-      {study.slug === "terrapin-events" ? (
-        <SeatQueue />
-      ) : comparison ? (
-        <div>
-          <Heading>{comparison.title}</Heading>
-          <ProjectComparison {...comparison} />
-        </div>
-      ) : story ? (
+      {story ? (
         <div>
           <Heading>Architecture &amp; technology</Heading>
           <p>{study.decision}</p>
           <p className="project-stack">{study.skills.join(" · ")}</p>
         </div>
+      ) : study.screen ? (
+        <ProjectCapture
+          slug={study.slug}
+          src={study.screen}
+          caption={study.caption}
+        />
       ) : (
-        study.screen && (
-          <ProjectCapture
-            slug={study.slug}
-            src={study.screen}
-            caption={study.caption}
-          />
-        )
+        <ProjectDemo study={study} />
       )}
     </section>
   );
 }
 
-export function ProjectExhibit({ study }: { study: Study; quarter?: string }) {
+export function ProjectExhibit({
+  study,
+  night,
+}: {
+  study: Study;
+  night: boolean;
+}) {
   return (
     <div className="project-edition">
-      <ProjectCover study={study} />
+      <ProjectCover study={study} night={night} />
       <ProjectWalkthrough study={study} />
       <p className="project-stack">
         <strong>Technology</strong> {study.skills.join(" · ")}

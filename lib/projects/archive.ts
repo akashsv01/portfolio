@@ -11,7 +11,7 @@ export const archive: Project[] = [
     role: "Solo project",
     domain: "AI agents",
     skills: ["Next.js", "FastAPI", "Tool calling", "Render", "Vercel"],
-    desc: "I built TerpPlanner to help graduate engineering students at Maryland compare course recommendations with their degree requirements.",
+    desc: "A course planner for graduate engineering students at Maryland. I built it to compare AI course recommendations with degree requirements and the class schedule.",
     problem:
       "A course can look ideal and still fall outside a degree plan. Students also need to know when a class is available before they can fit it into a semester.",
     decision:
@@ -44,18 +44,17 @@ export const archive: Project[] = [
     revision: "a3fd6c078d6804cf0e7ab6e7a1fa89925e188379",
     path: "src/fusion_models.py",
     year: 2025,
-    role: "UMD team",
+    role: "UMD team project",
     domain: "Machine learning",
     skills: ["Python", "PyTorch", "CNNs"],
-    desc: "Our University of Maryland team trained a classifier to spot phishing attempts using both the words in an email and the logos it displays.",
+    desc: "A phishing classifier that reads both the words in an email and the logos it displays. Our University of Maryland team trained it to catch messages that borrow familiar branding.",
     problem:
       "Familiar branding can make a misleading message look routine. A model that only reads text misses that visual context.",
     decision:
       "Our team used separate models to extract features from text and images. A PyTorch fusion model combined text, message metadata and available imagery to classify each message.",
     contribution:
       "I led integration and worked on dataset construction, PyTorch fusion and classification of HTML emails. Our training data included 76,346 emails and 72,652 brand logos.",
-    outcome:
-      "My resume reports our team’s results on the project dataset. The classifier reached 99.45% accuracy, 99.4% F1 and 0.999 ROC AUC. Performance on new email traffic remains unknown.",
+    outcome: "On the project dataset, the classifier reached 99.45% accuracy, 99.4% F1 and 0.999 ROC AUC. Performance on new email traffic remains unknown.",
     flow: [
       ["Inputs", "The classifier reads message text and metadata, plus brand imagery when available."],
       ["Features", "Each model turns its input into a numerical representation that captures patterns in the text or image."],
@@ -77,10 +76,10 @@ export const archive: Project[] = [
     revision: "957efa892e5cf833c32a4b64d2ca0070bd995fc8",
     path: "repositories/neo4j/knowledge_graph_repo.py",
     year: 2026,
-    role: "UMD team",
+    role: "UMD team project",
     domain: "Data systems",
     skills: ["Python", "PostgreSQL", "MongoDB", "Neo4j", "Docker"],
-    desc: "Our team built one command-line interface for three kinds of healthcare data. A Python application routes each request to the database that fits it best.",
+    desc: "One command-line interface for three kinds of healthcare data. Our team’s Python application routes each request to the database that fits it best.",
     problem:
       "Appointments have a predictable structure, clinical notes vary, and relationships can span many records. Each kind of data calls for a different query.",
     decision:
@@ -113,10 +112,10 @@ export const archive: Project[] = [
     path: "lib/ics.ts",
     year: 2026,
     demo: "https://snaptask-cyan.vercel.app",
-    role: "Prototype · Team project",
+    role: "Team project · Prototype",
     domain: "Multimodal AI",
     skills: ["Next.js", "TypeScript", "Multimodal models", "iCalendar"],
-    desc: "SnapTask turns screenshots of things you meant to do later into tasks you can review and add to your calendar.",
+    desc: "A task tool for the things you screenshot and forget. It turns each image into tasks you can review and add to your calendar.",
     problem:
       "A screenshot saves the event flyer. It’s easy to forget the deadline when it’s buried in the camera roll.",
     decision:
@@ -142,10 +141,10 @@ export const archive: Project[] = [
     revision: "7b7990d80b926a715ea531df891b7690b468d78c",
     path: "analysis/contributors_analyzer.py",
     year: 2025,
-    role: "Course fork",
+    role: "Team project · Course fork",
     domain: "Developer tools",
     skills: ["Python", "GitHub issues"],
-    desc: "Our course team analyzed GitHub issues for Poetry, a Python package manager, to see who contributed and how long different kinds of issues took to resolve.",
+    desc: "An analysis of GitHub issues for Poetry, a Python package manager. Our course team looked at who contributed and how long different kinds of issues took to resolve.",
     problem:
       "Issue counts alone hide who participates and which labels are associated with delays.",
     decision:
@@ -174,10 +173,10 @@ export const archive: Project[] = [
     revision: "7b2dfcececbc09fc5a8df03284993102481c7d8d",
     path: "component/ImageUpload.tsx",
     year: 2025,
-    role: "Hackathon fork",
+    role: "Team project · Hackathon fork",
     domain: "Image understanding",
     skills: ["Next.js", "FastAPI", "Multimodal models"],
-    desc: "BiteRight pairs a photo of a dish with a diner’s dietary restrictions to suggest ingredients worth asking about.",
+    desc: "A photo check for diners with dietary restrictions. It compares a dish with those restrictions and suggests ingredients worth asking about.",
     problem:
       "A picture might show noodles, vegetables and an egg. It rarely tells you what went into the broth.",
     decision:
@@ -204,10 +203,10 @@ export const archive: Project[] = [
     revision: "6b51be26687d2d205ffde17772a99b6241105e2a",
     path: "BookTicket.php",
     year: 2021,
-    role: "Early work · Pair project",
+    role: "Pair project · Early work",
     domain: "Full-stack",
     skills: ["PHP", "MySQL", "PHPMailer"],
-    desc: "A cinema booking app where moviegoers can create an account, browse films and reserve seats for a showing.",
+    desc: "A cinema booking app where moviegoers create an account, browse films and reserve seats for a showing. Bakshi Abhinith and I built it at Vasavi College.",
     problem:
       "The same film can play at different times. A booking has to connect a customer and their seats to a specific showing.",
     decision:
@@ -234,7 +233,7 @@ export const archive: Project[] = [
     role: "Pair project · Project report",
     domain: "Embedded systems",
     skills: ["IoT", "ESP8266", "MQTT", "Raspberry Pi"],
-    desc: "An irrigation prototype that uses soil moisture readings to decide when a plant needs water.",
+    desc: "An irrigation prototype that waters a plant when its soil is dry. The design uses moisture readings from the pot in place of a fixed schedule.",
     problem:
       "A fixed watering schedule ignores the moisture already in the soil.",
     decision:
@@ -264,7 +263,7 @@ export const archive: Project[] = [
     role: "Pair project",
     domain: "Computer vision",
     skills: ["TensorFlow", "Keras", "Python", "Tkinter"],
-    desc: "Open a photo of a road sign in a desktop app and see which sign a neural network predicts.",
+    desc: "A desktop app that recognizes road signs. Open a photo and a neural network predicts which of 43 sign classes it shows.",
     problem:
       "Trying a single photo shouldn’t require opening a training notebook or running the whole experiment again.",
     decision:

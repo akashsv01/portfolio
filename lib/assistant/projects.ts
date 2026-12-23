@@ -87,6 +87,9 @@ export function projectFacet(p: Study, f: Facet[], question: string): string {
     if (demo || !source) parts.push(p.demo ? "Live demo — " + p.demo : "I don’t have a verified demo link for " + p.name + ".");
   }
   if (f.includes("when")) parts.push(p.name + " is from " + p.year + " (" + p.role.toLowerCase() + ").");
+  // “How does it stop X?” asks for the mechanism, not the problem again.
+  if (!parts.length && /\bhow\b.*\b(stop|prevent|avoid|handle|guard|protect)\w*\b/.test(q))
+    return p.name + " (" + p.role + ")\n" + describe(p.decision);
   if (!parts.length) {
     const extra = detail(p, question);
     if (extra) return p.name + " (" + p.role + ")\n" + extra;

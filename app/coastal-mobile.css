@@ -332,22 +332,6 @@
   .v2.touring .sideSheet {
     bottom: var(--reserve);
   }
-  .world.v2 .interior.painted .interiorBar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-  .world.v2 .painted .interiorBar .where {
-    order: 3;
-    flex-basis: 100%;
-    justify-content: flex-start;
-  }
-  .v2 .painted .studio {
-    display: block;
-  }
-  .v2 .painted .rundown {
-    overflow: visible;
-  }
 }
 @media (max-width: 710px) {
   .world.v2.away .worldActions .recruitButton {

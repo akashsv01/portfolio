@@ -164,7 +164,7 @@ export function buildCorpus() {
       id,
       type: "cert",
       name: c.name,
-      aliases: [lc(c.name), ...(c.id === "ccna" ? ["ccna"] : c.id === "devnet-associate" ? ["devnet"] : ["blue belt"])],
+      aliases: [lc(c.name), ...c.aliases],
       destination: "certifications",
     });
     docs.push({ id: "doc:" + id, entity: id, title: c.name, text: [c.name, c.issuer, "issued " + c.issued, c.skills.join(", ")].join(" ") });

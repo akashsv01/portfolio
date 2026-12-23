@@ -43,10 +43,10 @@ const roofHeight: Record<string, number> = {
 const roof = (b: CityBuilding) => roofHeight[b.slug] ?? b.span;
 
 const shortNames: Record<string, string> = {
-  healthcare: "Healthcare Platform",
-  phishing: "Phishing Detection",
-  "traffic-signs": "Traffic Sign Classifier",
-  poetry: "Poetry Issue Analytics",
+  healthcare: "Healthcare platform",
+  phishing: "Phishing detection",
+  "traffic-signs": "Traffic sign classifier",
+  poetry: "Poetry issue analytics",
 };
 const labelFor = (b: CityBuilding) =>
   shortNames[b.slug] ?? project(b.slug)?.name ?? b.name;

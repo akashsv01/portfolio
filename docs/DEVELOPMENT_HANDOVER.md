@@ -1,5 +1,15 @@
 # Akash World development handover
 
+## 23 December 2026 · Final craftsmanship pass
+
+See the [audit, comparisons and results](design-v6/README.md). This section supersedes the notes below where they differ.
+
+- All 13 projects use `ProjectExhibit` in the world and `ProjectStory` on `/projects/[slug]`. `PaintedInterior` is gone. `StudioExhibit.tsx` draws the OmniPitch studio inside `ProjectCover`. To give another project an interactive painting, add it to `lib/destinations.ts`.
+- `ProjectDemo` holds the seat queue and the comparisons. It follows the workflow and never replaces the architecture section.
+- `lib/certifications.ts` is the only place to add a credential. The gallery, Recruiter View, search and ASV.ai read from it. Set `aliases` to the names visitors might type. ASV.ai declines any issuer that is not in the list.
+- Use DM Sans for dates and metadata. Keep monospace for the seat grid and pixel type for signs.
+- Playwright 1.61.1 expects its own Chromium build. If it is missing, install it or set `BROWSER_CHANNEL`.
+
 ## 22 December 2026 · Professional profile and Project City
 
 Start with the [browser review](design-v5/README.md), [evidence matrix](design-v5/project-verification.md) and [verification results](design-v5/results.md). The local starting checkpoint is `df4f8a6a1ed9a80063288fc1146053c3723c965e` on `main-g6b362`. The owner subsequently requested updates on `main`. Application commits `0119bd1` and `f985082` reached GitHub and the existing Vercel integration published the update. Public URLs and the hosted PDF were checked. The older notes below describe previous versions.

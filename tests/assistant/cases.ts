@@ -68,6 +68,8 @@ export const cases: Case[] = [
   { id: "pr-events-test",area:"projects",turns:["Tell me about Terrapin Events","How was the waitlist tested?"],all:["20","50","49","simulated"] },
   { id: "pr-events-private",area:"projects",turns:["Terrapin Events","Where is the source for this project?"],all:["private"],none:["github.com"] },
   { id: "pr-events-personal",area:"projects",turns:["What did Akash contribute to Terrapin Events?"],all:["registration API","waitlist"] },
+  { id: "pr-events-how",area:"projects",turns:["How does Terrapin Events stop double booking?"],all:["locks the event row"] },
+  { id: "cert-issuer",area:"skills",turns:["Does he have an Azure badge?"],all:["can’t verify","CCNA"] },
   { id: "cert-unverified",area:"skills",turns:["Is he an AWS certified solutions architect?"],all:["can’t verify"] },
   { id: "typo-role-ciso",area:"experience",turns:["What did he work on at Ciso?"],all:["Cisco"] },
   { id: "pr-count", area: "projects", turns: ["Show me his projects"], all: ["13"], action: "go:projects" },

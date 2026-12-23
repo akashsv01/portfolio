@@ -104,19 +104,20 @@ test("D · Projects opens Project City with all 13 buildings reachable", async (
   assert.equal(await p.locator(".blocks").count(), 0, "no card grid by default");
 });
 
-test("E · entering OmniPitch: approach, painted studio, object interaction", async () => {
+test("E · entering OmniPitch: approach, studio in the shared layout, object interaction", async () => {
   const p = await page();
   await p.goto(BASE + "/#projects", { waitUntil: "networkidle" });
   await p.waitForTimeout(1000);
   await p.getByRole("button", { name: /^OmniPitch,/ }).click();
-  assert.ok(await until(p, async () => (await p.locator(".interior.painted.open").count()) === 1, 4000));
+  assert.ok(await until(p, async () => (await p.locator(".interior.destination .project-cover .studio").count()) === 1, 4000));
   assert.equal(await p.locator(".spot").count(), 0, "no numbered markers");
   const objects = p.locator(".obj");
   assert.equal(await objects.count(), 6);
   await objects.nth(1).click();
-  assert.match(await p.locator(".segment h3").innerText(), /Match replay/);
-  assert.equal(await p.locator(".segment img").count(), 1, "real screen shown");
+  assert.match(await p.locator(".studio-note").innerText(), /Tactical video wall[\s\S]*Product screen/);
+  assert.equal(await p.locator(".project-walkthrough .project-capture img").count(), 1, "real screen shown");
   await objects.nth(2).click();
+  assert.match(await p.locator(".studio-note").innerText(), /Control gallery/);
   assert.equal(await p.locator(".flowDiagram svg").count(), 1, "architecture diagram");
 });
 
@@ -129,7 +130,7 @@ test("F · case study round trip restores the studio and the tour", async () => 
   await p.getByRole("button", { name: /^On to OmniPitch/ }).click();
   await p.getByRole("button", { name: /Take me there/ }).click();
   assert.ok(await until(p, async () => (await state(p)).location === "omnipitch" && (await state(p)).tour === "exploring", 8000));
-  await p.locator(".rundown .project-actions a.primary").click();
+  await p.locator(".project-lead .project-actions a.primary").click();
   await p.waitForURL(/\/projects\/omnipitch/);
   await p.goBack();
   await p.waitForLoadState("networkidle");
@@ -183,7 +184,8 @@ test("I · phone: city fills the screen, studio content scrolls, no overlap of l
     }
   await p.goto(BASE + "/#omnipitch", { waitUntil: "networkidle" });
   await p.waitForTimeout(1200);
-  assert.ok(await p.locator(".rundown").isVisible());
+  assert.ok(await p.locator(".studio .art").isVisible());
+  assert.ok(await p.locator(".project-notes").count());
 });
 
 test("J · keyboard and reduced motion reach studio content", async () => {
@@ -192,7 +194,8 @@ test("J · keyboard and reduced motion reach studio content", async () => {
   await p.waitForTimeout(600);
   await p.locator(".obj").nth(4).focus();
   await p.keyboard.press("Enter");
-  assert.match(await p.locator(".segment h3").innerText(), /My contribution/);
+  await p.locator(".studio-note button").click();
+  assert.ok(await p.evaluate(() => document.activeElement?.matches(".project-notes")));
 });
 
 test("K · failure handling: chat API down → answer from local verified records", async () => {

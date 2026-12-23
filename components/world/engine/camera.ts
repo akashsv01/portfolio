@@ -164,7 +164,6 @@ const obstructions = [
   ".mapDock",
   ".cityTitle",
   ".popup",
-  ".rundown",
   "[data-camera-obstacle]",
 ].join(",");
 

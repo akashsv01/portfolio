@@ -8,10 +8,10 @@ export const featured: Project[] = [
     revision: "94ba32a82a75d235babe378c2e8d840077e1942e",
     path: "terrapin/registrations/services.py",
     year: 2026,
-    role: "UMD team",
+    role: "UMD team project",
     domain: "Concurrent systems",
     skills: ["Python", "Django", "PostgreSQL", "Docker", "pytest"],
-    desc: "Fifty students. One seat left. Our team built a campus events platform where students can register, join a waitlist and get the next opening in order.",
+    desc: "A campus events platform where students register, join a waitlist and get the next open seat in order. Our team focused on what happens when fifty students want the last seat.",
     problem:
       "Two people can see the same open seat before either registration finishes. The system has to prevent double booking and respect the order of the waitlist when someone cancels.",
     decision:
@@ -57,15 +57,14 @@ export const featured: Project[] = [
       "Vercel",
       "DigitalOcean",
     ],
-    desc: "What happens to the bracket if your team draws? I built a World Cup companion where fans can follow scores, simulate a full tournament and compare predictions in real time.",
+    desc: "A World Cup companion where fans follow scores, simulate the full tournament and compare predictions in real time. I built it to show how one result changes the rest of the bracket.",
     problem:
       "When a score changes, so does the route to the final. Fans need to see which results are official and which depend on a prediction.",
     decision:
       "I used scheduled jobs to refresh the tournament data in PostgreSQL. FastAPI serves those records to the Next.js client. A shared WebSocket gateway handles fan rooms, match updates and simulation messages.",
     contribution:
       "I built and deployed the match parser, simulator, fan rooms and AI assistant. I also designed and load-tested the REST APIs.",
-    outcome:
-      "In my REST API load test, response times averaged under 300 ms across 1,000+ requests with 100+ concurrent users. Automated refreshes reduced manual updates by 90%. My resume reports both figures. The response times apply to the test workload.",
+    outcome: "In my REST API load test, response times averaged under 300 ms across 1,000+ requests with 100+ concurrent users. Automated refreshes reduced manual updates by 90%. Both figures are on my resume, and the response times apply to the test workload.",
     flow: [
       [
         "Fixtures",
@@ -97,7 +96,7 @@ export const featured: Project[] = [
     role: "Team project",
     domain: "Voice interfaces",
     skills: ["Python", "FastAPI", "Speech recognition", "Language models"],
-    desc: "New parents can speak a daily check-in, see what TideWell heard and decide who can receive a follow-up alert.",
+    desc: "A voice check-in app for new parents. They talk about their day, see what TideWell heard and decide who can receive a follow-up alert.",
     problem:
       "Filling out a form with a baby in one arm is awkward. Speaking is easier, but a parent still needs to know what the app recorded and who might get a message.",
     decision:
@@ -136,7 +135,7 @@ export const featured: Project[] = [
     role: "Team project",
     domain: "Explainable AI",
     skills: ["React", "TypeScript", "Three.js", "Microsoft Fabric"],
-    desc: "Pause a football replay, hear commentary in English or Spanish and check the events behind each explanation. Our team built the demo around a simulated match.",
+    desc: "A football replay viewer with commentary in English and Spanish. Pause any play and check the events behind each explanation. Our team built the demo around a simulated match.",
     problem:
       "A goal can look different on a second viewing. When someone rewinds, the commentary and the events behind it need to follow the same moment on the pitch.",
     decision:

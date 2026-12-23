@@ -173,7 +173,7 @@
   letter-spacing: -0.055em;
 }
 .v2 .cityTitle small {
-  font: 600 12px/1.3 var(--mono);
+  font: 600 13px/1.3 var(--font-dm-sans), sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -376,55 +376,6 @@
 }
 .v2 .routes em {
   font-size: 13px;
-}
-.v2 .interior.painted {
-  background: var(--bg);
-  animation: studioIn 0.45s var(--ease) both;
-}
-@keyframes studioIn {
-  from {
-    clip-path: inset(15% 21% round 30%);
-    opacity: 0.16;
-  }
-  to {
-    clip-path: inset(0 round 0);
-    opacity: 1;
-  }
-}
-.v2 .studio .scene {
-  background: radial-gradient(
-    ellipse at 50% 58%,
-    #fff7e5,
-    #d6e2ee 74%,
-    #bfd0e1
-  );
-}
-[data-theme="dark"] .v2 .studio .scene {
-  background: radial-gradient(ellipse at 54% 54%, #123766, #050f28 82%);
-}
-.v2 .rundown h2 {
-  font-size: var(--type-project);
-  line-height: 1.05;
-  letter-spacing: -0.052em;
-}
-.v2 .rundown h3 {
-  font-size: var(--type-exhibit);
-  line-height: 1.18;
-}
-.v2 .segment p,
-.v2 .segment li,
-.v2 .segment dd {
-  font-size: var(--type-body);
-  line-height: 1.55;
-}
-.v2 .segment .nowShowing,
-.v2 .rundown small {
-  font-size: var(--type-meta);
-}
-.v2 .painted .interiorBar .where {
-  visibility: visible;
-  font-size: var(--type-meta);
-  letter-spacing: 0.005em;
 }
 .v2 :is(button, a, input, summary, select):focus-visible {
   outline: 3px solid var(--link);

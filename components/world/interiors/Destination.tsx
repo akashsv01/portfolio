@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { project } from "@/lib/world";
 import { Interior } from "./Interior";
 import { ProjectReading } from "./ProjectReading";
-import { PaintedInterior, hasPainted } from "./PaintedInterior";
+import "@/app/project-edition.css";
 
 type Props = {
   place: string;
@@ -19,9 +19,6 @@ export default function Destination({
   pages,
   onBack,
 }: Props) {
-  if (hasPainted(place))
-    return <PaintedInterior slug={place} night={night} onBack={onBack} />;
-
   const study = project(place);
   const section =
     place === "automation"

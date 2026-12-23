@@ -152,7 +152,8 @@
 .destination .dest-meta,
 .destination .dest-lead .dest-meta {
   display: block;
-  font: 400 var(--type-meta, 14px)/1.5 var(--mono);
+  font: 500 var(--type-meta, 14px)/1.5 var(--font-dm-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   max-width: none;
 }

@@ -176,11 +176,11 @@ test("Phone list and back navigation work without animation", async () => {
   const links = p.locator(".cityIndex a");
   assert.equal(await links.count(), 13);
   await p.locator('.cityIndex a[href="#omnipitch"]').tap();
-  await p.locator(".interior.painted").waitFor();
+  await p.locator(".interior .studio").waitFor();
   await p.goBack();
   await p.locator(".cityIndex").waitFor();
   assert.equal(await place(p), "projects");
   await p.goForward();
-  await p.locator(".interior.painted").waitFor();
+  await p.locator(".interior .studio").waitFor();
   assert.equal(await place(p), "omnipitch");
 });

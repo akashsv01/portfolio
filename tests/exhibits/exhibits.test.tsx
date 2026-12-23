@@ -7,9 +7,11 @@ import { Interior } from "../../components/world/interiors/Interior";
 import { ProjectReading } from "../../components/world/interiors/ProjectReading";
 import { places, project } from "../../lib/world";
 import { studies } from "../../lib/studies";
+import { painted } from "../../lib/destinations";
+import ProjectStory from "../../components/world/ProjectStory";
 
 const districts = places.filter((place) => place.id !== "projects");
-const projects = studies.filter((study) => study.slug !== "omnipitch");
+const projects = studies;
 
 function render(place: string, night = false) {
   const p = project(place);
@@ -24,9 +26,9 @@ function render(place: string, night = false) {
   );
 }
 
-test("The fallback renderer covers seven island destinations and twelve project exhibits", () => {
+test("One shared layout covers seven island destinations and all thirteen projects", () => {
   assert.equal(districts.length, 7);
-  assert.equal(projects.length, 12);
+  assert.equal(projects.length, 13);
   for (const key of [...districts.map((d) => d.id), ...projects.map((p) => p.slug)]) {
     const html = render(key);
     assert.match(html, /class="interior destination open"/);
@@ -70,7 +72,9 @@ for (const study of projects) {
     }
     for (const [label] of study.flow) assert.ok(html.includes(label), label);
     assert.ok(html.includes("Concept illustration"));
-    assert.ok(html.includes(study.image));
+    const studio = painted[study.slug];
+    assert.ok(html.includes(studio ? studio.art.night : study.image));
+    assert.match(html, /class="project-lead"[\s\S]*class="project-walkthrough"[\s\S]*class="project-notes"[\s\S]*class="project-related"/);
     assert.ok(existsSync("public" + study.image));
     if (study.screen) {
       assert.ok(existsSync("public" + study.screen));
@@ -82,6 +86,14 @@ for (const study of projects) {
     assert.ok(html.includes("My contribution"));
   });
 }
+test("Every case study follows the same order and names its architecture", () => {
+  for (const study of studies) {
+    const html = renderToStaticMarkup(<ProjectStory p={study} />);
+    const order = ["project-cover", "project-challenge", "project-walkthrough", "Architecture &amp; technology", "My contribution", "project-related"].map((part) => html.indexOf(part));
+    assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), study.name + " " + order);
+    assert.ok(html.includes(study.skills.join(" · ")), study.name);
+  }
+});
 test("Direct aliases open the correct collection or recommendations", () => {
   assert.match(render("certifications"), /Verify credential/);
   assert.match(render("testimonials"), /<details class="dest-appendix" open=""/);

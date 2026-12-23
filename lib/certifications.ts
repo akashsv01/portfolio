@@ -9,6 +9,8 @@ export type Certification = {
   issued: string;
   credentialUrl: string;
   skills: string[];
+  /** Other names a visitor might use when asking about it */
+  aliases: string[];
   /** Official badge artwork */
   badgeImage: string;
 };
@@ -23,6 +25,7 @@ export const certifications: Certification[] = [
     credentialUrl:
       "https://www.credly.com/badges/fa60625d-a377-419a-9c4d-0e5b172868b4/public_url",
     skills: ["Generative AI", "Data Science"],
+    aliases: ["blue belt"],
     badgeImage: "/certifications/gen-ai-blue-belt-2024.png",
   },
   {
@@ -34,6 +37,7 @@ export const certifications: Certification[] = [
     credentialUrl:
       "https://www.credly.com/badges/c2b8b237-b911-449d-9f4b-75e354e101e5",
     skills: ["Network Automation", "DevNet"],
+    aliases: ["devnet"],
     badgeImage: "/certifications/devnet-associate-automation.png",
   },
   {
@@ -45,6 +49,7 @@ export const certifications: Certification[] = [
     credentialUrl:
       "https://www.credly.com/badges/a9e9f05b-f0d3-48ce-b83e-d25d17291f32/public_url",
     skills: ["Networking", "Routing & Switching"],
+    aliases: ["ccna"],
     badgeImage: "/certifications/ccna.png",
   },
 ];

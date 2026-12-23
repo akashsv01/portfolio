@@ -779,9 +779,15 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
 
   const roles = ents.filter((e) => e.type === "role");
   const certs = ents.filter((e) => e.type === "cert");
-  if (/\b(?:aws|amazon|azure|gcp|google|oracle|pmp|kubernetes)\b/.test(q) && /\b(?:certified|certification|credentials?|badge|certificates?)\b/.test(q)) {
+  // Name an issuer only when the published records hold a credential from it.
+  const asksCredential = /\b(?:certified|certifications?|credentials?|badges?|certificates?)\b/.test(q);
+  const credentialIssuer = asksCredential
+    ? /\b(?:aws|amazon|azure|microsoft|gcp|google|oracle|pmp|kubernetes|cisco)\b/.exec(q)?.[0].replace("aws", "amazon")
+    : undefined;
+  const fromVendor = certifications.filter((c) => credentialIssuer && c.issuer.toLowerCase().includes(credentialIssuer));
+  if (credentialIssuer && !fromVendor.length) {
     return reply({intent:"unsupported",grounded:false,
-      answer:"I can’t verify that credential. Akash’s listed certifications are from Cisco, including CCNA and DevNet Associate.",
+      answer:"I can’t verify that credential. Akash’s listed certifications are " + list(certifications.map((c) => c.name)) + ".",
       destinations:["certifications"],focus:certifications.map(x=>"cert:"+x.id)});
   }
   if (
@@ -793,7 +799,9 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
     const selected = certifications.filter((x) =>
       certs.length
         ? certs.some((e) => e.id === "cert:" + x.id)
-        : /\b(ai|generative)\b/.test(q)
+        : credentialIssuer
+          ? fromVendor.includes(x)
+          : /\b(ai|generative)\b/.test(q)
           ? x.id === "genai-blue-belt"
           : true,
     );

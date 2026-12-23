@@ -226,7 +226,9 @@
 .profileBody .profileDate {
   display: block;
   margin: 8px 0 4px;
-  font: 400 0.875rem/1.5 var(--mono);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 .profileEntry ul {
   list-style: disc;
@@ -284,7 +286,7 @@
 }
 .profileCertificates {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 28px;
   padding-top: 26px;
   border-top: 1px solid var(--rule);
@@ -385,10 +387,14 @@
     [src$="/django.svg"],
     [src$="/flask.svg"],
     [src$="/langchain.svg"],
-    [src$="/nextjs.svg"],
-    [src$="/amazonwebservices.svg"]
+    [src$="/amazonwebservices.svg"],
+    [src$="/java.svg"]
   ) {
   filter: brightness(0) invert(1);
+}
+/* A black disc with a white letter: invert both instead of flattening them. */
+[data-theme="dark"] .techDomain img[src$="/nextjs.svg"] {
+  filter: invert(1);
 }
 .techPractice :is(a, strong) {
   display: inline-block;
@@ -520,6 +526,10 @@
   .profileMast a {
     font-size: 0.875rem;
     gap: 6px;
+    white-space: nowrap;
+  }
+  .profileMast > div > span:not(.profileMark) {
+    display: none;
   }
   .profileMark {
     font-size: 30px;
@@ -547,9 +557,6 @@
   }
 }
 @media (max-width: 22rem) {
-  .profileMark {
-    display: none;
-  }
   .profileLinks a {
     font-size: 0.875rem;
   }

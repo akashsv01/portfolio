@@ -1,4 +1,4 @@
-/* Shared by the world (through PaintedInterior) and the static project routes. */
+/* Shared by every project in the world and by the static case studies. */
 .project-edition,
 .project-flow {
   --project-ink: var(--dest-ink, var(--text));
@@ -32,15 +32,13 @@
   font-size: clamp(1.6rem, 2.2vw, 2.125rem);
   margin-bottom: 14px;
 }
-.project-edition .project-lead :is(h1, h2),
-.painted .rundown.project-edition header h2 {
+.project-edition .project-lead :is(h1, h2) {
   font-size: clamp(2.5rem, 3.7vw, 3.5rem);
   line-height: 1.06;
   letter-spacing: -0.04em;
   margin: 0;
 }
-.project-edition .project-meta,
-.painted .rundown header .project-meta {
+.project-edition .project-meta {
   font:
     560 var(--project-meta)/1.5 var(--font-dm-sans),
     sans-serif;
@@ -221,22 +219,17 @@
 .project-challenge h2 {
   margin: 0;
 }
-.project-challenge p:first-child {
+.project-challenge p {
   font-size: clamp(1.125rem, 1.45vw, 1.3125rem);
   line-height: 1.5;
 }
-.project-challenge p + p {
-  margin-top: 14px;
-}
 .project-walkthrough p,
 .project-notes p,
-.project-challenge p + p,
 .project-flow p {
   color: var(--project-muted);
   max-width: 68ch;
 }
-.project-edition .project-stack,
-.painted .project-edition .segment .project-stack {
+.project-edition .project-stack {
   margin-top: 16px;
   font-size: var(--project-nav);
   font-weight: 560;
@@ -361,8 +354,7 @@
   color: var(--project-link);
 }
 .project-flow .project-flow-toggle,
-.project-comparison button,
-.studio-chapters button {
+.project-comparison button {
   min-height: 44px;
   font-weight: 650;
   font-size: var(--project-nav);
@@ -525,127 +517,96 @@
   width: max(150%, 1280px);
 }
 
-/* The studio keeps its original lens, object geometry and moving guide. */
-.painted .studio {
-  grid-template-columns: minmax(0, 1fr) clamp(428px, 36vw, 600px);
-}
-.painted .studio .scene {
-  container-type: size;
-  min-height: 0;
-}
-.painted .studio .frame {
-  width: min(100%, calc(100cqh * 16 / 9));
-}
-.painted .studio .objLabel[data-object="roof"] {
-  translate: -50% 100%;
-}
-.painted .rundown.project-edition {
-  --panel-pad: clamp(22px, 2.3vw, 36px);
-  background: var(--project-paper);
-  border-color: var(--project-line);
-  scroll-padding-block: 16px 112px;
-  scroll-margin-top: 64px;
-  overscroll-behavior: contain;
-}
-.painted .rundown.project-edition header {
-  padding: 24px var(--panel-pad) 16px;
-}
-.painted .rundown.project-edition header h2 {
-  font-size: clamp(2.5rem, 3.4vw, 3.25rem);
-}
-.painted .rundown header .project-meta {
-  color: var(--project-muted);
-  margin-top: 8px;
-}
-.studio-chapters {
+/* The broadcast studio takes the art position of the shared cover. */
+.project-art.studio {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: center;
+  justify-items: center;
+}
+.studio .lens {
+  position: relative;
+  align-self: center;
+  width: 100%;
+}
+.studio :is(.art, .ambient, .objects) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.studio .art {
+  mask-image: linear-gradient(to right, transparent, black 4%);
+}
+.studio .ambient {
+  pointer-events: none;
+}
+.project-art.studio figcaption {
+  position: static;
+  display: flex;
+  align-items: center;
+  width: 100%;
   gap: 2px;
-  margin: 0 var(--panel-pad) 18px;
+  padding: 0 max(16px, 2vw) 14px 0;
+  background: none;
+  color: var(--project-ink);
+  font-size: var(--project-meta);
 }
-.studio-chapters button {
-  color: var(--project-muted);
-  font-size: clamp(0.875rem, 1.08vw, 1rem);
-  line-height: 1.24;
-  border-bottom: 2px solid var(--project-line);
-  padding: 6px 4px;
-  text-wrap: balance;
+.studio figcaption button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  color: inherit;
+  border-radius: 8px;
 }
-.studio-chapters button:hover {
-  color: var(--project-link);
+.studio figcaption > button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
-.studio-chapters button[aria-pressed="true"] {
-  color: var(--project-link);
-  background: var(--tint);
-  border-color: currentColor;
+.studio-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  margin-inline: 8px auto;
+  line-height: 1.3;
 }
-.painted .rundown .segment {
-  padding: 4px var(--panel-pad) 24px;
-  border: none;
+.studio-note strong {
+  font-weight: 680;
 }
-.painted .segment .nowShowing {
-  margin: 0 0 6px;
-  font:
-    580 var(--project-meta)/1.4 var(--font-dm-sans),
-    sans-serif;
-  color: var(--project-muted);
-  letter-spacing: normal;
-  text-transform: none;
+.studio-note button {
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
-.painted .rundown .segment h3 {
-  font-size: clamp(1.5rem, 1.85vw, 1.875rem);
+.studio figcaption small {
+  font-size: 0.8125rem;
+  color: #fff;
+  background: #07172ee6;
+  padding: 5px 10px;
+  border-radius: 5px;
+  white-space: nowrap;
 }
-.painted .segment .project-intro,
-.painted .segment .project-capture + p {
-  margin-top: 12px;
+.project-demo {
+  margin-inline: var(--project-gutter);
+  padding-block: var(--project-space);
+  border-top: 1px solid var(--project-line);
 }
-.painted .segment .project-related {
-  grid-template-columns: minmax(0, 1fr);
-  padding: 0;
-  border: none;
-  gap: 16px;
+.project-demo > .seatQueue {
+  max-width: 760px;
 }
-.painted .segment .project-related h3 {
-  margin-bottom: 0;
+.project-demo:has(> .project-comparison) {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 14px var(--project-gap);
 }
-.painted .rundown footer {
-  background: var(--project-paper);
-  border-color: var(--project-line);
-  padding: 14px var(--panel-pad);
+.project-edition [tabindex="-1"]:focus {
+  outline: none;
 }
-.painted .rundown .project-actions {
-  gap: 5px 16px;
-}
-.painted .rundown .project-actions a {
-  font-size: 0.9375rem;
-}
-.painted .rundown .project-actions a.primary {
-  padding-inline: 14px;
-}
-@media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {
-  .painted .studio .scene {
-    container-type: normal;
-  }
-  .painted .studio .frame {
-    width: min(100%, 720px);
-  }
-  .painted .rundown.project-edition {
-    --panel-pad: 5vw;
-    border: none;
-  }
-  .painted .rundown footer {
-    position: static;
-    padding-bottom: 90px;
-  }
-  .painted .studio .objLabel {
-    display: none;
-  }
-}
-@media (max-height: 570px) {
-  .painted .rundown footer {
-    position: static;
-  }
-}
+
 .sourceStatus {
   font-size: 0.925rem;
   font-weight: 580;
@@ -749,6 +710,13 @@
     grid-column: 1 / -1;
   }
 }
+@media (min-width: 761px) and (max-width: 1000px) {
+  .studio figcaption small {
+    position: absolute;
+    top: 14px;
+    right: 2vw;
+  }
+}
 @media (max-width: 760px) {
   .project-edition {
     --project-space: 26px;
@@ -771,8 +739,7 @@
     padding-bottom: 0;
     gap: 8px;
   }
-  .project-edition .project-lead :is(h1, h2),
-  .painted .rundown.project-edition header h2 {
+  .project-edition .project-lead :is(h1, h2) {
     font-size: clamp(2rem, 8.7vw, 2.5rem);
     line-height: 1.08;
   }
@@ -801,6 +768,25 @@
   .project-art figcaption {
     bottom: 8px;
   }
+  .project-art.studio {
+    width: 100%;
+    container-type: inline-size;
+  }
+  .project-art.studio figcaption {
+    padding: 4px 0 14px;
+  }
+  /* Hold the tag to the corner of the painting, whatever the caption says. */
+  .studio figcaption small {
+    position: absolute;
+    right: 0;
+    top: calc(56.25cqw - 32px);
+  }
+  .project-demo:has(> .project-comparison) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio .art {
+    mask-image: none;
+  }
   .project-challenge {
     gap: 14px;
   }
@@ -825,6 +811,16 @@
   }
 }
 @media (max-width: 440px) {
+  /* Keep every project action on one line. */
+  .project-lead .project-actions {
+    column-gap: 14px;
+  }
+  .project-edition .project-actions a.primary {
+    padding-inline: 14px;
+  }
+  .project-lead a.primary[href^="/projects/"] svg {
+    display: none;
+  }
   .project-pager :is(a, button) {
     width: 38px;
   }

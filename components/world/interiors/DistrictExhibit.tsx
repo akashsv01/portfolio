@@ -358,7 +358,7 @@ export function DistrictExhibit({ district, place, night, read }: Props) {
           <Room {...scene}>
             <h2>Hall of Distinction</h2>
             <p>
-              Explore my hackathon projects, academic awards and Cisco certifications.
+              Explore my hackathon projects, academic awards and certifications.
             </p>
           </Room>
           <section className="dest-section">
