@@ -267,7 +267,7 @@ const exhibits: Record<HotspotKind, { note: string; target?: string }> = {
   desk: { note: "Choose an object to look around" },
   screen: { note: "Product screen", target: ".project-capture" },
   gallery: { note: "How a play becomes commentary", target: ".project-flow" },
-  rack: { note: "Technology", target: ".project-edition > .project-stack" },
+  rack: { note: "Technology", target: ".tech-stack" },
   lounge: { note: "My contribution", target: ".project-notes" },
   roof: { note: "Related projects", target: ".project-related" },
 };

@@ -1,0 +1,76 @@
+/* Logos, names and a plain explanation. Shared by every page that lists tools. */
+.tech-icon {
+  flex: none;
+  object-fit: contain;
+}
+[data-theme="dark"] .tech-icon[data-tone="dark"] {
+  filter: brightness(0) invert(1);
+}
+[data-theme="dark"] .tech-icon[data-tone="disc"] {
+  filter: invert(1);
+}
+.tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tech-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 580;
+  line-height: 1.4;
+}
+.tech-stack {
+  margin-inline: var(--project-gutter);
+  padding-block: var(--project-space);
+  border-top: 1px solid var(--project-line);
+}
+.tech-layers {
+  columns: 2;
+  column-gap: var(--project-gap);
+}
+.tech-layers > div {
+  break-inside: avoid;
+  padding-bottom: 26px;
+}
+.project-edition .tech-layers :is(h3, h4) {
+  margin: 0 0 12px;
+  font-size: var(--project-nav);
+  font-weight: 640;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--project-link);
+}
+.tech-layers ul {
+  display: grid;
+  gap: 14px;
+}
+.tech-layers li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 14px;
+}
+.tech-layers .tech-icon {
+  margin-top: 2px;
+}
+.tech-layers p {
+  max-width: 54ch;
+  color: var(--project-muted);
+  line-height: 1.5;
+}
+.tech-layers strong {
+  display: block;
+  color: var(--project-ink);
+  font-weight: 670;
+}
+@media (max-width: 760px) {
+  .tech-layers {
+    columns: 1;
+  }
+}

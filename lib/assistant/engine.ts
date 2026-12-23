@@ -1,3 +1,4 @@
+import { toolsIn } from "../technology";
 /**
  * ASV.ai reasoning core. Pure TypeScript, runs on the server (with or
  * without a model) and in the browser as an offline fallback.
@@ -6,6 +7,7 @@
  * conversational focus resolution → intent and facet detection →
  * BM25 retrieval → grounded composition → validated structured actions.
  */
+import { brand, lab } from "../brand";
 import { personal, experiences, education } from "../data";
 import { certifications } from "../certifications";
 import { honors } from "../honors";
@@ -36,7 +38,7 @@ import {
   criterion,
   describe,
   list,
-  projectFacet,
+  projectFacet, stackSentence, toolRole, ownership,
   rankProjects,
   recommendation,
 } from "./projects";
@@ -91,21 +93,76 @@ function tourFor(q: string) {
 
 const hackathonTopic = /\b(hackathons?|build[- ]?a[- ]?thon|dev\s?fest|inside the game|finalist|placement|top three|top 3|won|win|winner|prize|first place|award|linkedin|team post|teammates?|tanmayee|partnered with|team up with|collaborated with)\b/;
 
+type Theme = {
+  id: string;
+  ask: RegExp;
+  answer: string;
+  projects: string[];
+  sources?: string[];
+  followUps: string[];
+};
+/** The Intelligence Lab’s themes. Each answer names the project that supports it. */
+const themes: Theme[] = [
+  {
+    id: "reliability",
+    ask: /\b((?:reliab|trustworth|hallucinat|guardrail|ground(?:ed|ing))\w*.*\b(?:ai|models?|answers?|systems?|intelligence|llms?|he|akash)|(?:ai|models?|answers?|intelligence|llms?|he|akash)\b.*\b(?:reliab|trustworth|hallucinat|guardrail|ground(?:ed|ing))\w*|responsible ai|ai safety)\b/,
+    answer: "He tries not to ask a model for things ordinary code can do better. In OmniPitch, code works out the numbers and checks each AI sentence against the match events. SnapTask lets a model read a screenshot, but validates the fields and calculates urgency separately.\n\nPeople stay in charge too. TideWell shows parents their transcript and asks who may be contacted before any alert goes out.",
+    projects: ["omnipitch", "snaptask", "tidewell"],
+    followUps: ["How does OmniPitch explain a play?", "What does TideWell do?"],
+  },
+  {
+    id: "agentic",
+    ask: /\b(agentic|ai agents?|tool[- ]calling|tool use)\b/,
+    answer: "TerpPlanner is his agentic project. When a student asks about next semester, the assistant looks up degree requirements, progress, prerequisites and class times with separate tools, then puts a plan together. Akash built it on his own, and it’s meant to support a program advisor, not replace one.",
+    projects: ["terp"],
+    followUps: ["What stack does TerpPlanner use?", "How does he make AI reliable?"],
+  },
+  {
+    id: "explainable",
+    ask: /\b(explainab\w*|interpretab\w*|explainable ai|xai)\b/,
+    answer: "OmniPitch is the clearest example. It writes commentary for a simulated football match, and every line links to the events behind it. You can replay the sequence as a fan or switch to the analyst view. Akash worked on the replay, commentary timing and the Spanish interface with his team.",
+    projects: ["omnipitch"],
+    followUps: ["What did Akash contribute to OmniPitch?", "How does he make AI reliable?"],
+  },
+  {
+    id: "conversational",
+    ask: /\b(conversational ai|voice (?:ai|assistants?|interfaces?|apps?)|chatbots?)\b/,
+    answer: "TideWell is a voice check-in prototype for new parents. They talk, see the transcript straight away and choose who can be alerted. Fixed rules look for urgent symptoms before any language model responds. It’s a student prototype and hasn’t been clinically evaluated.",
+    projects: ["tidewell"],
+    followUps: ["What did Akash contribute to TideWell?", "How does he make AI reliable?"],
+  },
+  {
+    id: "multimodal",
+    ask: /\b(multi-?modal\w*|vision[- ]language|image and text|text and images?)\b/,
+    answer: "He’s worked on two. The phishing classifier reads an email’s words, brand logos and details such as link counts, then makes one decision. SnapTask reads a screenshot and fills in a task for you to review. Both were team projects.",
+    projects: ["phishing", "snaptask"],
+    followUps: ["How accurate is the phishing model?", "What did he build for SnapTask?"],
+  },
+  {
+    id: "overview",
+    ask: /\b(intelligence lab|ai lab|(?:ai |the )observatory)\b/,
+    answer: "The Intelligence Lab is where Akash’s AI work comes together. It covers log analysis at Cisco, the TerpPlanner course agent, explainable football commentary in OmniPitch, voice check-ins in TideWell and models that read images and text. It ends with what those projects taught him about making AI reliable.",
+    projects: ["omnipitch", "terp"],
+    sources: ["doc:role:cisco-fte"],
+    followUps: ["How does he make AI reliable?", "What did he build at Cisco?"],
+  },
+];
+const labTheme = (q: string) => themes.find((theme) => theme.ask.test(q));
+
 function eventAnswer(h: (typeof honors)[number], q: string) {
   const post = /\b(linkedin|posts?|link|where can i|who shared)\b/.test(q);
-  const prize = /\b(won|win|winner|prizes?|first|champion|runner[- ]?up|placement|place|award|rank|second|third|finalist)\b/.test(q);
+  const prize = /\b(won|win|winner|prizes?|first|champion|runner[- ]?up|placement|place|award|rank|top|second|third|finalist)\b/.test(q);
   if (h.id === "microsoft-pl") {
-    const result = "Akash was a participant in the Microsoft Premier League Hackathon with the OmniPitch team.";
-    if (post && h.link) return "Tanmayee Maram shared the team’s LinkedIn post about OmniPitch. She names Akash as a teammate in the Microsoft Premier League Hackathon. You can find the post under Achievements.";
+    if (post) return "The team’s LinkedIn post about OmniPitch is linked from the hackathon entry under Achievements.";
     if (/\b(teammates?|tanmayee|partnered|collaborated|team up|who)\b/.test(q))
-      return "Tanmayee Maram and Akash worked together on OmniPitch for the Microsoft Premier League Hackathon.";
-    return result + (prize ? " I can’t confirm a prize or a place in the finals." :
-      " He worked on replay controls, commentary timing and the Spanish interface.");
+      return "OmniPitch was a team project for the Microsoft Premier League Hackathon. Akash worked on the replay controls, commentary timing and the Spanish interface. The LinkedIn post under Achievements introduces the team.";
+    return "Akash’s team built OmniPitch for the Microsoft Premier League Hackathon. It makes football commentary explainable by linking each line to the match events behind it." +
+      (prize ? " The records don’t list a prize or placement for that event." :
+      " He worked on the replay controls, commentary timing and the Spanish interface.");
   }
-  if (h.id === "devfest-dc") {
-    return "Akash’s team was a finalist (Top 3) at DevFest DC. They built five projects in under five hours, including SnapTask." +
-      (post ? " Akash’s LinkedIn post is under Achievements." : prize ? " The exact ranking isn’t confirmed." : "");
-  }
+  if (h.id === "devfest-dc")
+    return "Akash’s team was a finalist at DevFest DC with SnapTask, which turns a screenshot into a task you can review and add to your calendar." +
+      (post ? " His LinkedIn post about it is under Achievements." : prize ? " The records confirm finalist status, not a specific rank." : " It was one of five projects they built in under five hours.");
   return "Akash was a national finalist in the 2022 Smart India Hackathon while studying at Vasavi.";
 }
 // ---------- BM25 ----------
@@ -121,7 +178,7 @@ const STOP = new Set(
     " ",
   ),
 );
-export function retrieve(query: string, focus: string[], k = 5): Doc[] {
+export function retrieve(query: string, focus: string[], k = 5, kind = ""): Doc[] {
   const q = [
     ...new Set(
       words(query)
@@ -131,7 +188,7 @@ export function retrieve(query: string, focus: string[], k = 5): Doc[] {
   ];
   const N = corpus.docs.length;
   const scored = corpus.docs.map((d, i) => {
-    if (d.entity === "skills" || d.entity.startsWith("skill:"))
+    if (d.entity === "skills" || d.entity.startsWith("skill:") || !d.entity.startsWith(kind))
       return { d, s: 0 };
     const toks = docTokens[i];
     let s = 0;
@@ -161,6 +218,10 @@ function roleAnswer(id: string, q: string): string {
   if (/\b(when|how long|dates?|where (?:was|did)|based|location|tenure)\b/.test(q))
     return "Akash worked as a " + e.role + " at " + e.company + " in " + e.location + " (" + e.period + ").";
 
+  if (/\b(results?|impact|outcomes?|achieve\w*|accomplish\w*)\b/.test(q)) {
+    if (e.id === "cisco-fte") return "As a full-time engineer at Cisco, his automation and AI troubleshooting tool helped cut average issue resolution time by 28%. He resolved 95% of incidents within SLA, and helping 25+ engineers adopt automation saved an estimated 10+ team hours per week.";
+    if (e.id === "cisco-intern") return "As a Cisco intern, his Angular and Django tool improved task allocation efficiency by 35%.";
+  }
   if (e.id === "sp") {
     const dashboard = "His Angular dashboard gave stakeholders access to insights three times faster.";
     if (/\b(dashboard|insights?|stakeholders?|angular)\b/.test(q)) return "At S&P Global, his Angular dashboard gave stakeholders access to insights three times faster.";
@@ -185,7 +246,7 @@ function eduAnswer(id: string, q: string): string {
   if (/\bgpa\b/.test(q)) return "His " + e.company + " GPA is " + e.points[0].split(" ")[1] + ".";
   if (e.id === "masters") {
     if (/\b(course assistant|teaching|inst346)\b/.test(q))
-      return "At the University of Maryland, Akash serves as a Graduate Course Assistant for INST346, Technologies, Infrastructure and Architecture.";
+      return "At the University of Maryland, Akash has been a Graduate Course Assistant for INST346, Technologies, Infrastructure and Architecture, since August 2026.";
     const degree = "Akash expects to complete his M.S. in Software Engineering at the University of Maryland, College Park, in May 2027.";
     return /\b(when|graduat\w*|finish\w*)\b/.test(q) ? degree : degree + " His GPA is 3.88/4.0.";
   }
@@ -203,7 +264,9 @@ function skillAnswer(name: string, q: string) {
   const roles = skillRoles(name);
   const projectOnly = /\b(projects?|apps?|case studies)\b/.test(q);
   const bits: string[] = [];
-  if (ps.length) bits.push("You can see " + name + " in " + list(ps.map((p) => p.name)) + ".");
+  const only = ps.length === 1 && toolRole(ps[0], name);
+  if (only) bits.push(only);
+  else if (ps.length) bits.push("You can see " + name + " in " + list(ps.map((p) => p.name)) + ".");
   if (!projectOnly) for (const r of roles) bits.push(roleAnswer("role:" + r.id, norm(name)));
   if (!bits.length) bits.push("Akash lists " + name + " among his skills. I can’t confirm a specific " +
     (projectOnly ? "project" : "project or role") + " where he used it.");
@@ -248,6 +311,17 @@ export function respond(input: string, history: Turn[] = [], place?: string): Re
         "What are his strongest projects?",
         "What did he do at Cisco?",
       ],
+    };
+  if (/\b(confidential|proprietary|internal (?:cisco|systems?|architecture|code|documents?|tools?)|customer (?:names?|data|logs?)|trade secrets?|nda)\b/.test(q))
+    return {
+      ...base,
+      intent: "refuse-private",
+      grounded: false,
+      answer:
+        "I only cover what Akash has published, so I can’t share internal Cisco details. Publicly, he built Python automation and an AI troubleshooting tool there, and average issue resolution time fell by 28%.",
+      destinations: ["experience"],
+      sources: ["doc:role:cisco-fte"],
+      followUps: ["What did he do at Cisco?"],
     };
   if (PRIVATE.test(q))
     return {
@@ -408,19 +482,40 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
   if (/\b(who are you|what (?:are you|can (?:i ask|you do|you help)|is your (?:purpose|role)|do you do)|how (?:can|do) i (?:use|navigate|explore) (?:this|the) (?:site|portfolio|island|world)|how (?:does|do) (?:asv\.ai|this (?:site|portfolio|world|assistant)) work|help me (?:get started|explore))\b/.test(q) || /^help[?.!]*$/.test(q))
     return reply({
       intent: "guide", focus: [],
-      answer: "I’m ASV.ai, your guide to Akash’s portfolio. You can ask about a project, compare two of them or find out what he did at Cisco. To visit a place, say “Open Project City” or choose a tour.",
+      answer: "I’m ASV.ai, your guide to " + brand + ", Akash’s portfolio. You can ask about a project, compare two of them or find out what he did at Cisco. To visit a place, say “Open Project City” or choose a tour.",
       actions: [tourAction("explore"), { type: "go", id: "projects", label: labelFor("projects") }],
       sources: ["doc:person"], followUps: [],
     });
   if (/\b(where (?:is|does) (?:he|akash) (?:based|located)|his location|location is he|where's (?:he|akash) based)\b/.test(q))
     return reply({ intent: "location", answer: "Akash is based in " + personal.location + ".", focus: ["person"], destinations: ["contact"], followUps: [] });
 
+  if (/\b((?:what|which) (?:guided )?tours|how many tours|list (?:the |all )?tours|tours are (?:there|available))\b/.test(q))
+    return reply({
+      intent: "tour",
+      focus: [],
+      answer: "There are six.\n" + tours.map((tour) => "• " + tour.name + ". " + tour.description).join("\n") + "\nRecruiter Express is the shortest.",
+      actions: [tourAction("explore"), tourAction("recruiter")],
+      sources: ["doc:person"],
+      followUps: [],
+    });
+  if (/\b(favou?rite|like(?:s|d)? (?:best|most)|hobb(?:y|ies)|weakness\w*|better than (?:other|the other|another)|other candidates)\b/.test(q) && !/\b(projects?|apps?)\b/.test(q))
+    return reply({
+      intent: "unsupported",
+      grounded: false,
+      focus: [],
+      answer: /\b(weakness\w*|better than|candidates)\b/.test(q)
+        ? "I can’t judge that fairly, but I can show you the evidence. His recommendations from Cisco and the test results on his project pages are good places to start."
+        : "I don’t know. Akash hasn’t shared that here, but it would make a good question for him.",
+      destinations: /\b(weakness\w*|better than|candidates)\b/.test(q) ? ["testimonials"] : ["contact"],
+      followUps: ["What do his colleagues say?"],
+    });
+
   const namedTour = tours.find((tour) => q.includes(norm(tour.name)));
   if (
     /\b(tours?|show me around|guide me around|where should i (start|go)|what should i see next)\b/.test(q) &&
       !/\b(?:during|on|while (?:on|taking)) (?:the |this |a )?.{0,45}tour\b.*\b(?:explain|how|what did|what was|tell me)\b/.test(q) ||
     /^walk me through (the )?(world|island|portfolio)\b/.test(q) ||
-    namedTour && /^(?:start|begin|take|run|launch|show|explore akash world)\b/.test(q)
+    namedTour && /^(?:start|begin|take|run|launch|show|explore the vora atlas)\b/.test(q)
   ) {
     const action = tourAction(tourFor(q));
     if (action.type !== "tour" || !tours[action.tour]) return clarify();
@@ -443,7 +538,7 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
       followUps: ["How does it work?", "What did Akash contribute?"],
     });
     const district = places.find((p) => p.id === place);
-    const title = district ? district.site + " (" + district.name + ")" : place && place !== "home" ? stopTitle(place) : "Akash World";
+    const title = district ? (district.site === district.name ? "the " + district.name : district.site + " (" + district.name + ")") : place && place !== "home" ? stopTitle(place) : brand;
     return reply({
       intent: "location",
       answer: "You’re in " + title + ". " + (place === "skills" ? "Pick a technology to see where Akash used it."
@@ -475,7 +570,9 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
       ? "certifications"
       : /\b(recommendations?|testimonials?|references?)\b/.test(q)
         ? "testimonials"
-        : /\brecruiter\b/.test(q)
+        : /\b(intelligence lab|ai lab|observatory)\b/.test(q)
+          ? "automation"
+          : /\brecruiter\b/.test(q)
           ? "recruiter"
           : /\b(harbou?r|contact)\b/.test(q)
             ? "contact"
@@ -517,7 +614,7 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
     return reply({
       intent: "navigate",
       navigate: id,
-      answer: "Heading to " + name + ".",
+      answer: "Heading to " + (id === "automation" ? "the " : "") + name + ".",
       destinations: [id],
       focus: target.length ? target : ["place:" + id],
       actions: [{ type: "go", id, label: labelFor(id) }],
@@ -609,7 +706,7 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
     return reply({
       intent: "contact",
       focus: ["place:contact"],
-      answer: (job ? "Akash is seeking 2027 new graduate roles in software engineering and AI engineering. " : "") +
+      answer: (job ? "Akash is looking for a full-time software or AI engineering role starting in 2027. " : "") +
         "You can email Akash at " + personal.email + " or reach him on LinkedIn at " + personal.linkedin,
       destinations: ["contact"],
       actions: [
@@ -621,7 +718,7 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
     });
   }
   if (
-    /\b((career|professional|2027|job) (objectives?|goals?|plans?)|objectives?|looking for in 2027|target(ing)? roles?|new grad\w*|roles? (?:is he |he is )?(?:seeking|targeting|looking)|what (?:kind of |type of )?(?:roles|jobs))\b/.test(
+    /\b((career|professional|2027|job) (objectives?|goals?|plans?)|objectives?|looking for in 2027|target(ing)? roles?|new grad\w*|roles? (?:is he |he is )?(?:seeking|targeting|looking)|what (?:kind of |type of )?(?:roles|jobs)|what is (?:he|akash) looking for|what does (?:he|akash) want)\b/.test(
       q,
     ) &&
     !projs.length
@@ -629,8 +726,57 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
     return reply({
       intent: "targets",
       focus: ["person"],
-      answer: "Akash is looking for 2027 new graduate software engineering and AI engineering roles. He expects to finish his M.S. in May 2027.",
+      answer: "Akash is looking for a full-time software or AI engineering role starting in 2027. He expects to finish his master’s in software engineering at Maryland that May.",
       destinations: ["contact"],
+      sources: ["doc:edu:masters"],
+    });
+  const theme = labTheme(q);
+  if (theme && !projs.length && !skills.length && !named.some((id) => /^(role|cert|honor|edu):/.test(id)))
+    return reply({
+      intent: "lab:" + theme.id,
+      answer: theme.answer,
+      projects: theme.projects,
+      destinations: ["automation"],
+      focus: ["place:automation"],
+      sources: [...theme.projects.map((slug) => "doc:project:" + slug), ...(theme.sources ?? [])],
+      actions: [{ type: "go", id: "automation", label: labelFor("automation") }],
+      followUps: theme.followUps,
+    });
+  if (/\b(approach(?:es)? (?:to )?(?:problems?|engineering|software|work|building)|(?:approach|solve|tackle)s? (?:a |an |new |hard )?problems?|engineering (?:philosophy|approach)|how does (?:he|akash) (?:work|think)|what (?:drives|motivates|interests) (?:him|akash)|(?:his|akash's) interests|passionate about)\b/.test(q) && !projs.length)
+    return reply({
+      intent: "approach",
+      answer: "Akash starts with the person who has to use the result and what they’d need to trust it. He also tries to break his own work early. For Terrapin Events, that meant sending 50 requests at one seat and checking that exactly one person got it, 20 times in a row.\n\nHe’s most interested in software that makes messy information easier to use, which is what drew him to AI.",
+      focus: ["person"], projects: ["terrapin-events"], destinations: ["about"],
+      sources: ["doc:person", "doc:project:terrapin-events"], followUps: ["How does he make AI reliable?", "What role is he looking for?"],
+    });
+  if (
+    !projs.length &&
+    !named.length &&
+    (/\b(where|who) (?:does|is) (?:he|akash) (?:currently |now )?(?:work(?:ing)?|employed)\b(?!.*\b(on|with)\b)/.test(q) ||
+      /\b(?:current|present) (?:job|role|position|employer|employment|company)\b/.test(q) ||
+      /\bis (?:he|akash) (?:currently )?(?:working|employed)(?: (?:now|right now|currently|anywhere|at the moment))?\W*$/.test(q) ||
+      /\bdoes (?:he|akash) (?:currently |still )?(?:have a job|work)(?: (?:now|right now|currently))?\W*$/.test(q))
+  )
+    return reply({
+      intent: "experience",
+      answer:
+        "Akash is a master’s student at the University of Maryland and has been a Graduate Course Assistant for INST346 there since August 2026. Before that he spent two years as an engineer at Cisco, until July 2025. He’s looking for a full-time software or AI engineering role in 2027.",
+      destinations: ["experience"],
+      sources: ["doc:edu:masters", "doc:role:cisco-fte"],
+    });
+  if (/\b(still|currently|now)\b/.test(q) && /\b(work\w*|employed|job)\b/.test(q) && /\bcisco\b/.test(q) && !projs.length)
+    return reply({
+      intent: "experience",
+      answer:
+        "No. Akash left Cisco in July 2025 and started his master’s at the University of Maryland that August. He has been a Graduate Course Assistant there since August 2026.",
+      destinations: ["experience"],
+      sources: ["doc:role:cisco-fte", "doc:edu:masters"],
+    });
+  if (/\b(when|how long)\b.*\bteach\w*\b/.test(q) && !projs.length)
+    return reply({
+      intent: "education",
+      answer: eduAnswer("edu:masters", "teaching"),
+      destinations: ["education"],
       sources: ["doc:edu:masters"],
     });
   if (!resolved) return clarify();
@@ -719,6 +865,18 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
         intent: "project:evidence",
         answer: "OmniPitch replays simulated events. Each one has a timestamp, so the team can replay the same sequence and keep the commentary in sync. I can’t confirm a live broadcast feed.",
       });
+    if (p.slug === "tidewell" && /\b(clinical\w*|medical\w*|validated|diagnos\w*|doctors?)\b/.test(q))
+      return reply({
+        ...project,
+        intent: "project:evidence",
+        answer: "No. TideWell is a student prototype. It hasn’t been clinically evaluated, and it isn’t medical advice. " + (/\bdiagnos/.test(q) ? "It doesn’t diagnose anything. " : "") + "Fixed rules look for urgent symptoms and show a prewritten message.",
+      });
+    if (/\b(who (?:else )?(?:was|were|is|worked|built|made)|team ?mates?|team members?)\b/.test(q) && !/\bakash\b.*\b(build|do|contribute)\b/.test(q))
+      return reply({
+        ...project,
+        intent: "project:team",
+        answer: ownership(p) + describe(p.contribution),
+      });
     const figures = q.match(/\b\d+(?:\.\d+)?%/g);
     if (figures?.some((figure) => !p.outcome.includes(figure)))
       return reply({ ...project, intent: "unsupported", grounded: false, answer: "I can’t confirm that figure. " + describe(p.outcome) });
@@ -731,7 +889,7 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
       /(?:db|sql|graphql|rust|gcp|azure|supabase|firebase|rails|blockchain|solidity|haskell|kotlin|swift|elixir)$/.test(
         technology[1],
       ) &&
-      !norm([p.decision, ...p.skills].join(" ")).includes(technology[1])
+      !norm([p.decision, ...p.skills, ...toolsIn(p.slug)].join(" ")).includes(technology[1])
     )
       return reply({
         ...project,
@@ -740,9 +898,7 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
         answer:
           "That technology isn’t documented for " +
           p.name +
-          ". Its stack includes " +
-          list(p.skills) +
-          ".",
+          ". " + stackSentence(p),
       });
     if (
       skills.length &&
@@ -764,9 +920,14 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
             p.name +
             " don’t establish use of " +
             list(missing.map((e) => e!.name)) +
-            ". The documented stack includes " +
-            list(p.skills) +
-            ".",
+            ". " + stackSentence(p),
+        });
+      const roles = skills.map((e) => toolRole(p, e!.name)).filter(Boolean);
+      if (roles.length && (!f.length || f.join() === "stack"))
+        return reply({
+          ...project,
+          intent: "project:stack",
+          answer: (/^(does|did|do|is|was|has|are)\b/.test(q) ? "Yes. " : "") + roles.join(" "),
         });
       if (!f.length) f.push("stack");
     }
@@ -779,6 +940,19 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
 
   const roles = ents.filter((e) => e.type === "role");
   const certs = ents.filter((e) => e.type === "cert");
+  // “When was the AWS one issued?” after a list of certifications.
+  const heldBefore = focus.filter((id) => id.startsWith("cert:")).length || history.some((t) => t.role === "assistant" && t.focus?.some((id) => id.startsWith("cert:")));
+  if (!certs.length && heldBefore && /\b(issued|earn(?:ed)?|expire\w*|when|one)\b/.test(q)) {
+    const issuer = /\b(aws|amazon)\b/.test(q) ? "amazon" : /\bcisco\b/.test(q) ? "cisco" : "";
+    const named = certifications.filter((c) => issuer && c.issuer.toLowerCase().includes(issuer));
+    if (named.length)
+      return reply({
+        intent: "certs",
+        answer: named.map((c) => c.name + " was issued in " + c.issued + ".").join(" "),
+        destinations: ["certifications"],
+        focus: named.map((c) => "cert:" + c.id),
+      });
+  }
   // Name an issuer only when the published records hold a credential from it.
   const asksCredential = /\b(?:certified|certifications?|credentials?|badges?|certificates?)\b/.test(q);
   const credentialIssuer = asksCredential
@@ -816,9 +990,9 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
       answer:
         selected
           .map(
-            (c) => c.name + " — issued by " + c.issuer + ", " + c.issued + ".",
+            (c) => (selected.length > 1 ? "• " : "") + c.name + (selected.length > 1 ? ", " : " was issued by ") + c.issuer + (selected.length > 1 ? ", " : " in ") + c.issued + (selected.length > 1 ? "" : "."),
           )
-          .join(" ") + status,
+          .join("\n") + status,
       destinations: ["certifications"],
       focus: selected.map((x) => "cert:" + x.id),
     });
@@ -858,9 +1032,7 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
           .map(
             (h) =>
               "• " +
-              h.title +
-              " — " +
-              h.organization +
+              [h.title, h.organization].filter(Boolean).join(", ") +
               " (" +
               h.dateLine +
               "). " +
@@ -1269,7 +1441,7 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
     return reply({
       intent: "ai",
       answer: ml ? "At Maryland, Akash worked on a team that combined email text and brand images in a PyTorch phishing classifier. His earlier traffic sign project uses a convolutional network and a desktop app for trying new images."
-        : "At Cisco, Akash built a generative AI tool to help engineers troubleshoot issues from logs. Average resolution time fell by 28%. He also earned Cisco’s Generative AI Blue Belt.\n\nFor an example you can explore, OmniPitch lets fans check commentary against simulated match events. TerpPlanner uses course data and degree requirements to suggest classes.",
+        : "At Cisco, Akash built a generative AI tool that helped engineers find the cause of a network problem in their logs. Average resolution time fell by 28%.\n\nSince then he’s built TerpPlanner, an assistant that checks degree rules before it suggests a course, and worked on OmniPitch, where you can check AI commentary against the match. The Intelligence Lab brings these together.",
       projects,
       destinations: ["automation"],
       actions: [tourAction("ai")],
@@ -1295,7 +1467,7 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
     return reply({
       intent: "leadership",
       answer:
-        "At Cisco, Akash helped 25+ engineers adopt automation as the team’s Automation Ambassador. He also serves as a Graduate Course Assistant for INST346 at Maryland. At Vasavi, the computer science department recognized him with its Young Leader Award.",
+        "At Cisco, Akash helped 25+ engineers adopt automation as the team’s Automation Ambassador. Since August 2026 he has been a Graduate Course Assistant for INST346 at Maryland. At Vasavi, the computer science department recognized him with its Young Leader Award.",
       destinations: ["experience", "honors"],
       sources: [
         "doc:role:cisco-fte",
@@ -1309,9 +1481,7 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
     ) &&
     !/\b(strongest|best|impressive|favorite|all)\b/.test(q)
   ) {
-    const hits = retrieve(question, [], 6)
-      .filter((d) => d.entity.startsWith("project:"))
-      .slice(0, 3);
+    const hits = retrieve(question, [], 3, "project:");
     if (hits.length) {
       const ps = hits.map((d) => projectOf(d.entity)!);
       return reply({
@@ -1400,20 +1570,18 @@ function respondOne(question: string, history: Turn[], location?: string): Reply
       intent: "projects",
       answer:
         (all
-          ? "Project City includes all " + studies.length + " projects."
-          : "Start with these three of the " +
-            studies.length +
-            " projects in Project City.") +
+          ? "You can visit all of these in Project City."
+          : "These are good places to start.") +
         "\n" +
         fe
           .map(
             (p) =>
               "• " +
               p.name +
-              " — " +
-              p.domain +
+              ", " +
+              p.domain.toLowerCase().replace(/\bai\b/, "AI") +
               " (" +
-              p.role.toLowerCase() +
+              p.role.toLowerCase().replace("umd", "UMD") +
               ")",
           )
           .join("\n"),
@@ -1459,6 +1627,7 @@ export function labelFor(id: string) {
   if (id === "recruiter") return "Open Recruiter view";
   if (id === "projects") return "Open Project City";
   const place = places.find((x) => x.id === id);
+  if (id === "automation") return "Visit the " + lab;
   return place ? "Visit " + place.site : "Open " + id;
 }
 function followUpsFor(focus: string[], intent: string): string[] {

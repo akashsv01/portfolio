@@ -121,7 +121,7 @@ export const archive: Project[] = [
     decision:
       "A multimodal model extracts details into a fixed set of fields. Separate code determines urgency and writes the calendar file, so a model response never has to double as a valid calendar entry.",
     contribution:
-      "I built the screenshot upload, task checklist and calendar export for SnapTask. Our team finished as a Top 3 finalist at DevFest DC.",
+      "I built the screenshot upload, task checklist and calendar export for SnapTask. Our team was a finalist at DevFest DC.",
     outcome:
       "The prototype lets people review suggested tasks before exporting an iCalendar file. Extraction accuracy wasn’t measured.",
     flow: [

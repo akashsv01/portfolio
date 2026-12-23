@@ -1,0 +1,92 @@
+/* One rule decides how the header fits: every destination on a wide screen,
+   or a labelled Menu holding all of them. Nothing disappears one by one. */
+.world.v2 .worldHeader nav[aria-label="Destinations"] {
+  padding-left: 0;
+  gap: clamp(12px, 1.35vw, 28px);
+}
+.world.v2 .worldActions .mobileMenu {
+  display: none;
+  gap: 7px;
+  padding-inline: 10px;
+}
+.world.v2 .worldActions .mobileMenu svg {
+  width: 23px;
+  height: 23px;
+  flex: none;
+}
+@media (max-width: 1339px) {
+  .world.v2 .worldHeader nav[aria-label="Destinations"] {
+    display: none;
+  }
+  .world.v2 .worldActions .mobileMenu {
+    display: flex;
+  }
+}
+@media (min-width: 601px) {
+  .world.v2 .worldActions .mobileMenu {
+    width: auto;
+  }
+}
+@media (max-width: 600px) {
+  .world.v2 .worldActions .mobileMenu span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.world.v2 .worldHeader #atlas-menu {
+  display: grid;
+  align-items: start;
+  width: min(420px, 94vw);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 28px;
+  padding: 22px clamp(16px, 5vw, 26px);
+}
+#atlas-menu > div {
+  display: grid;
+  margin: 0;
+  align-content: start;
+}
+#atlas-menu strong {
+  padding-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+#atlas-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+}
+#atlas-menu a[aria-current] {
+  color: var(--link);
+  font-weight: 680;
+}
+
+/* Breadcrumb and labelled previous and next */
+.dest-crumb a {
+  color: inherit;
+  text-decoration: none;
+}
+.dest-crumb a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dest-crumb strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Directory, grouped by the kind of problem each project solves */
+.domainGroup + .domainGroup {
+  margin-top: 22px;
+}
+.domainGroup h3 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 1.0625rem;
+  font-weight: 680;
+}

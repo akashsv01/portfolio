@@ -29,7 +29,7 @@ export default function Home() {
       </noscript>
       <World
         pages={{
-          skills: <Skills embedded />,
+          skills: <Skills id="skills-directory" embedded />,
           contact: <Contact />,
         }}
       />

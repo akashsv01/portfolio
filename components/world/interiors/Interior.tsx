@@ -85,7 +85,6 @@ export function Interior({
         <DistrictExhibit
           key={place}
           district={district.id}
-          place={place}
           night={night}
         >
           {content}

@@ -3,20 +3,30 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp, Download, Mail } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Download, Mail } from "lucide-react";
 import Skills from "@/components/sections/Skills";
 import Icon from "@/components/ui/Icon";
-import { education, experiences, personal, projects } from "@/lib/data";
+import { education, personal, projects, story } from "@/lib/data";
 import { certifications } from "@/lib/certifications";
-import { honors } from "@/lib/honors";
+import { academicAwards, hackathons } from "@/lib/honors";
+import { toolsIn } from "@/lib/technology";
+import { TechList } from "@/components/ui/Technology";
+import { Enlarge } from "@/components/ui/Enlarge";
+import { CareerPath } from "./CareerPath";
+import { Mark } from "./Mark";
+import { Recommendations } from "./Recommendations";
 import "@/app/professional.css";
 
 const sections = [
+  ["about", "About"],
   ["experience", "Experience"],
   ["projects", "Projects"],
   ["skills", "Skills"],
   ["education", "Education"],
-  ["recognition", "Recognition"],
+  ["certifications", "Certifications"],
+  ["awards", "Awards"],
+  ["hackathons", "Hackathons"],
+  ["testimonials", "Recommendations"],
   ["contact", "Contact"],
 ];
 
@@ -112,34 +122,14 @@ function ProfileLinks() {
       <a href={`mailto:${personal.email}`}>
         <Mail aria-hidden="true" size={18} /> Email
       </a>
-      <a href={personal.github}>
-        <Icon name="github" /> GitHub
-      </a>
-      <a href={personal.linkedin}>
+      <a href={personal.linkedin} target="_blank" rel="noopener">
         <Icon name="linkedin" /> LinkedIn
+      </a>
+      <a href={personal.github} target="_blank" rel="noopener">
+        <Icon name="github" /> GitHub
       </a>
     </div>
   );
-}
-
-function Experience() {
-  return experiences.map((job) => (
-    <article key={job.id} className="profileEntry">
-      <div>
-        <h3>{job.company}</h3>
-        <p className="profileDate">{job.period}</p>
-        <p>{job.location}</p>
-      </div>
-      <div>
-        <h4>{job.role}</h4>
-        <ul>
-          {job.points.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      </div>
-    </article>
-  ));
 }
 
 function ProjectLink({ project }: { project: (typeof projects)[number] }) {
@@ -156,27 +146,28 @@ function Projects() {
       {projects
         .filter((p) => p.featured)
         .map((project) => (
-          <article key={project.slug} className="profileEntry profileFeature">
-            {(project.screen || project.slug === "terrapin-events") && (
-              <Image
-                src={project.screen ?? project.image}
-                alt={
-                  project.caption ?? "Illustration of the campus event pavilion"
-                }
-                width={1440}
-                height={900}
-                unoptimized
-              />
-            )}
+          <article
+            key={project.slug}
+            id={"project-" + project.slug}
+            className="profileEntry profileFeature"
+          >
+            <Image
+              src={project.screen ?? project.image}
+              alt={project.caption ?? "Illustration of the campus event pavilion"}
+              width={1440}
+              height={900}
+              unoptimized
+            />
             <div>
               <h3>
                 <ProjectLink project={project} />
               </h3>
               <p className="profileMeta">
-                {project.role} · {project.skills.join(" · ")}
+                {project.role} · {project.year}
               </p>
               <p>{project.desc}</p>
               <p>{project.contribution}</p>
+              <TechList names={toolsIn(project.slug).slice(0, 6)} />
             </div>
           </article>
         ))}
@@ -184,7 +175,14 @@ function Projects() {
         {projects
           .filter((p) => !p.featured)
           .map((project) => (
-            <li key={project.slug}>
+            <li key={project.slug} id={"project-" + project.slug}>
+              <Image
+                src={project.thumbnail}
+                alt=""
+                width={108}
+                height={72}
+                unoptimized
+              />
               <div>
                 <ProjectLink project={project} />
                 <span className="profileMeta">
@@ -199,67 +197,83 @@ function Projects() {
   );
 }
 
-function Recognition({ prefix }: { prefix: string }) {
+function Certifications() {
   return (
-    <>
-      <h2 id={prefix + "certifications"}>Certifications</h2>
-      <ul className="profileCertificates">
-        {certifications.map((credential) => (
-          <li key={credential.id}>
-            <a href={credential.credentialUrl}>
-              <Image
-                src={credential.badgeImage}
-                width={64}
-                height={64}
-                alt=""
-                unoptimized
-              />
-              <span>
-                <strong>{credential.name}</strong>
-                <span className="profileDate">
-                  {credential.issuer} · {credential.issued}
-                </span>
+    <ul className="profileCertificates">
+      {certifications.map((credential) => (
+        <li key={credential.id}>
+          <a href={credential.credentialUrl} target="_blank" rel="noopener">
+            <Image
+              src={credential.badgeImage}
+              width={64}
+              height={64}
+              alt=""
+              unoptimized
+            />
+            <span>
+              <strong>{credential.name}</strong>
+              <span className="profileDate">
+                {credential.issuer} · Issued {credential.issued}
               </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <h2 id={prefix + "honors"}>Hackathons &amp; achievements</h2>
-      {honors.map((honor) => {
-        const project = projects.find((p) => p.slug === honor.projectSlug);
-        return (
-          <article key={honor.id} className="profileEntry profileHonor">
-            <div>
-              <h3>{honor.organization}</h3>
-              <p className="profileDate">{honor.dateLine}</p>
-            </div>
-            <div>
-              <h4>{honor.title}</h4>
-              <p>{honor.description}</p>
-              <div className="profileEvidence">
-                {project && <ProjectLink project={project} />}
-                {honor.link && (
-                  <a href={honor.link}>
-                    {honor.projectSlug === "omnipitch"
-                      ? "Tanmayee Maram’s LinkedIn post"
-                      : "LinkedIn post"}
-                  </a>
-                )}
-                {honor.imageSrc && (
-                  <a
-                    href={honor.imageSrc}
-                    aria-label={`View certificate for ${honor.title}`}
-                  >
-                    View certificate
-                  </a>
-                )}
-              </div>
-            </div>
-          </article>
-        );
-      })}
-    </>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
+}
+
+function Awards() {
+  return (
+    <ul className="profileAwards">
+      {academicAwards.map((award) => (
+        <li key={award.id}>
+          <Enlarge
+            className="certificate"
+            src={award.imageSrc!}
+            alt={"Certificate for the " + award.title}
+            title={award.title!}
+            label="View certificate"
+            width={687}
+            height={1024}
+          />
+          <div>
+            <h3>{award.title}</h3>
+            <p className="profileMeta">
+              {award.organization} · {award.dateLine}
+            </p>
+            <p>{award.description}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Hackathons() {
+  return hackathons.map((event) => {
+    const project = projects.find((p) => p.slug === event.projectSlug);
+    return (
+      <article key={event.id} className="profileEntry profileHonor">
+        <div>
+          <h3>{event.organization}</h3>
+          <p className="profileDate">{event.dateLine}</p>
+        </div>
+        <div>
+          {event.title && <h4>{event.title}</h4>}
+          <p>{event.description}</p>
+          <div className="profileEvidence">
+            {project && <ProjectLink project={project} />}
+            {event.link && (
+              <a href={event.link} target="_blank" rel="noopener">
+                LinkedIn post <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  });
 }
 
 export default function Recruiter({
@@ -281,29 +295,33 @@ export default function Recruiter({
             {personal.title} <span>{personal.location}</span>
           </p>
           <p>
-            I built AI tools to help Cisco engineers diagnose network issues and
-            automated data processing at S&amp;P Global.
+            I’m looking for full-time software and AI engineering roles starting
+            in 2027. I spent two years at Cisco building automation and AI
+            tools for engineers, after internships at Cisco and S&amp;P Global.
           </p>
-          <p>{personal.subTagline}</p>
+          <p>
+            M.S. in Software Engineering, University of Maryland. Expected May
+            2027.
+          </p>
           <ProfileLinks />
         </div>
       </header>
       <SectionNav embedded={embedded} prefix={prefix} />
       <div className="profileBody">
+        <section id={prefix + "about"} tabIndex={-1}>
+          <h2>About</h2>
+          {story
+            .find((part) => part.id === "work")!
+            .body.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+        </section>
         <section id={prefix + "experience"} tabIndex={-1}>
           <h2>Experience</h2>
-          <Experience />
-          <Link
-            className="profileRecommendations"
-            id={prefix + "testimonials"}
-            href="/#testimonials"
-            prefetch={false}
-          >
-            Read recommendations from Cisco colleagues
-          </Link>
+          <CareerPath assistantship={false} />
         </section>
         <section id={prefix + "projects"} tabIndex={-1}>
-          <h2>Engineering projects</h2>
+          <h2>Projects</h2>
           <Projects />
         </section>
         <Skills id={prefix + "skills"} recruiter />
@@ -311,9 +329,12 @@ export default function Recruiter({
           <h2>Education</h2>
           {education.map((degree) => (
             <article className="profileEntry profileDegree" key={degree.id}>
-              <div>
-                <h3>{degree.company}</h3>
-                <p className="profileDate">{degree.period}</p>
+              <div className="profileSchool">
+                <Mark company={degree.company} />
+                <div>
+                  <h3>{degree.company}</h3>
+                  <p className="profileDate">{degree.period}</p>
+                </div>
               </div>
               <div>
                 <h4>{degree.role}</h4>
@@ -324,8 +345,20 @@ export default function Recruiter({
             </article>
           ))}
         </section>
-        <section id={prefix + "recognition"} tabIndex={-1}>
-          <Recognition prefix={prefix} />
+        <section id={prefix + "certifications"} tabIndex={-1}>
+          <h2>Certifications</h2>
+          <Certifications />
+        </section>
+        <section id={prefix + "awards"} tabIndex={-1}>
+          <h2>Academic awards</h2>
+          <Awards />
+        </section>
+        <section id={prefix + "hackathons"} tabIndex={-1}>
+          <h2>Hackathons</h2>
+          <Hackathons />
+        </section>
+        <section id={prefix + "testimonials"} tabIndex={-1}>
+          <Recommendations level={2} />
         </section>
         <footer
           className="profileContact"

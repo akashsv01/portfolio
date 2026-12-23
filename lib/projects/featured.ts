@@ -141,7 +141,7 @@ export const featured: Project[] = [
     decision:
       "Our team defined separate data structures for match events, analysis and playback. The replay clock controls when commentary appears. Each explanation points back to specific events, so a viewer can open the evidence drawer and check the sequence.",
     contribution:
-      "I worked on the replay controls, commentary timing, Spanish interface and match views for fans and analysts. I participated in the Microsoft Premier League Hackathon with the OmniPitch team.",
+      "I worked on the replay controls, commentary timing, Spanish interface and match views for fans and analysts. Our team built it for the Microsoft Premier League Hackathon.",
     outcome:
       "Fans can revisit a play and switch to the analyst view to check the commentary against the same sequence of simulated events.",
     flow: [

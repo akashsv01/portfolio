@@ -1,4 +1,4 @@
-# Akash World
+# The Vora Atlas
 
 Use the skyline to describe the person. City Hall faces the fountain in the middle. Every project has its own address one level down. Keep professional facts readable independently of the artwork.
 
@@ -8,7 +8,7 @@ Use the skyline to describe the person. City Hall faces the fountain in the midd
 | --- | --- | --- |
 | Centered board with a floating project card, built and captured | Compact, tactile, one click to a project | The stadium and card dominated. The name and professional context receded. |
 | Multiple islands joined by bridges, evaluated as a layout concept | Clear visual clusters, natural route for a tour | Dividing an already small phone screen between islands makes the targets tiny. Camera travel would slow a recruiter down. |
-| Continuous coastal panorama with City Hall, built and selected | The shoreline leaves room for the name. The seven destinations and AI lab share a single frame. A dedicated second level gives the twelve projects equal space. | Requires two matched paintings and careful registration. Use a separate stacked phone layout and text directory. |
+| Continuous coastal panorama with City Hall, built and selected | The shoreline leaves room for the name. The seven destinations and the Intelligence Lab share a single frame. A dedicated second level gives the projects equal space. | Requires two matched paintings and careful registration. Use a separate stacked phone layout and text directory. |
 
 ## System
 

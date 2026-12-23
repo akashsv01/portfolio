@@ -1,6 +1,8 @@
 export type Honor = {
   id: string;
-  title: string;
+  /** The result or award. Leave it out when taking part is the whole story. */
+  title?: string;
+  kind: "hackathon" | "academic";
   link?: string;
   projectSlug?: string;
   organization: string;
@@ -19,26 +21,28 @@ export type Honor = {
 export const honors: Honor[] = [
   {
     id: "devfest-dc",
+    kind: "hackathon",
     organization: "DevFest DC",
-    title: "Finalist (Top 3)",
+    title: "Finalist",
     dateLine: "2026 · Build-a-thon",
-    description: "At DevFest DC, our team built five projects in under five hours. One was SnapTask, which turns a screenshot into a checklist you can review and export.",
+    description: "Our team built SnapTask so a screenshot of an event could become a task you can review and add to your calendar. It was one of five projects we built in under five hours.",
     projectSlug: "snaptask",
     link: "https://www.linkedin.com/posts/akash-s-vora_devfestdc-buildathon-ai-activity-7500568329888133120-WtQv",
     placeholderGradient: "none",
   },
   {
     id: "microsoft-pl",
+    kind: "hackathon",
     organization: "Microsoft Premier League Hackathon",
-    title: "Participant",
     dateLine: "2026 · Inside the Game",
-    description: "Tanmayee Maram and I built OmniPitch so fans can replay a match and check the events behind the commentary. I worked on playback, commentary timing and the Spanish interface.",
+    description: "Our team built OmniPitch to make football match commentary explainable through interactive replays and the underlying match events. I worked on playback, commentary timing and the Spanish interface.",
     projectSlug: "omnipitch",
     link: "https://www.linkedin.com/posts/tanmayee-maram_omnipitch-beyond-the-score-behind-every-activity-7537011207514501120-BbfH",
     placeholderGradient: "none",
   },
   {
     id: "sih",
+    kind: "hackathon",
     title: "National finalist",
     organization: "Smart India Hackathon",
     dateLine: "2022",
@@ -48,6 +52,7 @@ export const honors: Honor[] = [
   },
   {
     id: "vce-gold-medal",
+    kind: "academic",
     title: "Gold Medal for Academic Excellence",
     organization: "Vasavi College of Engineering",
     dateLine: "B.E. CSE · Batch 2019–2023",
@@ -59,6 +64,7 @@ export const honors: Honor[] = [
   },
   {
     id: "young-leader",
+    kind: "academic",
     title: "Young Leader Award",
     organization: "Vasavi College of Engineering",
     dateLine: "2022–23 · CSE",
@@ -70,6 +76,7 @@ export const honors: Honor[] = [
   },
   {
     id: "csi-volunteer",
+    kind: "academic",
     title: "Outstanding Student Volunteer",
     organization: "Computer Society of India",
     dateLine: "May 2023 · Hyderabad Chapter",
@@ -79,3 +86,6 @@ export const honors: Honor[] = [
       "linear-gradient(145deg, rgba(234,179,8,0.22), rgba(0,212,255,0.08))",
   },
 ];
+
+export const hackathons = honors.filter((h) => h.kind === "hackathon");
+export const academicAwards = honors.filter((h) => h.kind === "academic");

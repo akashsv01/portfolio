@@ -21,7 +21,7 @@ function Destination({
     return (
       <Link
         className="project-return"
-        href={recruiter ? "/recruiter" : "/#" + slug}
+        href={recruiter ? "/recruiter#project-" + slug : "/#" + slug}
       >
         <ArrowLeft size={18} aria-hidden="true" />
         {recruiter ? "Back to Recruiter View" : "Back to exhibit"}
@@ -51,6 +51,26 @@ export function StoryLink(props: LinkProps) {
   return (
     <Suspense fallback={<Destination {...props} />}>
       <ContextLink {...props} />
+    </Suspense>
+  );
+}
+
+function Return({ slug, recruiter = false }: { slug: string; recruiter?: boolean }) {
+  return (
+    <Link href={recruiter ? "/recruiter#project-" + slug : "/#projects"}>
+      <span>All projects</span>
+      <strong>{recruiter ? "Back to Recruiter View" : "Back to Project City"}</strong>
+    </Link>
+  );
+}
+function ContextReturn({ slug }: { slug: string }) {
+  return <Return slug={slug} recruiter={useSearchParams().get("from") === "recruiter"} />;
+}
+/** The middle link at the end of a case study. */
+export function StoryReturn({ slug }: { slug: string }) {
+  return (
+    <Suspense fallback={<Return slug={slug} />}>
+      <ContextReturn slug={slug} />
     </Suspense>
   );
 }

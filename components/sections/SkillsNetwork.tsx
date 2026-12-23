@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { studies } from "@/lib/studies";
 import { experiences } from "@/lib/data";
 import { Tile } from "@/components/world/Tile";
-import { matchesSkill } from "@/lib/world";
+import { matchesSkill } from "@/lib/skillMatch";
 import Image from "next/image";
 import { skillsNetworkGroups as groups } from "@/lib/skills";
 import Icon from "@/components/ui/Icon";

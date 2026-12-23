@@ -38,6 +38,10 @@ function cited(r: Reply, ...ids: string[]) {
   for (const id of r.sources) assert.ok(corpus.docs.some((d) => d.id === id));
 }
 
+/** Team size, course and fork notes survive however the sentence is worded. */
+const credits = (answer: string, role: string) =>
+  role.toLowerCase().match(/[a-z]+/g)!.every((word) => answer.toLowerCase().includes(word));
+
 test("deterministic | owner journey checks every turn, selected subject and movement", () => {
   const ask = conversation();
   const intro = ask("Tell me about KickOff26.");
@@ -82,7 +86,7 @@ test("deterministic | every project preserves architecture, contribution, attrib
     for (const [step] of p.flow)
       assert.ok(flow.answer.includes(step), p.slug + " " + step);
     const work = ask("What did Akash personally contribute?");
-    assert.ok(work.answer.includes(p.role), p.slug);
+    assert.ok(credits(work.answer, p.role), p.slug);
     assert.doesNotMatch(work.answer, /\b(I|My|We|Our)\b/);
     for (const r of [intro, flow, work]) {
       assert.deepEqual(r.sources, ["doc:project:" + p.slug]);
@@ -110,13 +114,13 @@ test("deterministic | all ordered pairs, both ordinals, ambiguous navigation, an
       assert.equal(ambiguous.intent, "clarify");
       const second = ask("What was his contribution to the second one?");
       assert.deepEqual(second.focus, ["project:" + b.slug]);
-      assert.ok(second.answer.includes(b.role));
+      assert.ok(credits(second.answer, b.role));
       assert.equal(ask("Open the first one").navigate, a.slug);
       const directly = conversation();
       directly("Compare " + a.name + " and " + b.name);
       const bothParts = directly("What did he contribute to each?");
       assert.deepEqual(bothParts.projects, pair);
-      for (const p of [a, b]) assert.ok(bothParts.answer.includes(p.role));
+      for (const p of [a, b]) assert.ok(credits(bothParts.answer, p.role));
     }
 });
 
@@ -194,7 +198,7 @@ test("deterministic | employment, impact, corrected metrics and role changes", (
   assert.deepEqual(metric.sources, ["doc:role:sp"]);
   assert.match(metric.answer, /S&P Global.*AWS Lambda.*67%/);
   const goals = respond("What are his professional objectives?");
-  assert.match(goals.answer, /2027.*software engineering and AI engineering/);
+  assert.match(goals.answer, /software or AI engineering role starting in 2027/);
   cited(goals, "person", "edu:masters");
   assert.match(
     respond("What are his engineering contributions?").answer,
@@ -266,7 +270,7 @@ test("deterministic | limitations remain attached to claims", () => {
   );
   assert.match(
     respond("Did he build the traffic sign classifier alone?").answer,
-    /Pair project[\s\S]+Bakshi Abhinith/,
+    /pair project[\s\S]+Bakshi Abhinith/,
   );
   assert.match(
     respond("What did he contribute to BiteRight?").answer,

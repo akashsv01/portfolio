@@ -135,11 +135,12 @@ test("Reading surfaces make skills, events and recruiter navigation directly ava
   await checkCopy(p);
   await p.goto(root + "#honors");
   const events = p.locator(".eventSpread");
-  assert.match(await events.innerText(), /DevFest DC.*Finalist \(Top 3\)/s);
+  assert.match(await events.innerText(), /DevFest DC.*Finalist/s);
   assert.match(
     await events.innerText(),
-    /Microsoft Premier League Hackathon.*Participant/s,
+    /Microsoft Premier League Hackathon.*OmniPitch.*LinkedIn post/s,
   );
+  assert.doesNotMatch(await events.innerText(), /Participant|Top 3/);
   assert.equal(
     await events.locator('a[href*="linkedin.com/posts/"]').count(),
     2,
@@ -155,7 +156,10 @@ test("Reading surfaces make skills, events and recruiter navigation directly ava
     "Experience",
     "Skills",
     "Education",
-    "Recognition",
+    "Certifications",
+    "Awards",
+    "Hackathons",
+    "Recommendations",
     "Contact",
     "Projects",
   ]) {
@@ -168,9 +172,13 @@ test("Reading surfaces make skills, events and recruiter navigation directly ava
       await jump.getAttribute("aria-controls"),
     );
   }
-  await p.locator('.profileFeature a[href*="terrapin-events"]').first().click();
-  await p.getByRole("link", { name: "Back to Recruiter View" }).click();
+  await p.locator('.profileIndex a[href*="biteright"]').click();
+  await p.getByRole("link", { name: "Back to Recruiter View" }).first().click();
   await p.locator(".profileReader").waitFor();
+  await p.waitForFunction(() => {
+    const box = document.querySelector("#project-biteright").getBoundingClientRect();
+    return box.top >= 0 && box.bottom <= innerHeight;
+  });
   await checkCopy(p);
 });
 test("ASV.ai stays left and keeps context across a case study without moving on a mention", async () => {

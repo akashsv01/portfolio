@@ -14,8 +14,7 @@
   position: static;
   gap: 13px;
 }
-.portfolio-chat-fab-btn > span,
-.quickGuide a {
+.portfolio-chat-fab-btn > span {
   display: block;
   line-height: 1.4;
   background: color-mix(in srgb, var(--panel) 92%, transparent);
@@ -65,21 +64,6 @@
 .portfolio-chat-root .portfolio-chat-fab-btn:hover .orb {
   transform: rotate(-8deg);
 }
-.quickGuide {
-  margin: 10px 0 0 79px;
-  display: flex;
-  gap: 7px;
-}
-.quickGuide a {
-  padding: 9px 14px;
-  font-size: 13px;
-  font-weight: 620;
-  border-radius: 30px;
-}
-.quickGuide a:hover {
-  background: var(--panel);
-  color: var(--accent);
-}
 body:has(.frozen) .portfolio-chat-root .orb,
 body:has(.frozen) .portfolio-chat-root .orb path {
   animation: none;
@@ -107,12 +91,6 @@ body:has(.inDistrict) .portfolio-chat-fab-btn .orb {
     gap: 1.4vw;
     padding: 0;
   }
-  .worldHeader nav a:nth-last-child(-n + 3) {
-    display: none;
-  }
-  .worldActions .mobileMenu {
-    display: flex;
-  }
   .signature .pitch {
     max-width: 26vw;
   }
@@ -128,9 +106,6 @@ body:has(.inDistrict) .portfolio-chat-fab-btn .orb {
     font-size: 12px;
     gap: 5px;
     padding: 9px 10px;
-  }
-  .quickGuide {
-    margin-left: 40px;
   }
   .portfolio-chat-fab-btn .orb {
     width: 52px;
@@ -274,24 +249,11 @@ body:has(.inDistrict) .portfolio-chat-fab-btn .orb {
     margin: 0;
     mask: none;
   }
-  .mapTools,
-  .inspecting .mapTools {
-    right: 4vw;
-    bottom: 198px;
-    left: auto;
-  }
-  .inspecting .mapTools {
-    top: 12px;
-    bottom: auto;
-  }
-  .inspecting .mapTools button,
   .zoomer button {
     height: 44px;
     width: 44px;
   }
-  .citySheet,
-  .district,
-  .hasSheet .district {
+  .district {
     position: relative;
     width: 100%;
     inset: auto;
@@ -299,8 +261,6 @@ body:has(.inDistrict) .portfolio-chat-fab-btn .orb {
     box-shadow: none;
   }
   .inDistrict .viewfinder,
-  .hasSheet .district,
-  .inDistrict .mapTools,
   .inspecting .pin:not(.hot) {
     display: none;
   }
@@ -334,8 +294,7 @@ body:has(.inDistrict) .portfolio-chat-fab-btn .orb {
     padding: 10px 14px;
     font-size: 13px;
   }
-  .portfolio-chat-fab-btn b,
-  .quickGuide {
+  .portfolio-chat-fab-btn b {
     display: none;
   }
   .reader .wrap {
@@ -384,19 +343,6 @@ body:has(.inDistrict) .portfolio-chat-fab-btn .orb {
   .chapter {
     padding: 22px 15px 42px;
   }
-  .sheetBar {
-    padding: 0 6px;
-  }
-  .sheetBar small {
-    font-size: 12px;
-  }
-  .placesNav {
-    padding: 16px 8px;
-    gap: 2px;
-  }
-  .placesNav a {
-    font-size: 13px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .world *,
@@ -423,9 +369,6 @@ body:has(.inDistrict) .portfolio-chat-fab-btn .orb {
   [data-theme="dark"] .world:not(.inspecting) .mobilePlaces {
     background: #003766;
   }
-  .mapTools {
-    bottom: 195px;
-  }
   .mobilePlaces a {
     font-size: clamp(13px, 3.6vw, 16px);
   }
@@ -440,12 +383,6 @@ body:has(.inDistrict) .portfolio-chat-fab-btn .orb {
   }
   .viewfinder {
     background: #07507e;
-  }
-  .citySheet {
-    padding-bottom: 24px;
-  }
-  .inDistrict.hasSheet .citySheet {
-    display: block;
   }
 }
 @media (max-width: 620px) {

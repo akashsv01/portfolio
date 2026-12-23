@@ -6,14 +6,15 @@ import { RotateCcw } from "lucide-react";
 const requests = Array.from({ length: 50 }, (_, i) => i + 1);
 
 /** A deterministic explanation of the queue policy. No live registrations. */
-export function SeatQueue() {
+export function SeatQueue({ story = false }: { story?: boolean }) {
+  const Heading = story ? "h2" : "h3";
   const [promotions, setPromotions] = useState(0);
   const [capacity, setCapacity] = useState(1);
   const last = promotions + capacity;
   const full = last === requests.length;
   return (
     <section className="seatQueue" aria-label="Waitlist simulation">
-      <h3>Who gets the next seat?</h3>
+      <Heading>Who gets the next seat?</Heading>
       <p>
         Try a simulation of 50 requests in arrival order. Cancel a booking or
         open another seat.

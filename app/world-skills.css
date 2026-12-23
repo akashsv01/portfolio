@@ -108,11 +108,6 @@
     display: block;
     background: var(--tint);
   }
-  .world.inspecting .mapTools {
-    left: 8px;
-    right: auto;
-    top: 8px;
-  }
   .world.inspecting .viewfinder {
     height: min(62vw, 370px);
   }
@@ -146,38 +141,7 @@
     font-size: 13px;
   }
 }
-
-.readerIntro {
-  background:
-    linear-gradient(90deg, #fff9f1 5%, #fff9f1ea 40%, transparent 69%),
-    url(/world/day.webp) center 39% / cover;
-  border-radius: 20px;
-  padding: clamp(24px, 5vw, 70px);
-}
-[data-theme="dark"] .readerIntro {
-  background:
-    linear-gradient(90deg, #061026 5%, #061026e6 40%, transparent 69%),
-    url(/world/night.webp) center 39% / cover;
-}
-.readerIntro h1 {
-  margin: 0 0 14px;
-}
-.readerIntro p {
-  max-width: 44%;
-  font-size: clamp(17px, 1.5vw, 23px);
-}
 @media (max-width: 680px) {
-  .readerIntro,
-  [data-theme="dark"] .readerIntro {
-    background-position: 65% 62%;
-    padding: 24px;
-    background-image:
-      linear-gradient(#02102aaf, #031431e3), url(/world/night-small.webp);
-    color: white;
-  }
-  .readerIntro p {
-    max-width: 100%;
-  }
   .reader header {
     gap: 9px;
   }

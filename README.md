@@ -1,8 +1,8 @@
 # Akash S Vora — Portfolio
 
-The [development handover](docs/DEVELOPMENT_HANDOVER.md) covers the two maps, thirteen projects, professional exhibits, tour state, local assistant, artwork tools and production checks. See the [design review](docs/design-v5/README.md) for the original audit and [verification report](docs/design-v5/results.md) for the current limits. For a preview without external model calls, set `ASV_OFFLINE=1` in the server environment.
+The [development handover](docs/DEVELOPMENT_HANDOVER.md) covers the two maps, thirteen projects, professional exhibits, tour state, local assistant, artwork tools and production checks. See the [latest review and results](docs/design-v7/README.md) for comparisons, checks and current limits. For a preview without external model calls, set `ASV_OFFLINE=1` in the server environment.
 
-Personal portfolio site: Akash World is an illustrated island with a career archive, technology explorer, engineering case studies, a portfolio guide and a [direct recruiter view](http://localhost:3000/recruiter). Built with [Next.js](https://nextjs.org) (App Router), React, TypeScript, and Tailwind CSS.
+Personal portfolio site: The Vora Atlas is an illustrated island with a career archive, technology explorer, engineering case studies, a portfolio guide and a [direct recruiter view](http://localhost:3000/recruiter). Built with [Next.js](https://nextjs.org) (App Router), React, TypeScript, and Tailwind CSS.
 
 ## Run locally
 

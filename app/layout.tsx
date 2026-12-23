@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import ChatLauncher from "@/components/chat/ChatLauncher";
+import { brand, site } from "@/lib/brand";
 
 const jersey = localFont({
   src: "./fonts/jersey.woff2",
@@ -29,14 +30,20 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const summary = "Explore Akash S Vora’s work in software engineering, AI and automation, from network operations at Cisco to full-stack applications. M.S. expected May 2027 at UMD.";
+const headline = "Akash S Vora · Software Engineer";
+const summary =
+  "Akash S Vora is a software engineer and University of Maryland graduate student who builds AI, backend and full-stack software. Explore his projects and experience at Cisco and S&P Global.";
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.akashsvora.dev"),
+  metadataBase: new URL(site),
   icons: {
-    icon: [{ url: "/favicon.png", type: "image/png" }],
-    apple: [{ url: "/favicon.png", type: "image/png" }],
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.png", type: "image/png", sizes: "32x32" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
-  title: "Akash World · Akash S Vora — Software Engineer",
+  title: `${headline} | ${brand}`,
+  applicationName: brand,
   description: summary,
   keywords: [
     "Akash S Vora",
@@ -50,16 +57,16 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Akash S Vora" }],
   openGraph: {
-    title: "Akash S Vora — Software Engineer",
+    title: headline,
     description: summary,
     type: "website",
-    url: "https://www.akashsvora.dev",
-    siteName: "Akash S Vora",
+    url: site,
+    siteName: brand,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Akash S Vora — Software Engineer",
+    title: headline,
     description: summary,
   },
 };

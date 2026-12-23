@@ -1,10 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   Bot,
   Box,
   Cable,
-  Cloud,
   CodeXml,
   Database,
   Gauge,
@@ -17,11 +15,11 @@ import {
   Search,
   Server,
   SquareCheck,
-  Triangle,
   type LucideIcon,
 } from "lucide-react";
 import { experiences, projects } from "@/lib/data";
 import { skillsNetworkGroups } from "@/lib/skills";
+import { TechIcon } from "@/components/ui/Technology";
 import "@/app/professional.css";
 
 const symbols: Record<string, LucideIcon> = {
@@ -32,8 +30,6 @@ const symbols: Record<string, LucideIcon> = {
   "@chat": MessageSquare,
   "@stack": Layers,
   "@cycle": Loop,
-  "@deploy": Triangle,
-  "@cloud": Cloud,
   "@route": Router,
   "@network": Network,
   "@search": Search,
@@ -45,20 +41,9 @@ const symbols: Record<string, LucideIcon> = {
 };
 
 function Tool({ name, icon }: { name: string; icon: string }) {
-  const Symbol = symbols[icon];
   return (
     <li>
-      {Symbol ? (
-        <Symbol size={18} aria-hidden="true" />
-      ) : (
-        <Image
-          alt=""
-          src={`/skills/${icon}.svg`}
-          width={20}
-          height={20}
-          unoptimized
-        />
-      )}
+      <TechIcon name={name} symbol={symbols[icon]} size={22} />
       {name}
     </li>
   );
@@ -81,7 +66,7 @@ export default function Skills({
       tabIndex={-1}
       aria-label="Technical skills"
     >
-      {!embedded && <h2>Technical skills</h2>}
+      {!embedded && <h2>Skills</h2>}
       <div className="techDomains">
       {skillsNetworkGroups.map((group) => {
         const project = projects.find((p) => p.slug === group.slug);
@@ -106,7 +91,12 @@ export default function Skills({
                 ) : (
                   <a href={`#${project.slug}`}>{project.name}</a>
                 ))}
-              {job && <strong>{job.company}</strong>}
+              {job &&
+                (recruiter ? (
+                  <strong>{job.company}</strong>
+                ) : (
+                  <a href={`#${job.id}`}>{job.company}</a>
+                ))}
               <p>{group.description}</p>
             </div>
           </div>

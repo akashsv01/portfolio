@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import "@/app/itinerary.css";
 import { directions, stopTitle, tours } from "@/lib/world";
+import { brand } from "@/lib/brand";
 import { guideFrame } from "../engine/guide";
 import type { Tour } from "./useTour";
 
@@ -173,7 +174,7 @@ export function GuideIntro({
       <GuidePortrait size={52} wave />
       <div>
         <p>
-          <b>Welcome to Akash World.</b> I’m your guide.
+          <b>Welcome to {brand}.</b> I’m your guide.
           <span className="long">
             {" "}
             I can walk you through Akash’s work, or you can explore on your own.
@@ -195,54 +196,54 @@ export function GuideIntro({
 const landmarks: Record<string, string> = {
   about: "City Hall",
   projects: "Project City",
-  automation: "AI Observatory",
+  
 };
 
-/** Keep travel copy short enough to read during the walk. */
+/** Said on the way. Short enough to read during the walk. */
 const walkLines: Record<string, string> = {
-  about: "I’ll introduce you to Akash at City Hall.",
-  experience: "The towers tell the story of Akash’s first jobs.",
-  projects: "Through this gate, each project has an address.",
-  skills: "Let’s see where Akash puts Python to work.",
-  education: "The campus is just up the path.",
-  honors: "We’ll stop at the Hall of Distinction.",
-  contact: "We’ll finish at the harbour.",
-  recruiter: "I’ll take you straight to Akash’s profile.",
-  testimonials: "Let’s hear from the people who worked with him.",
-  automation: "Our first clue is in a network log.",
-  "terrapin-events": "Let’s cross the pier to see what happens when a campus event fills up.",
-  omnipitch: "What did the commentator see on the pitch?",
-  "traffic-signs": "Can a model read this road sign?",
-  phishing: "A familiar logo can hide a suspicious email.",
-  healthcare: "Where would you store a doctor’s notes?",
-  poetry: "Let’s look at who helps resolve a bug.",
-  snaptask: "Let’s get a deadline out of a screenshot.",
-  kickoff: "What if the match ends in a draw?",
-  tidewell: "Here, new parents can check in by voice.",
-  "delightful-drips": "Does the garden need water today?",
-  terp: "Let’s plan a semester at Maryland.",
-  biteright: "What can a photo tell us about a dish?",
-  "movie-mania": "Let’s follow a booking at the cinema.",
+  about: "First, let me introduce you. City Hall is just ahead.",
+  experience: "See the towers? That’s where Akash’s working life begins.",
+  projects: "Through this gate is the city. Every building has a story.",
+  skills: "Next door to the campus are the tools behind the work.",
+  education: "Up the path is the campus, where Hyderabad meets Maryland.",
+  honors: "Mind the steps. The Hall of Distinction has the best view.",
+  contact: "Last stop is the harbour. Ships leave from here, and so do messages.",
+  recruiter: "No detours. I’ll take you straight to the profile.",
+  testimonials: "You’ve read Akash’s side. Let’s hear from colleagues.",
+  automation: "That dome on the headland is the Intelligence Lab.",
+  "terrapin-events": "Let’s cross the pier. Tickets are going fast.",
+  omnipitch: "Next is a broadcast studio where you can question the commentator.",
+  "traffic-signs": "Now for something earlier: teaching a computer to read the road.",
+  phishing: "Our last stop is about trust. Would you have opened that email?",
+  healthcare: "At the medical center, one patient’s story lives in three places.",
+  poetry: "The archives hold years of questions about one Python tool.",
+  snaptask: "One more. Have you ever screenshotted a deadline and missed it?",
+  kickoff: "First, the stadium. Everything changes with one goal.",
+  tidewell: "Down by the water, an app that listens before it speaks.",
+  "delightful-drips": "Finally, a greenhouse. No screens needed.",
+  terp: "First, the planning office. Let’s sort out a semester.",
+  biteright: "Hungry? The next request starts with a photo of lunch.",
+  "movie-mania": "Let’s end at the cinema, where it started.",
 };
 
 function narration(tour: Tour, id: string) {
   const { status, resume } = tour.state;
   const route = tours[tour.state.tour].id;
   if (status === "completed")
-    return "Thanks for coming along. You can revisit this route or explore on your own.";
+    return "Thanks for walking with me. Take this route again whenever you like, or keep exploring by yourself.";
   if (status === "paused")
     return resume === "exploring"
-      ? "Take your time. I’ve saved our place here."
+      ? "Take your time. I’ve kept our place."
       : "I’ll wait here until you’re ready to go.";
   const reading = status === "exploring";
   if (id === "experience" && route === "backend")
     return reading
-      ? "At S&P Global, Akash connected Python APIs to AWS Lambda and cut manual processing time by 67%."
-      : "Our first stop is a data pipeline at S&P Global.";
+      ? "This route starts at S&P Global. Akash connected Python APIs to AWS Lambda so people could stop processing data by hand. It cut that time by 67%."
+      : "First, the job where Akash started working with data.";
   if (id === "contact" && route === "recruiter")
     return reading
-      ? "Have a 2027 opening in mind? You can email Akash or connect on LinkedIn."
-      : "I’ll show you how to get in touch.";
+      ? "That’s the short version. If you have a 2027 role in mind, Akash’s email, LinkedIn and resume are all here."
+      : "One last thing: how to reach Akash.";
   return reading ? directions[id] : walkLines[id];
 }
 

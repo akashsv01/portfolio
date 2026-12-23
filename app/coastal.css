@@ -99,6 +99,11 @@
   color: var(--ink);
   border: 1px solid color-mix(in srgb, currentColor 52%, transparent);
 }
+.world.v2 .cta .ctaMain {
+  background: var(--btn);
+  color: var(--on);
+  border-color: transparent;
+}
 .cta > *:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 16px #17295325;

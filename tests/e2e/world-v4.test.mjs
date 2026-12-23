@@ -120,7 +120,7 @@ test("A complete unskipped tour replays after refresh at Contact", async () => {
   for (const [i, id] of stages.entries()) {
     const target = i
       ? p.locator(".tourDialogue .say .primary")
-      : button(p, /^Explore Akash World/);
+      : button(p, /^Explore The Vora Atlas/);
     const t = Date.now();
     await target.click();
     await state(p, "travelling");
@@ -134,7 +134,7 @@ test("A complete unskipped tour replays after refresh at Contact", async () => {
   await p.reload({ waitUntil: "networkidle" });
   assert.equal(await place(p), "contact");
   await button(p, /Retake tour or choose/).click();
-  const again = button(p, /^Explore Akash World/);
+  const again = button(p, /^Explore The Vora Atlas/);
   assert.match(await again.innerText(), /Retake tour/i);
   await again.click();
   await state(p, "travelling");
@@ -145,7 +145,7 @@ test("A complete unskipped tour replays after refresh at Contact", async () => {
 });
 test("During a walk the theme, assistant, pause and refresh keep the right tour", async () => {
   const p = await start("#tours");
-  await button(p, /^Explore Akash World/).click();
+  await button(p, /^Explore The Vora Atlas/).click();
   await button(p, /Switch light/).click();
   await button(p, /^Ask ASV/).click();
   await state(p, "paused");

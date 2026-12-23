@@ -80,16 +80,16 @@ test("The map, directory and itineraries share every project exactly once", () =
 });
 test("Hackathons and controlled tests retain attribution", () => {
   const byId = (id: string) => honors.find((h) => h.id === id)!;
-  assert.equal(byId("devfest-dc").title, "Finalist (Top 3)");
-  assert.equal(byId("microsoft-pl").title, "Participant");
+  assert.equal(byId("devfest-dc").title, "Finalist");
+  assert.equal(byId("microsoft-pl").title, undefined);
   assert.match(byId("microsoft-pl").link!, /tanmayee-maram_omnipitch/);
   assert.match(
     respond("What did Akash accomplish at DevFest DC?").answer,
-    /Top 3/,
+    /finalist/,
   );
   assert.match(
     respond("Did Akash win the Microsoft hackathon?").answer,
-    /participant/i,
+    /don’t list a prize/,
   );
   const events = studies.find((s) => s.slug === "terrapin-events")!;
   assert.match(events.outcome, /20 recorded concurrency tests.*50 clients.*49/);

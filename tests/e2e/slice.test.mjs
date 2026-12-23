@@ -1,5 +1,5 @@
 /**
- * End-to-end acceptance tests for the Akash World vertical slice.
+ * End-to-end acceptance tests for the The Vora Atlas vertical slice.
  * Run against a production server: `npm run build && npx next start -p 3042`
  * then `PORT=3042 node --test tests/e2e/slice.test.mjs`.
  * Uses the preinstalled Playwright Chromium.
@@ -72,7 +72,7 @@ test("B · free exploration: drag, wheel and keys move the camera; reset returns
 test("C · guided tour: guide travels, camera is free mid-walk, pause and skip work", async () => {
   const p = await page();
   await p.goto(BASE + "/#tours", { waitUntil: "networkidle" });
-  await p.getByRole("button", { name: /^Explore Akash World/ }).click();
+  await p.getByRole("button", { name: /^Explore The Vora Atlas/ }).click();
   assert.equal((await state(p)).tour, "travelling");
   const a = await transform(p, ".terrain");
   await p.getByRole("button", { name: /^Pause$/ }).waitFor();
@@ -115,16 +115,16 @@ test("E · entering OmniPitch: approach, studio in the shared layout, object int
   assert.equal(await objects.count(), 6);
   await objects.nth(1).click();
   assert.match(await p.locator(".studio-note").innerText(), /Tactical video wall[\s\S]*Product screen/);
-  assert.equal(await p.locator(".project-walkthrough .project-capture img").count(), 1, "real screen shown");
+  assert.equal(await p.locator(".interior .project-capture img").count(), 1, "real screen shown");
   await objects.nth(2).click();
   assert.match(await p.locator(".studio-note").innerText(), /Control gallery/);
-  assert.equal(await p.locator(".flowDiagram svg").count(), 1, "architecture diagram");
+  assert.equal(await p.locator(".project-flow li").count(), 4, "every step is readable");
 });
 
 test("F · case study round trip restores the studio and the tour", async () => {
   const p = await page();
   await p.goto(BASE + "/#tours", { waitUntil: "networkidle" });
-  await p.getByRole("button", { name: /^AI & Automation/ }).click();
+  await p.getByRole("button", { name: /^Intelligence & Automation/ }).click();
   await p.getByRole("button", { name: /Take me there/ }).click();
   assert.ok(await until(p, async () => (await state(p)).tour === "exploring"));
   await p.getByRole("button", { name: /^On to OmniPitch/ }).click();
@@ -138,7 +138,7 @@ test("F · case study round trip restores the studio and the tour", async () => 
   const s = await state(p);
   assert.equal(s.location, "omnipitch", "studio restored");
   assert.equal(s.tour, "exploring", "tour restored");
-  assert.match(await p.locator(".tourDialogue .who span").innerText(), /AI & Automation · 2\/4/);
+  assert.match(await p.locator(".tourDialogue .who span").innerText(), /Intelligence & Automation · 2\/4/);
 });
 
 test("G · ASV.ai answers with grounded facts and a validated action", async () => {

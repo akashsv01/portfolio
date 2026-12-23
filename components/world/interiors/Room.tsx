@@ -25,9 +25,9 @@ const scenes: Record<District, Scene> = {
     phone: [814, 105, 538, 314],
     alt: "The gold dome and two wings of City Hall overlooking Central Plaza.",
     targets: [
-      ["What I build", 1083, 223, 102, 62],
-      ["How I work", 969, 353, 81, 54],
-      ["What’s next", 1195, 353, 81, 54],
+      ["What I work on", 1083, 223, 102, 62],
+      ["My engineering approach", 969, 353, 81, 54],
+      ["Where I’m headed", 1195, 353, 81, 54],
     ],
   },
   experience: {
@@ -56,9 +56,9 @@ const scenes: Record<District, Scene> = {
     reverse: true,
     alt: "A telescope, a luminous research lab and a small dome on the headland.",
     targets: [
-      ["Telescope · Course planning", 802, 132, 52, 27],
-      ["Laboratory · Image classification", 728, 221, 53, 36],
-      ["East dome · Voice check-ins", 856, 199, 36, 35],
+      ["Telescope · Agentic systems", 802, 132, 52, 27],
+      ["Laboratory · Multimodal systems", 728, 221, 53, 36],
+      ["East dome · Conversational AI", 856, 199, 36, 35],
     ],
   },
   education: {
@@ -76,8 +76,8 @@ const scenes: Record<District, Scene> = {
     reverse: true,
     alt: "A golden statue and a colonnade above the sea.",
     targets: [
-      ["Awards", 628, 596, 30, 70],
       ["Certifications", 708, 562, 43, 71],
+      ["Academic awards", 628, 596, 30, 70],
     ],
   },
   contact: {

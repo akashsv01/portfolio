@@ -1,12 +1,13 @@
 // Run with node --import tsx --test tests/exhibits/exhibits.test.tsx
+import "../css";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Interior } from "../../components/world/interiors/Interior";
-import { ProjectReading } from "../../components/world/interiors/ProjectReading";
 import { places, project } from "../../lib/world";
 import { studies } from "../../lib/studies";
+import { toolsIn } from "../../lib/technology";
 import { experiences } from "../../lib/data";
 import { certifications } from "../../lib/certifications";
 import { painted } from "../../lib/destinations";
@@ -22,7 +23,7 @@ function render(place: string, night = false) {
       place={place}
       night={night}
       origin={{ x: 100, y: 100 }}
-      content={p ? <ProjectReading p={p} /> : <p>Supplemental material</p>}
+      content={p ? null : <p>Supplemental material</p>}
       onBack={() => {}}
     />,
   );
@@ -35,7 +36,7 @@ test("One shared layout covers seven island destinations and all thirteen projec
     const html = render(key);
     assert.match(html, /class="interior destination open"/);
     assert.match(html, /class="interiorBar"/);
-    assert.match(html, /aria-label="Back to (island|Project City)"/);
+    assert.match(html, /aria-label="Back to (the island|Project City)"/);
     assert.doesNotMatch(html, /class="closeRoom"/);
     assert.match(html, /aria-label="Next (project|destination), /);
     assert.match(html, /aria-current="page"/);
@@ -75,7 +76,7 @@ for (const study of projects) {
     assert.ok(html.includes("Concept illustration"));
     const studio = painted[study.slug];
     assert.ok(html.includes(studio ? studio.art.night : study.image));
-    assert.match(html, /class="project-lead"[\s\S]*class="project-walkthrough"[\s\S]*class="project-notes"[\s\S]*class="project-related"/);
+    assert.match(html, /class="project-lead"[\s\S]*class="project-problem"[\s\S]*class="project-walkthrough"[\s\S]*class="tech-stack"[\s\S]*class="project-notes"[\s\S]*class="project-related"/);
     assert.ok(existsSync("public" + study.image));
     if (study.screen) {
       assert.ok(existsSync("public" + study.screen));
@@ -90,9 +91,9 @@ for (const study of projects) {
 test("Every case study follows the same order and names its architecture", () => {
   for (const study of studies) {
     const html = renderToStaticMarkup(<ProjectStory p={study} />);
-    const order = ["project-cover", "project-challenge", "project-walkthrough", "Architecture &amp; technology", "My contribution", "project-related"].map((part) => html.indexOf(part));
+    const order = ["project-cover", "project-problem", "project-walkthrough", "tech-stack", "My contribution", "project-related"].map((part) => html.indexOf(part));
     assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), study.name + " " + order);
-    assert.ok(html.includes(study.skills.join(" · ")), study.name);
+    for (const name of toolsIn(study.slug)) assert.ok(html.includes(name.replaceAll("&", "&amp;")), study.name + " " + name);
   }
 });
 test("Direct aliases open the correct collection or recommendations", () => {

@@ -7,6 +7,8 @@ import type { Study } from "@/lib/studies";
 import { ProjectCapture } from "./ProjectCapture";
 import { StudioExhibit, studioFor } from "./StudioExhibit";
 import { ProjectComparison, Workflow } from "./Workflow";
+import { TechnologyStack } from "@/components/ui/Technology";
+import { ProjectPager, RelatedProjects } from "./ProjectReading";
 
 type Presentation = {
   ground: string;
@@ -32,7 +34,7 @@ export const presentations: Record<string, Presentation> = {
     ground: "#06123c",
     ink: "#fafcff",
     heading: "How a draw changes the bracket",
-    design: "Live scores and real-time fan rooms",
+    design: "Live scores and shared fan rooms",
     result: "API load testing and automation",
   },
   tidewell: {
@@ -310,48 +312,74 @@ export function ProjectDemo({
   const queue = study.slug === "terrapin-events";
   if (!queue && !comparison) return null;
   const Heading = story ? "h2" : "h3";
-  const demo = queue ? (
-    <SeatQueue />
+  return queue ? (
+    <SeatQueue story={story} />
   ) : (
-    <>
+    <div>
       <Heading>{comparison!.title}</Heading>
       <ProjectComparison {...comparison!} />
-    </>
+    </div>
   );
-  return story ? <section className="project-demo">{demo}</section> : <div>{demo}</div>;
 }
 
-export function ProjectWalkthrough({
+/**
+ * The shared order for an exhibit and a case study: introduction, the product,
+ * how it works, technology, my contribution, the result and related work.
+ * The case study adds the reasoning behind the design.
+ */
+export function ProjectBody({
   study,
   story = false,
 }: {
   study: Study;
   story?: boolean;
 }) {
-  const { heading } = presentations[study.slug];
+  const { heading, design, comparison } = presentations[study.slug];
   const Heading = story ? "h2" : "h3";
+  const Minor = story ? "h3" : "h4";
+  const hasDemo = study.slug === "terrapin-events" || !!comparison;
+  // A case study already opens with the product screen.
+  const capture = !story && study.screen;
   return (
-    <section className="project-walkthrough">
-      <div>
-        <Heading>{heading}</Heading>
-        <Workflow study={{ name: study.name, flow: study.flow }} />
-      </div>
-      {story ? (
+    <>
+      <section
+        className="project-problem"
+        data-aside={capture ? "capture" : hasDemo ? "demo" : undefined}
+      >
         <div>
-          <Heading>Architecture &amp; technology</Heading>
-          <p>{study.decision}</p>
-          <p className="project-stack">{study.skills.join(" · ")}</p>
+          <Heading>{design}</Heading>
+          <p>{study.problem}</p>
         </div>
-      ) : study.screen ? (
-        <ProjectCapture
-          slug={study.slug}
-          src={study.screen}
-          caption={study.caption}
-        />
-      ) : (
-        <ProjectDemo study={study} />
-      )}
-    </section>
+        {capture ? (
+          <ProjectCapture slug={study.slug} src={capture} caption={study.caption} />
+        ) : (
+          <ProjectDemo study={study} story={story} />
+        )}
+      </section>
+      <section className="project-walkthrough">
+        <Heading>{heading}</Heading>
+        <Workflow study={study} />
+        {story && (
+          <div className="project-decision">
+            <Minor>{study.role.startsWith("Solo") ? "Why I built it this way" : "Why we built it this way"}</Minor>
+            <p>{study.decision}</p>
+          </div>
+        )}
+      </section>
+      <TechnologyStack slug={study.slug} story={story} />
+      <section className="project-notes" aria-label={study.name + " project details"}>
+        <div>
+          <Heading>My contribution</Heading>
+          <p>{study.contribution}</p>
+        </div>
+        <div>
+          <Heading>{presentations[study.slug].result}</Heading>
+          <p>{study.outcome}</p>
+        </div>
+      </section>
+      <RelatedProjects slug={study.slug} story={story} />
+      <ProjectPager slug={study.slug} story={story} />
+    </>
   );
 }
 
@@ -365,10 +393,7 @@ export function ProjectExhibit({
   return (
     <div className="project-edition">
       <ProjectCover study={study} night={night} />
-      <ProjectWalkthrough study={study} />
-      <p className="project-stack">
-        <strong>Technology</strong> {study.skills.join(" · ")}
-      </p>
+      <ProjectBody study={study} />
     </div>
   );
 }

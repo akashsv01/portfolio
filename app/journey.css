@@ -1,0 +1,499 @@
+/* Career path, recommendations, the campuses and About. Shared by the island
+   pages and Recruiter View, so the colours fall back to either set of tokens. */
+.path,
+.voices,
+.campus,
+.route-map,
+.certificate,
+.about-story {
+  --j-ink: var(--dest-ink, var(--ink-color, var(--text)));
+  --j-soft: var(--dest-soft, var(--secondary, var(--muted)));
+  --j-link: var(--dest-blue, var(--action, var(--accent)));
+  --j-line: var(--dest-line, var(--rule, var(--line)));
+  --j-paper: var(--dest-paper, var(--paper, var(--bg)));
+}
+
+/* Institution marks */
+.mark-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--j-line);
+  color: #0a2350;
+  font-size: 1.1875rem;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+}
+.mark-tile[data-mark="UMD"] {
+  color: #fff;
+  background: #a51226;
+  border-color: transparent;
+}
+.mark-tile[data-mark="VCE"] {
+  color: #1b2b6b;
+}
+
+/* The path runs down the marks. Cisco's two roles share one stop. */
+.path {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.path > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 44px);
+  padding-bottom: clamp(36px, 4vw, 60px);
+}
+.path > li:last-child {
+  padding-bottom: 0;
+}
+.path > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 35px;
+  top: 72px;
+  bottom: 0;
+  width: 2px;
+  background: var(--j-line);
+}
+.path .mark-tile {
+  position: relative;
+}
+.path h3,
+.destination .dest-section .path h3 {
+  margin: 0;
+  font-size: var(--type-section, clamp(1.5rem, 2.2vw, 2rem));
+  line-height: 1.15;
+}
+.path .path-lead,
+.destination .dest-section .path .path-lead {
+  margin: 6px 0 0;
+  color: var(--j-ink);
+}
+.path-role {
+  position: relative;
+  max-width: 76ch;
+  margin-top: 16px;
+}
+.path-role + .path-role {
+  margin-top: 30px;
+}
+.path-role h4,
+.destination .dest-section .path-role h4 {
+  margin: 0;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.3;
+}
+.path-meta,
+.destination .dest-section .path-meta {
+  margin: 4px 0 0;
+  color: var(--j-soft);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.path-role ul:not(.tech-list) {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--j-soft);
+  line-height: 1.57;
+}
+.path-role ul:not(.tech-list) li {
+  text-wrap: pretty;
+}
+.path-role .tech-list {
+  margin-top: 16px;
+}
+.path-role > p:last-child,
+.destination .dest-section .path-role > p:last-child {
+  margin: 10px 0 0;
+}
+
+/* Recommendations */
+.profileBody section > p + p {
+  margin-top: 0.8em;
+}
+.voices-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.destination .dest-section .voices-head h3,
+.profileBody .voices-head h2 {
+  margin: 0;
+}
+.voices-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--j-soft);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.voices-controls button,
+.destination .dest-section .voices-controls button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--j-ink);
+  border: 1px solid var(--j-line);
+  border-radius: 50%;
+}
+.voices-controls button:hover {
+  color: var(--j-paper);
+  background: var(--j-ink);
+}
+.voices-track {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin-block: clamp(18px, 2vw, 30px);
+}
+.voices-track::-webkit-scrollbar {
+  display: none;
+}
+.voices-track:focus-visible {
+  outline: 3px solid var(--j-link);
+  outline-offset: 6px;
+}
+.voices-track figure {
+  flex: 0 0 100%;
+  margin: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.voices-track blockquote {
+  margin: 0;
+  max-width: 62ch;
+  padding-right: 24px;
+  color: var(--j-ink);
+  font-size: clamp(1.1875rem, 1.75vw, 1.5625rem);
+  font-weight: 460;
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.voices-people {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px clamp(16px, 2.4vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.voices-people li {
+  padding-top: 18px;
+  border-top: 3px solid var(--j-line);
+  transition: border-color 0.2s;
+}
+.voices-people li[data-current="true"] {
+  border-color: var(--j-link);
+}
+.voices-people button,
+.destination .dest-section .voices-people button {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  width: 100%;
+  text-align: left;
+  color: var(--j-soft);
+  font-size: 0.9375rem;
+  font-weight: 450;
+  line-height: 1.45;
+}
+.destination .dest-section .voices-people button:hover {
+  text-decoration: none;
+}
+.voices-people button:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.voices-people img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.voices-people :is(strong, small) {
+  display: block;
+}
+.voices-people strong {
+  color: var(--j-ink);
+  font-size: 1.0625rem;
+  font-weight: 670;
+}
+.voices-people small {
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+.voices-people a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin-left: 70px;
+  color: var(--j-link);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+/* Certificates */
+.certificate {
+  margin: 0;
+}
+.certificate .project-expand {
+  color: var(--j-link);
+}
+.certificate .project-expand img {
+  border: 1px solid var(--j-line);
+  border-radius: 4px;
+  outline: none;
+}
+.certificate .project-expand span {
+  padding-top: 8px;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+/* About reads as one letter, with quiet headings down the side. */
+.about-story {
+  display: grid;
+  gap: clamp(30px, 3.4vw, 54px);
+}
+.about-story > section {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 12px clamp(24px, 4vw, 68px);
+  scroll-margin-block: 90px;
+}
+.destination .about-story h3 {
+  margin: 0;
+  max-width: 14ch;
+}
+.destination .dest-section.about-story p {
+  max-width: 60ch;
+  margin-bottom: 14px;
+  color: var(--j-ink);
+  font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  line-height: 1.6;
+}
+
+/* Hyderabad to Maryland */
+.route-map {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.route-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.route-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.route-map path {
+  fill: none;
+  stroke: #c8102e;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+}
+.route-map circle {
+  fill: #c8102e;
+  stroke: #fff;
+  stroke-width: 3;
+}
+[data-light="night"] .route-map path {
+  stroke: #ffcf6c;
+}
+[data-light="night"] .route-map circle {
+  fill: #ffcf6c;
+  stroke: #0b2140;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world:not(.frozen) .route-map path {
+    animation: journey 1.6s 0.25s var(--ease) both;
+  }
+}
+@keyframes journey {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.route-map figcaption > span {
+  position: absolute;
+  padding: 8px 12px;
+  color: var(--j-soft);
+  background: var(--j-paper);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.destination .route-map strong {
+  display: block;
+  color: var(--j-ink);
+  font-weight: 670;
+}
+.route-end {
+  left: 7%;
+  top: 46%;
+}
+.route-start {
+  right: 3%;
+  bottom: 8%;
+}
+.campus {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 20px clamp(24px, 4vw, 68px);
+  scroll-margin-block: 80px;
+}
+.campus[data-medal="true"] {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(150px, 2.4fr);
+}
+.destination .dest-section.campus:not(:last-child) {
+  padding-bottom: clamp(30px, 3.4vw, 54px);
+}
+.campus-name {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.destination .campus :is(h3, h4) {
+  margin: 0;
+}
+.destination .campus h4 {
+  margin-bottom: 8px;
+}
+.destination .campus .campus-body > p {
+  margin-bottom: 6px;
+}
+.campus h5 {
+  margin: 22px 0 8px;
+  font-size: 1.0625rem;
+  font-weight: 670;
+}
+.campus ul {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.campus li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.campus li span {
+  color: var(--j-soft);
+  font-size: 0.9375rem;
+}
+@media (max-width: 900px) {
+  .voices-people {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .campus[data-medal="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 32%);
+  }
+  .campus[data-medal="true"] .campus-name {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 740px) {
+  .voices-controls {
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .destination .dest-section .voices-controls button,
+  .voices-controls button {
+    width: 44px;
+    height: 44px;
+  }
+  .destination .dest-section .voices-head h3,
+  .profileBody .voices-head h2 {
+    font-size: clamp(1.375rem, 6.4vw, 1.75rem);
+    white-space: nowrap;
+  }
+  .voices-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .about-story > section,
+  .campus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .destination .about-story h3 {
+    max-width: none;
+  }
+  .campus-name {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .path > li {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .path > li:not(:last-child)::before {
+    left: 23px;
+    top: 48px;
+  }
+  .path .mark-tile {
+    width: 48px;
+    height: 48px;
+    font-size: 0.875rem;
+  }
+  .path .mark-tile img {
+    width: 32px;
+    height: 32px;
+  }
+  .campus-name .mark-tile {
+    width: 56px;
+    height: 56px;
+    font-size: 1rem;
+  }
+  .route-map figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 10px;
+  }
+  .route-map figcaption > span {
+    position: static;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+  .route-map svg {
+    height: auto;
+    bottom: auto;
+    aspect-ratio: 1200 / 430;
+  }
+  .route-map path {
+    stroke-width: 7;
+  }
+  .route-map circle {
+    r: 14;
+    stroke-width: 5;
+  }
+}

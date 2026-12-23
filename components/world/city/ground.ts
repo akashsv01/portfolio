@@ -86,14 +86,35 @@ async function loadSprites(night: boolean): Promise<Sprite[]> {
   return out;
 }
 
-export async function loadCity(night: boolean) {
+/** A small copy of the ground, drawn until the full artwork is ready. */
+export async function loadGround(night: boolean) {
+  const image = new Image();
+  image.src = "/world/city/bay-" + (night ? "night" : "day") + "-low.webp";
+  await image.decode();
+  return image;
+}
+
+const cities = new Map<boolean, Promise<CityArt>>();
+/** Shared by the city and the island’s warm-up, so nothing loads twice. */
+export function loadCity(night: boolean) {
+  const known = cities.get(night);
+  if (known) return known;
+  const next = fetchCity(night);
+  cities.set(night, next);
+  next.catch(() => cities.delete(night));
+  return next;
+}
+async function fetchCity(night: boolean) {
   const image = new Image();
   image.decoding = "async";
   image.src = "/world/city/bay-" + (night ? "night" : "day") + ".webp";
   const [sprites] = await Promise.all([loadSprites(night), image.decode()]);
   return { sprites, image, night };
 }
-export type CityArt = Awaited<ReturnType<typeof loadCity>>;
-export function backdrop(c: CanvasRenderingContext2D, art: CityArt) {
+export type CityArt = Awaited<ReturnType<typeof fetchCity>>;
+export function backdrop(
+  c: CanvasRenderingContext2D,
+  art: { image: HTMLImageElement },
+) {
   c.drawImage(art.image, -pad, -pad, CITY_W + pad * 2, CITY_H + pad * 2);
 }

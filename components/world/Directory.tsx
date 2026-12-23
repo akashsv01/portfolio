@@ -2,20 +2,18 @@
 import { useState, useRef, useEffect } from "react";
 import { ArrowRight, LayoutGrid, List, Search, X } from "lucide-react";
 import { studies } from "@/lib/studies";
-import { building, places, matchesSkill } from "@/lib/world";
+import { domains, places } from "@/lib/world";
+import { matchesSkill } from "@/lib/skillMatch";
+import { brand } from "@/lib/brand";
+import { toolsIn } from "@/lib/technology";
+import { TechList } from "@/components/ui/Technology";
 import { experiences, education, skillsNetworkGroups } from "@/lib/data";
 import { honors } from "@/lib/honors";
 import { certifications } from "@/lib/certifications";
 import { Tile } from "./Tile";
-const filters = [
-  "All",
-  "Team projects",
-  "AI",
-  "Systems",
-  "Data",
-  "Web",
-  "Sports",
-];
+const filters = ["All", ...domains.map(([name]) => name), "Team projects"];
+const domainOf = (slug: string) =>
+  domains.find(([, slugs]) => slugs.includes(slug))![0];
 const matches = (s: string, q: string) =>
   q
     .toLowerCase()
@@ -29,7 +27,8 @@ const entries = studies.map((p) => ({
   terms: [
     p.name,
     p.domain,
-    building(p.slug).group,
+    domainOf(p.slug),
+    ...toolsIn(p.slug),
     p.repo,
     ...p.skills,
     ...skillsNetworkGroups.flatMap((g) =>
@@ -55,14 +54,14 @@ const destinations = [
   })),
   ...honors.map((h) => ({
     id: "honors",
-    title: h.organization + " · " + h.title,
+    title: [h.organization, h.title].filter(Boolean).join(" · "),
     type: "Achievements",
     terms: [
       h.title,
       h.organization,
       h.projectSlug,
       h.description,
-      "hackathon",
+      h.kind === "hackathon" ? "hackathon" : "academic award",
     ].join(" "),
   })),
   ...certifications.map((c) => ({
@@ -119,7 +118,7 @@ export function Finder({
   return (
     <dialog
       ref={ref}
-      aria-label="Search Akash World"
+      aria-label={"Search " + brand}
       className="finder"
       onKeyDown={(e) => {
         if (e.key === "Escape") {
@@ -192,9 +191,7 @@ export function Directory({
       (filter === "All" ||
         (filter === "Team projects"
           ? /team/i.test(p.role)
-          : filter === "Sports"
-            ? ["omnipitch", "kickoff"].includes(p.slug)
-            : building(p.slug).group === filter)) &&
+          : domainOf(p.slug) === filter)) &&
       matches(entries[i].terms, query),
   );
   return (
@@ -248,22 +245,34 @@ export function Directory({
           </button>
         </p>
       )}
-      <div className={list ? "streetsList" : "blocks"}>
-        {results.map((p) => (
-          <a
-            key={p.slug}
-            href={"#" + p.slug}
-            aria-current={p.slug === selected ? "page" : undefined}
-          >
-            <Tile slug={p.slug} />
-            <span>
-              {p.name}
-              <small>{list ? p.skills.join(" · ") : p.domain}</small>
-            </span>
-            {list && <ArrowRight size={17} />}
-          </a>
-        ))}
-      </div>
+      {domains.map(([name, slugs]) => {
+        const group = results.filter((p) => slugs.includes(p.slug));
+        if (!group.length) return null;
+        return (
+          <section key={name} className="domainGroup" aria-label={name}>
+            <h3>{name}</h3>
+            <div className={list ? "streetsList" : "blocks"}>
+              {group.map((p) => (
+                <a
+                  key={p.slug}
+                  href={"#" + p.slug}
+                  aria-current={p.slug === selected ? "page" : undefined}
+                >
+                  <Tile slug={p.slug} />
+                  <span>
+                    {p.name}
+                    <small>
+                      {p.domain} · {p.year}
+                    </small>
+                    {list && <TechList names={toolsIn(p.slug).slice(0, 5)} />}
+                  </span>
+                  {list && <ArrowRight size={17} />}
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </section>
   );
 }

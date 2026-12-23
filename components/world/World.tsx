@@ -9,6 +9,7 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import {
+  ArrowRight,
   ArrowUpRight,
   FileText,
   Map as MapIcon,
@@ -26,7 +27,8 @@ import {
 import { ChatSlot } from "@/components/chat/ChatLauncher";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { personal, careerTimeline } from "@/lib/data";
-import { places, project, tours, width, height } from "@/lib/world";
+import { atlasOrder, places, project, tours, width, height } from "@/lib/world";
+import { brand } from "@/lib/brand";
 import { islandNodes } from "@/lib/islandNav";
 import { buildCity, CITY_W, CITY_H } from "@/lib/projectCity";
 import {
@@ -49,7 +51,13 @@ import { TourDock, TourChooser, GuideIntro } from "./tour/TourDock";
 const loadDestination = () => import("./interiors/Destination");
 const Destination = dynamic(loadDestination, { ssr: false });
 
-const ProjectCity = dynamic(() => import("./city/ProjectCity"), { ssr: false });
+const loadProjectCity = () => import("./city/ProjectCity");
+const ProjectCity = dynamic(loadProjectCity, { ssr: false });
+/** The city is the next stop for most visitors. Fetch it before they arrive. */
+const warmCity = (night: boolean) => {
+  void loadProjectCity();
+  void import("./city/ground").then((city) => city.loadCity(night)).catch(() => {});
+};
 const Directory = dynamic(() => import("./Directory").then((m) => m.Directory));
 const Finder = dynamic(() => import("./Directory").then((m) => m.Finder));
 const Recruiter = dynamic(() => import("./Recruiter"));
@@ -135,7 +143,10 @@ const labels: Record<string, string> = {
   certifications: "Certifications",
   testimonials: "Recommendations",
   home: "Island overview",
+  archive: "Project directory",
 };
+/** The header has room for one word here. The page and menu say "About me". */
+const short: Record<string, string> = { about: "About" };
 const title = (id: string) =>
   labels[id] || places.find((p) => p.id === id)?.name || "Island";
 
@@ -166,6 +177,13 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
     initial: savedView("city"),
   });
   const night = useNight();
+  // The small ground image makes the first frame of the city immediate.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      new Image().src = "/world/city/bay-" + (night ? "night" : "day") + "-low.webp";
+    }, 2500);
+    return () => window.clearTimeout(id);
+  }, [night]);
   const [hot, hover] = useState("");
   const [paused, pause] = useState(false);
   const [menu, toggle] = useState<"" | "nav" | "search">("");
@@ -422,7 +440,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
     !touring &&
     islandCam.snap.z < 1.05;
   const p = project(interior);
-  const nav = (id: string) => (
+  const nav = (id: string, compact = false) => (
     <a
       key={id}
       href={"#" + id}
@@ -433,7 +451,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
       }
       onClick={() => toggle("")}
     >
-      {title(id)}
+      {(compact && short[id]) || title(id)}
     </a>
   );
 
@@ -495,13 +513,13 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
       <header className="worldHeader">
         <button
           className="logo"
-          aria-label="ASV. Akash World overview"
+          aria-label={"ASV. " + brand + " home"}
           onClick={overview}
         >
           ASV<span>.</span>
         </button>
-        <nav aria-label="Quick links">
-          {places.slice(0, 7).map((x) => nav(x.id))}
+        <nav aria-label="Destinations">
+          {atlasOrder.map((id) => nav(id, true))}
         </nav>
         <div className="worldActions">
           <button
@@ -535,7 +553,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
           </button>
           <button
             ref={searchBtn}
-            aria-label="Search the world"
+            aria-label="Search the atlas"
             onClick={() => toggle("search")}
           >
             <Search size={20} />
@@ -555,24 +573,31 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
           </a>
           <button
             className="mobileMenu trigger"
-            aria-label="Navigation"
+            aria-label="Menu"
             aria-expanded={menu === "nav"}
+            aria-controls="atlas-menu"
             onClick={() => toggle(menu === "nav" ? "" : "nav")}
           >
-            <Menu size={23} />
+            <Menu size={23} aria-hidden="true" />
+            <span>Menu</span>
           </button>
         </div>
         {menu === "nav" && (
-          <div className="popup">
-            {[
-              "home",
-              "recruiter",
-              ...places.map((x) => x.id),
-              "tours",
-              "certifications",
-              "testimonials",
-            ].map(nav)}
-          </div>
+          <nav className="popup" id="atlas-menu" aria-label="All destinations">
+            <div>
+              <strong>Destinations</strong>
+              {atlasOrder.map((id) => nav(id))}
+            </div>
+            <div>
+              <strong>Shortcuts</strong>
+              {["home", "recruiter", "tours", "archive", "certifications", "testimonials"].map(
+                (id) => nav(id),
+              )}
+              <a href={personal.resumePath} target="_blank" rel="noopener">
+                Resume
+              </a>
+            </div>
+          </nav>
         )}
       </header>
       {menu === "search" && (
@@ -587,7 +612,7 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
       <section
         className="ocean"
         data-overlay={route.overlay}
-        aria-label={scene === "city" ? "Project City" : "Explore Akash World"}
+        aria-label={scene === "city" ? "Project City" : "Explore " + brand}
       >
         {scene === "island" ? (
           <IslandScene
@@ -645,25 +670,16 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
             </h1>
             <p className="pitch">{personal.intro}</p>
             <div className="cta">
-              <button
-                type="button"
-                onClick={() => {
-                  dismissIntro();
-                  // Close enough to feel like arriving, wide enough to keep
-                  // every landmark and its label in the frame.
-                  const phone = matchMedia("(max-width: 900px)").matches;
-                  islandCam.focus(phone ? 770 : 775, 300, phone ? 1.08 : 1.22);
-                  if (phone)
-                    document
-                      .querySelector(".viewfinder")
-                      ?.scrollIntoView({ block: "start" });
-                }}
+              <a
+                className="ctaMain"
+                href="#projects"
+                onClick={dismissIntro}
+                onPointerEnter={() => warmCity(night)}
+                onFocus={() => warmCity(night)}
               >
-                Explore the island <ArrowUpRight size={18} />
-              </button>
-              <a href="#recruiter">
-                Recruiter view <FileText size={16} />
+                Explore my work <ArrowRight size={18} aria-hidden="true" />
               </a>
+              <a href="#recruiter">Recruiter view</a>
             </div>
           </div>
         )}
@@ -671,11 +687,10 @@ export default function World({ pages }: { pages: Record<string, ReactNode> }) {
           <div
             className={"cityTitle" + (cityCam.snap.z > 1.35 ? " compact" : "")}
           >
-            <small>Akash World　/　Projects</small>
+            <small>{brand}</small>
             <h2>Project City</h2>
             <p>
-              Explore {city.buildings.length} projects on the map or open the
-              directory.
+              Discover my engineering projects across the city.
             </p>
           </div>
         )}

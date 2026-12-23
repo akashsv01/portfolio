@@ -1,16 +1,3 @@
-.citySheet {
-  background: var(--bg);
-  color: var(--text);
-  width: min(500px, 46%);
-  position: absolute;
-  inset: 0 0 0 auto;
-  box-shadow: -14px 0 50px #0a394738;
-  overflow: auto;
-  overscroll-behavior: contain;
-  outline: none !important;
-  scroll-padding-top: 65px;
-  animation: sheetIn 0.48s var(--ease);
-}
 @keyframes cityIn {
   from {
     opacity: 0;
@@ -23,18 +10,6 @@
     transform: translateX(40px);
   }
 }
-.sheetBar {
-  position: sticky;
-  top: 0;
-  background: var(--bg);
-  height: 62px;
-  border-bottom: 1px solid var(--line);
-  z-index: 3;
-  padding: 0 18px;
-  justify-content: space-between;
-}
-.sheetBar button,
-.placesNav a,
 .recruitActions a,
 .shortcuts a {
   display: flex;
@@ -46,17 +21,6 @@
   font-weight: 620;
   border-radius: 6px;
 }
-.sheetBar button:last-child {
-  width: 44px;
-  justify-content: center;
-}
-.placesNav {
-  gap: 4px 15px;
-  flex-wrap: wrap;
-  padding: 22px 24px;
-  border-top: 1px solid var(--line);
-}
-.placesNav a:hover,
 .shortcuts a:hover {
   color: var(--accent);
 }
@@ -202,15 +166,6 @@
 .shortcuts svg {
   width: 17px;
 }
-
-.citySheet {
-  z-index: 3;
-}
-.sheetBar small {
-  font-weight: 570;
-  color: var(--muted);
-}
-.placesNav,
 .tourBar {
   justify-content: space-between;
 }
@@ -222,15 +177,11 @@
   color: var(--text);
 }
 .tourBar button,
-.tourBar a,
-.fullLink {
+.tourBar a {
   min-height: 44px;
   gap: 4px;
   font-weight: 650;
   color: var(--accent);
-}
-.fullLink {
-  margin-top: 12px;
 }
 .preview img {
   width: 100%;
@@ -317,10 +268,6 @@
   outline: none !important;
   overflow: auto;
   animation: cityIn 0.48s var(--ease);
-}
-.hasSheet .district {
-  right: min(500px, 46%);
-  padding-inline: 3vw;
 }
 .districtTitle,
 .districtTop,
@@ -413,15 +360,6 @@
 .streetsList svg {
   margin-left: auto;
   flex: none;
-}
-.hasSheet .blocks {
-  grid-template-columns: repeat(3, 1fr);
-}
-.hasSheet .districtTitle {
-  flex-wrap: wrap;
-}
-.hasSheet .blocks .tile {
-  width: min(100%, 160px);
 }
 .reader header,
 .reader nav {

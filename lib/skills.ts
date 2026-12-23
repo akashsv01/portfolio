@@ -77,14 +77,14 @@ const groups = [
     tools: [
       ["AWS", "amazonwebservices"],
       ["Docker", "docker"],
-      ["Docker Compose", "@stack"],
+      ["Docker Compose", "docker"],
       ["Kubernetes", "kubernetes"],
       ["Terraform", "terraform"],
       ["Git", "git"],
       ["CI/CD", "@cycle"],
-      ["Vercel", "@deploy"],
-      ["Render", "@cloud"],
-      ["DigitalOcean", "@cloud"],
+      ["Vercel", "vercel"],
+      ["Render", "render"],
+      ["DigitalOcean", "digitalocean"],
     ],
   },
   {

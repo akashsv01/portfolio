@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { studies, type Study } from "@/lib/studies";
-import { StoryLink } from "../ProjectNavigation";
-import { presentations } from "./ProjectExhibit";
+import { StoryLink, StoryReturn } from "../ProjectNavigation";
 
 // Pair work by the engineering question, including projects in other districts.
 const related: Record<string, string[]> = {
@@ -63,31 +62,36 @@ export function RelatedProjects({
   );
 }
 
-/** The world inserts these notes immediately after the interactive exhibit. */
-export function ProjectReading({
-  p,
-  story = false,
-}: {
-  p: Study;
-  story?: boolean;
-}) {
-  const Heading = story ? "h2" : "h3";
+/** Named links, so nobody has to guess where an arrow goes. */
+export function ProjectPager({ slug, story = false }: { slug: string; story?: boolean }) {
+  const index = studies.findIndex((item) => item.slug === slug);
+  const previous = studies[(index + studies.length - 1) % studies.length];
+  const next = studies[(index + 1) % studies.length];
+  const link = (to: Study, label: string) => {
+    const content = (
+      <>
+        <span>{label}</span>
+        <strong>{to.name}</strong>
+      </>
+    );
+    return story ? (
+      <StoryLink slug={to.slug}>{content}</StoryLink>
+    ) : (
+      <a href={"#" + to.slug}>{content}</a>
+    );
+  };
   return (
-    <div className="project-edition project-reading">
-      <section
-        className="project-notes"
-        aria-label={p.name + " project details"}
-      >
-        <div>
-          <Heading>My contribution</Heading>
-          <p>{p.contribution}</p>
-        </div>
-        <div>
-          <Heading>{presentations[p.slug].result}</Heading>
-          <p>{p.outcome}</p>
-        </div>
-      </section>
-      <RelatedProjects slug={p.slug} story={story} />
-    </div>
+    <nav className="project-end" aria-label="Continue exploring projects">
+      {link(previous, "Previous project")}
+      {story ? (
+        <StoryReturn slug={slug} />
+      ) : (
+        <a href="#projects">
+          <span>All projects</span>
+          <strong>Back to Project City</strong>
+        </a>
+      )}
+      {link(next, "Next project")}
+    </nav>
   );
 }

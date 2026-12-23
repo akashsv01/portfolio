@@ -29,7 +29,7 @@ export const ridges = [
   {
     id: "automation",
     label: "Automate",
-    hint: "AI & automation",
+    hint: "Intelligence Lab",
     preview: "Log analysis and voice interfaces.",
     x: 0.655,
     mobile: 0.5,

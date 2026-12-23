@@ -4,12 +4,12 @@ export { skillsNetworkGroups, skillCategories } from "./skills";
 export const personal = {
   name: "Akash S Vora",
   title: "Software Engineer",
-  tagline: "Software engineer working across web applications, backend systems and AI.",
-  intro: "I build software that helps people plan courses, troubleshoot networks and understand live data.",
+  tagline: "Building thoughtful software for a complex world.",
+  intro: "Building thoughtful software for a complex world.",
   subTagline:
     "M.S. Software Engineering at the University of Maryland · May 2027 expected",
   status:
-    "Seeking 2027 new graduate software engineering and AI engineering roles.",
+    "Looking for full-time software and AI engineering roles starting in 2027.",
   email: "akashvora301@gmail.com",
   phone: "+1 (240) 927-9928",
   linkedin: "https://linkedin.com/in/akash-s-vora/",
@@ -18,11 +18,41 @@ export const personal = {
   resumePath: "/resume.pdf",
 };
 
-export const aboutParagraphs = [
-  "At Cisco, the first question was often the hardest. Where in thousands of lines of logs should an engineer start?",
-  "I built Python scripts and a generative AI tool to help engineers find the relevant evidence. As the team’s Automation Ambassador, I helped 25+ engineers use automation in their own workflows.",
-  "That question still shapes my work at the University of Maryland. In OmniPitch, for example, you can follow a line of football commentary back to the match events behind it.",
+/** The About page, in the author's voice. ASV.ai reads the same record. */
+export const story = [
+  {
+    id: "background",
+    title: "A little about me",
+    body: [
+      "I grew into software in Hyderabad, where I studied computer science at Vasavi College of Engineering. An internship at S&P Global was my first look at how much time a small piece of automation can give back to a team.",
+      "Then I joined Cisco in Bengaluru, first as an intern and then as an engineer. I spent two years helping keep production networks running. When something broke, the answer was usually somewhere in thousands of lines of logs.",
+    ],
+  },
+  {
+    id: "work",
+    title: "What I work on",
+    body: [
+      "I like problems where good software has to make sense of messy information. At Cisco I built Python automation and a generative AI tool that helped engineers find the relevant part of a log.",
+      "At the University of Maryland I’ve kept following that thread. I’ve built a course planner that checks its suggestions against degree requirements, a tournament simulator with live fan rooms and, with a team, a football replay viewer where you can check the commentary for yourself.",
+    ],
+  },
+  {
+    id: "approach",
+    title: "My engineering approach",
+    body: [
+      "I start with the person who has to use the result. What do they need to decide, and what would make them trust it? That usually tells me what to build first and what to leave out.",
+      "I also try to break my own work early. For Terrapin Events that meant sending 50 requests at one seat and checking that exactly one person got it, 20 times in a row.",
+    ],
+  },
+  {
+    id: "next",
+    title: "Where I’m headed",
+    body: [
+      "I’ll finish my master’s in software engineering in May 2027. After that I’m looking for a full-time role in software or AI engineering, on a team that cares about whether its software holds up when people depend on it.",
+    ],
+  },
 ];
+export const aboutParagraphs = story.flatMap((part) => part.body);
 export const experiences = [
   {
     id: "cisco-fte",
@@ -30,6 +60,7 @@ export const experiences = [
     role: "Technical Consulting Engineer (Software & Automation)",
     company: "Cisco",
     location: "Bengaluru, India",
+    tools: ["Python", "Generative AI", "Cisco IOS XR"],
     period: "Aug 2023 – Jul 2025",
     points: [
       "Built Python automation and a generative AI troubleshooting system for log analysis. Average issue resolution time fell by 28%.",
@@ -43,6 +74,7 @@ export const experiences = [
     role: "Technical Undergraduate Intern",
     company: "Cisco",
     location: "Bengaluru, India",
+    tools: ["Angular", "Django", "Python"],
     period: "Jan – Jun 2023",
     points: [
       "Built an Angular and Django resource management system that matched work to engineers’ skills and availability. Task allocation efficiency improved by 35%.",
@@ -55,6 +87,7 @@ export const experiences = [
     role: "Software Engineer Intern",
     company: "S&P Global",
     location: "Hyderabad, India",
+    tools: ["Python", "AWS Lambda", "Angular"],
     period: "May – Aug 2022",
     points: [
       "Connected Python APIs to AWS Lambda to automate data processing, cutting manual processing time by 67%.",
@@ -72,7 +105,7 @@ export const education = [
     period: "Aug 2025 – May 2027 (expected)",
     points: [
       "GPA 3.88/4.0",
-      "Graduate Course Assistant for INST346, Technologies, Infrastructure and Architecture.",
+      "Graduate Course Assistant for INST346, Technologies, Infrastructure and Architecture (Aug 2026 – Present).",
     ],
   },
   {
@@ -88,6 +121,15 @@ export const education = [
     ],
   },
 ];
+/** Dates confirmed by the owner on 23 December 2026. The resume PDF does not list them. */
+export const teaching = {
+  id: "teaching",
+  role: "Graduate Course Assistant",
+  company: "University of Maryland",
+  location: "College Park, MD",
+  period: "Aug 2026 – Present",
+  course: "INST346, Technologies, Infrastructure and Architecture",
+};
 export const careerTimeline = [education[0], ...experiences, education[1]];
 export const ciscoCombinedTenureSummary = experiences
   .filter((e) => e.company === "Cisco")

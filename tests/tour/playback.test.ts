@@ -256,7 +256,7 @@ test("v2 is migrated once, unknown versions and invalid indices are discarded", 
 
 test("the six menu entries keep their action indices and cover every project once", () => {
   assert.deepEqual(tours.map((t) => t.name), [
-    "Explore Akash World", "AI & Automation", "Backend & Data Systems",
+    "Explore The Vora Atlas", "Intelligence & Automation", "Backend & Data Systems",
     "Recruiter Express", "Software Engineering", "Full-Stack Development",
   ]);
   assert.deepEqual(tours[0].steps, ["about", "experience", "projects", "skills", "education", "honors", "contact"]);

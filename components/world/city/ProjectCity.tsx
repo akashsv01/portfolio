@@ -19,7 +19,8 @@ import { guide, stepGuide } from "../engine/walker";
 import { drawGuide } from "../engine/guide";
 import { debugPaths } from "../engine/debugPaths";
 import { activity, architecturalLights } from "./render";
-import { loadCity, backdrop, type CityArt } from "./ground";
+import { loadCity,
+  loadGround, backdrop, type CityArt } from "./ground";
 import { openWater, tide } from "./water";
 import type { WorldCamera } from "../engine/camera";
 const placed = [...buildCity().buildings].sort((a, b) => a.y - b.y);
@@ -77,8 +78,10 @@ function ProjectCity({
   const [art, setArt] = useState<CityArt>(),
     [failed, setFailed] = useState(false);
   const time = useRef(0);
+  const [ground, setGround] = useState<HTMLImageElement>();
   useEffect(() => {
     let live = true;
+    loadGround(night).then((image) => live && setGround(image), () => {});
     loadCity(night)
       .then((data) => {
         if (live) {
@@ -160,8 +163,8 @@ function ProjectCity({
       } else stillFrame = "";
       c.resetTransform();
       c.clearRect(0, 0, el.width, el.height);
-      if (!art) return;
-      const dark = art.night;
+      if (!art && !ground) return;
+      const dark = art?.night ?? night;
       c.setTransform(
         dpr * sz,
         0,
@@ -170,6 +173,10 @@ function ProjectCity({
         dpr * (el.clientWidth / 2 - v.x * sz),
         dpr * (el.clientHeight / 2 - v.y * sz),
       );
+      if (!art) {
+        backdrop(c, { image: ground! });
+        return;
+      }
       backdrop(c, art);
       tide(c, t, dark, lite, water);
       activity(c, t, dark, lite);
@@ -250,7 +257,7 @@ function ProjectCity({
       ro.disconnect();
       document.removeEventListener("visibilitychange", awaken);
     };
-  }, [active, art, paused, camRef, hotRef, selRef]);
+  }, [active, art, ground, night, paused, camRef, hotRef, selRef]);
   /** Alpha-exact building hit test, front-most first. */
   const hit = useCallback(
     (cx: number, cy: number) => {

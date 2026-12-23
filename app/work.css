@@ -1,7 +1,6 @@
 .feature .art,
 .cover img,
-.record img,
-.nextCase img {
+.record img {
   overflow: hidden;
   border-radius: 14px;
   display: block;
@@ -9,8 +8,7 @@
   background: var(--panel);
 }
 .art img,
-.record img,
-.nextCase img {
+.record img {
   transition: transform 0.68s var(--ease);
   aspect-ratio: 3/2;
   object-fit: cover;
@@ -77,8 +75,7 @@
   gap: 24px;
   animation: enter 0.33s var(--ease);
 }
-.record img,
-.nextCase img {
+.record img {
   border-radius: 8px;
 }
 .record strong {
@@ -96,8 +93,7 @@
   color: var(--muted);
   margin-left: auto;
 }
-.record:hover img,
-.nextCase:hover img {
+.record:hover img {
   transform: scale(1.05);
 }
 .record:hover svg,
@@ -192,12 +188,6 @@
   margin-top: 24px;
   color: var(--text);
   max-width: 70ch;
-}
-.nextCase strong {
-  font-size: clamp(22px, 2.4vw, 36px);
-  letter-spacing: -0.035em;
-  font-weight: 550;
-  margin-left: auto;
 }
 .skillBrowser {
   margin-top: 48px;
@@ -350,16 +340,6 @@
   .annotation p {
     font-size: 16px;
   }
-  .nextCase img {
-    width: 76px;
-  }
-  .nextCase strong {
-    margin: 0;
-    max-width: 60%;
-  }
-  .nextCase span {
-    width: 100%;
-  }
   .skillBrowser {
     grid-template-columns: 1fr;
     gap: 22px;
@@ -410,20 +390,6 @@
     font-size: 14px;
     padding: 10px 8px;
   }
-}
-.productScreen {
-  margin-top: 30px;
-}
-.productScreen img {
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.productScreen figcaption {
-  font: 13px var(--mono);
-  margin: 10px 0;
-  color: var(--muted);
 }
 
 .exhibit img {

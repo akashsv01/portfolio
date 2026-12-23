@@ -50,7 +50,7 @@ test("Project links in the recruiter view and sitemap stay in sync", async () =>
     } else {
       assert.match(page,/href="https:\/\/github\.com\/akashsv01\/[\w.-]+"/,url);
     }
-    assert.match(page, /Explore the data flow/);
+    assert.match(page, /class="project-flow"[\s\S]*class="tech-stack"/);
     if (url === "/projects/omnipitch") {
       assert.ok(
         page.includes(

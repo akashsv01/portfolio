@@ -1,71 +1,57 @@
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  Mail,
-} from "lucide-react";
-import { personal, experiences, education } from "@/lib/data";
+import { ArrowDown, ArrowRight, ArrowUpRight, Mail } from "lucide-react";
+import { personal, experiences, education, story, teaching } from "@/lib/data";
 import { certifications } from "@/lib/certifications";
-import { honors } from "@/lib/honors";
-import { testimonials } from "@/public/data/testimonials.json";
-import { studies } from "@/lib/studies";
-import { building, project } from "@/lib/world";
+import { academicAwards, hackathons, honors } from "@/lib/honors";
+import { lab } from "@/lib/brand";
+import { project } from "@/lib/world";
+import { Enlarge } from "@/components/ui/Enlarge";
+import { CareerPath } from "../CareerPath";
+import { Mark } from "../Mark";
+import { Recommendations } from "../Recommendations";
+import { IntelligenceLab } from "./IntelligenceLab";
+import { RouteMap } from "./RouteMap";
 import { Room, type District } from "./Room";
-import { Workflow } from "./Workflow";
+import "@/app/journey.css";
 
 type Props = {
   district: District;
-  place: string;
   night: boolean;
   children?: ReactNode;
 };
 
-const profile = [
-  {
-    label: "What I build",
-    title: "Finding a starting point",
-    body: "Where in thousands of lines of logs should an engineer start? At Cisco, I built Python scripts and a generative AI tool to help engineers find relevant evidence.",
-    link: "Explore my work at Cisco",
-    to: "experience",
-  },
-  {
-    label: "How I work",
-    title: "Tracing a claim to its source",
-    body: "In OmniPitch, you can pause a replay and compare the commentary with the events behind it. I worked on the playback controls, commentary timing and Spanish interface.",
-    link: "Visit the broadcast studio",
-    to: "omnipitch",
-  },
-  {
-    label: "What’s next",
-    title: "From Maryland to my next team",
-    body: personal.subTagline + ". " + personal.status,
-    link: "Get in touch",
-    to: "contact",
-  },
-];
+/** Where each part of the story leads next. */
+const storyLinks: Record<string, [string, string]> = {
+  background: ["experience", "See my experience"],
+  work: ["projects", "Explore my projects"],
+  approach: ["terrapin-events", "See the test for Terrapin Events"],
+  next: ["contact", "Get in touch"],
+};
 /** Experience artwork runs left to right in time. The page reads newest first. */
 const jobAt = (target: number) => experiences[experiences.length - 1 - target];
-const observations = [
-  {
-    slug: "terp",
-    label: "Course planning",
-    ask: "How does a model know which courses count toward a degree?",
-  },
-  {
-    slug: "phishing",
-    label: "Image classification",
-    ask: "What can a familiar logo reveal that the email text alone might miss?",
-  },
-  {
-    slug: "tidewell",
-    label: "Voice check-ins",
-    ask: "How does a spoken check-in turn into a transcript and a follow-up?",
-  },
-];
-const hackathons = honors.filter((item) => item.projectSlug || item.id === "sih");
-const awards = honors.filter((item) => !hackathons.includes(item));
+const labStops = ["lab-agents", "lab-multimodal", "lab-voice"];
+const medal = honors.find((item) => item.id === "vce-gold-medal")!;
+/** Projects made for a course, with the course code recorded in the repository. */
+const coursework: Record<string, [slug: string, note: string][]> = {
+  masters: [
+    ["healthcare", "ENPM818T, Data Storage and Databases"],
+    ["terrapin-events", "ENPM613"],
+    ["phishing", "ENPM703, Fundamentals of AI and Deep Learning"],
+    ["poetry", "ENPM611"],
+  ],
+  bachelors: [
+    ["delightful-drips", "Theme-based project"],
+    ["traffic-signs", "Neural networks"],
+    ["movie-mania", "Web development"],
+  ],
+};
+/** Intrinsic sizes keep the page still while the scans load. */
+const certificateSize: Record<string, { width: number; height: number }> = {
+  "vce-gold-medal": { width: 691, height: 1024 },
+  "young-leader": { width: 678, height: 1024 },
+  "csi-volunteer": { width: 687, height: 1024 },
+};
 const skillAreas = ["data", "network", "api"];
 
 /** Bring a section of the current page into view and move reading focus there. */
@@ -79,13 +65,9 @@ function reveal(id: string) {
   el.scrollIntoView({ block: "center", behavior: calm ? "instant" : "smooth" });
 }
 
-export function DistrictExhibit({ district, place, night, children }: Props) {
+export function DistrictExhibit({ district, night, children }: Props) {
   const [choice, select] = useState(
-    place === "certifications"
-      ? 1
-      : district === "experience"
-        ? experiences.length - 1
-        : 0,
+    district === "experience" ? experiences.length - 1 : 0,
   );
   const scene = { district, night, active: choice, onSelect: select };
   /** A landmark in the painting leads to the matching part of the page. */
@@ -98,9 +80,12 @@ export function DistrictExhibit({ district, place, night, children }: Props) {
     case "about":
       return (
         <>
-          <Room {...scene} onSelect={lead(profile.map((_, i) => "profile-" + i))}>
-            <h2>{personal.name}</h2>
-            <p>{personal.intro}</p>
+          <Room {...scene} onSelect={lead(["work", "approach", "next"])}>
+            <h2>Hi, I’m Akash.</h2>
+            <p>
+              I’m a software engineer and a graduate student at the University
+              of Maryland. I like making complicated things easier to work with.
+            </p>
             <div className="dest-actions">
               <a
                 className="dest-primary"
@@ -108,25 +93,28 @@ export function DistrictExhibit({ district, place, night, children }: Props) {
                 target="_blank"
                 rel="noopener"
               >
-                View resume <ArrowUpRight size={17} />
+                Resume <ArrowUpRight size={17} />
               </a>
               <a href="#contact">
-                Get in touch <ArrowRight size={17} />
+                Contact me <ArrowRight size={17} />
               </a>
             </div>
           </Room>
-          <section className="dest-section dest-columns" aria-label="About Akash">
-            {profile.map((item, i) => (
-              <article key={item.label} id={"profile-" + i}>
-                <span className="dest-meta">{item.label}</span>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-                <a href={"#" + item.to}>
-                  {item.link} <ArrowRight size={17} />
-                </a>
-              </article>
+          <div className="dest-section about-story">
+            {story.map((part) => (
+              <section key={part.id} id={part.id}>
+                <h3>{part.title}</h3>
+                <div>
+                  {part.body.map((text) => (
+                    <p key={text}>{text}</p>
+                  ))}
+                  <a href={"#" + storyLinks[part.id][0]}>
+                    {storyLinks[part.id][1]} <ArrowRight size={17} />
+                  </a>
+                </div>
+              </section>
             ))}
-          </section>
+          </div>
         </>
       );
     case "experience":
@@ -138,8 +126,8 @@ export function DistrictExhibit({ district, place, night, children }: Props) {
           >
             <h2>Career Towers</h2>
             <p>
-              From automating data processing at S&amp;P Global to
-              troubleshooting production networks at Cisco.
+              I started by automating data work at S&amp;P Global. At Cisco I
+              went from intern to engineer.
             </p>
             <div className="dest-actions">
               <button type="button" onClick={() => reveal("testimonials")}>
@@ -147,48 +135,11 @@ export function DistrictExhibit({ district, place, night, children }: Props) {
               </button>
             </div>
           </Room>
-          <section className="dest-section dest-roles" aria-label="Work history">
-            {experiences.map((job) => (
-              <article key={job.id} id={job.id}>
-                <div>
-                  <span className="dest-meta">{job.period}</span>
-                  <h3>
-                    {job.company}
-                    {job.id === "cisco-intern" ? " internship" : ""}
-                  </h3>
-                  <strong>{job.role}</strong>
-                  <span className="dest-meta">{job.location}</span>
-                </div>
-                <ul>
-                  {job.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
+          <section className="dest-section" aria-label="Work history">
+            <CareerPath ids />
           </section>
           <section className="dest-section" id="testimonials">
-            <h3>Recommendations</h3>
-            <div className="dest-quotes">
-              {testimonials.map((item) => (
-                <figure key={item.id}>
-                  <blockquote>{item.text}</blockquote>
-                  <figcaption>
-                    <Image width={48} height={48} src={item.image} alt="" />
-                    <div>
-                      <a href={item.linkedin} target="_blank" rel="noopener">
-                        {item.name} <ArrowUpRight size={15} />
-                      </a>
-                      <span className="dest-meta">
-                        {item.title}
-                        {item.company && ", " + item.company}
-                      </span>
-                      <span className="dest-meta">{item.relationship}</span>
-                    </div>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            <Recommendations />
           </section>
         </>
       );
@@ -197,7 +148,7 @@ export function DistrictExhibit({ district, place, night, children }: Props) {
         <>
           <Room
             {...scene}
-            onSelect={lead(skillAreas.map((area) => "skills-" + area))}
+            onSelect={lead(skillAreas.map((area) => "skills-directory-" + area))}
           >
             <h2>Technology District</h2>
             <p>
@@ -208,131 +159,91 @@ export function DistrictExhibit({ district, place, night, children }: Props) {
           {children}
         </>
       );
-    case "automation": {
-      const topic = observations[choice];
-      const study = project(topic.slug)!;
+    case "automation":
       return (
         <>
-          <Room {...scene}>
-            <h2>AI Observatory</h2>
+          <Room {...scene} onSelect={lead(labStops)}>
+            <h2>{lab}</h2>
             <p>
-              {topic.ask} Follow the steps in {study.name}.
+              <strong>Making intelligence useful.</strong> I explore how
+              intelligent systems can make complex information easier to
+              understand, automate repetitive work, and help people make better
+              decisions.
             </p>
-            <div className="dest-actions">
-              <a href={"#" + study.slug}>
-                Explore {study.name} <ArrowRight size={16} />
-              </a>
-            </div>
           </Room>
-          <section className="dest-section">
-            <div
-              className="dest-options"
-              role="group"
-              aria-label="Research exhibit"
-            >
-              {observations.map((item, index) => (
-                <button
-                  key={item.slug}
-                  type="button"
-                  aria-pressed={choice === index}
-                  onClick={() => select(index)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <div className="dest-spread">
-              <div aria-live="polite">
-                <h3>{study.name}</h3>
-                <p>{study.desc}</p>
-              </div>
-              <Workflow key={topic.slug} study={study} />
-            </div>
-            <div className="dest-index">
-              <h4>More AI projects</h4>
-              {studies
-                .filter(
-                  (s) =>
-                    building(s.slug).group === "AI" &&
-                    !observations.some((o) => o.slug === s.slug),
-                )
-                .map((s) => (
-                  <a key={s.slug} href={"#" + s.slug}>
-                    {s.name} <ArrowRight size={16} />
-                  </a>
-                ))}
-              <a href="#skills">
-                All technical skills <ArrowRight size={16} />
-              </a>
-            </div>
-          </section>
+          <IntelligenceLab />
         </>
       );
-    }
     case "education":
       return (
         <>
           <Room {...scene} onSelect={lead(education.map((d) => d.id))}>
             <h2>University Campus</h2>
             <p>
-              Computer science in Hyderabad and graduate software engineering in
-              College Park.
+              Two degrees, two countries. I studied computer science in Hyderabad
+              and moved to Maryland for software engineering.
             </p>
           </Room>
-          <section className="dest-section dest-columns" aria-label="Degrees">
-            {education.map((degree, i) => (
-              <article key={degree.id} id={degree.id}>
-                <span className="dest-meta">{degree.period}</span>
-                <h3>{degree.role}</h3>
-                <strong>{degree.company}</strong>
+          <section className="dest-section" aria-label="From Hyderabad to Maryland">
+            <RouteMap night={night} />
+          </section>
+          {[...education].reverse().map((degree) => (
+            <section
+              key={degree.id}
+              id={degree.id}
+              className="dest-section campus"
+              data-medal={degree.id === "bachelors"}
+            >
+              <div className="campus-name">
+                <Mark company={degree.company} />
+                <div>
+                  <h3>{degree.company}</h3>
+                  <p className="path-meta">
+                    {degree.period} · {degree.location}
+                  </p>
+                </div>
+              </div>
+              <div className="campus-body">
+                <h4>{degree.role}</h4>
                 {degree.points.map((point) => (
                   <p key={point}>{point}</p>
                 ))}
-                <a href={i ? "#honors" : "#terp"}>
-                  {i ? "See recognition" : "Explore TerpPlanner"}{" "}
-                  <ArrowRight size={16} />
-                </a>
-              </article>
-            ))}
-          </section>
+                <h5>Projects from this chapter</h5>
+                <ul>
+                  {coursework[degree.id].map(([slug, note]) => (
+                    <li key={slug}>
+                      <a href={"#" + slug}>{project(slug)!.name}</a>
+                      <span>{note}</span>
+                    </li>
+                  ))}
+                </ul>
+                {degree.id === "masters" && (
+                  <a href="#experience">
+                    More about my work as a {teaching.role.toLowerCase()}{" "}
+                    <ArrowRight size={16} />
+                  </a>
+                )}
+              </div>
+              {degree.id === "bachelors" && (
+                <Enlarge
+                  className="certificate"
+                  src={medal.imageSrc!}
+                  alt={"Certificate for the " + medal.title}
+                  title={medal.title!}
+                  {...certificateSize[medal.id]}
+                />
+              )}
+            </section>
+          ))}
         </>
       );
     case "honors":
       return (
         <>
-          <Room {...scene} onSelect={lead(["awards", "certifications"])}>
+          <Room {...scene} onSelect={lead(["certifications", "awards"])}>
             <h2>Hall of Distinction</h2>
-            <p>
-              My hackathon projects, certifications and academic awards.
-            </p>
+            <p>Certifications, academic awards and hackathons.</p>
           </Room>
-          <section className="dest-section" aria-label="Hackathons">
-            <h3>Hackathons</h3>
-            <div className="eventSpread">
-              {hackathons.map((item) => (
-                <article key={item.id}>
-                  <span className="dest-meta">{item.dateLine}</span>
-                  <h4>
-                    {item.organization} <span>— {item.title}</span>
-                  </h4>
-                  <p>{item.description}</p>
-                  {item.projectSlug && (
-                    <div className="dest-actions">
-                      <a href={"#" + item.projectSlug}>
-                        {project(item.projectSlug)?.name} <ArrowRight size={16} />
-                      </a>
-                      <a href={item.link} target="_blank" rel="noopener noreferrer">
-                        {item.id === "devfest-dc"
-                          ? "My LinkedIn post"
-                          : "Tanmayee’s LinkedIn post"}{" "}
-                        <ArrowUpRight size={16} />
-                      </a>
-                    </div>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
           <section className="dest-section" id="certifications">
             <h3>Certifications</h3>
             <div className="dest-credentials">
@@ -345,11 +256,9 @@ export function DistrictExhibit({ district, place, night, children }: Props) {
                     alt=""
                     unoptimized
                   />
-                  <span className="dest-meta">
-                    {item.issuer} · {item.issued}
-                  </span>
                   <h4>{item.name}</h4>
-                  <p>{item.skills.join(" · ")}</p>
+                  <p>{item.issuer}</p>
+                  <span className="dest-meta">Issued {item.issued}</span>
                   <a
                     href={item.credentialUrl}
                     target="_blank"
@@ -365,29 +274,47 @@ export function DistrictExhibit({ district, place, night, children }: Props) {
           <section className="dest-section" id="awards">
             <h3>Academic awards</h3>
             <div className="dest-awards">
-              {awards.map((item) => (
+              {academicAwards.map((item) => (
                 <article key={item.id}>
-                  {item.imageSrc && (
-                    <a
-                      href={item.imageSrc}
-                      target="_blank"
-                      rel="noopener"
-                      aria-label={"View certificate for " + item.title}
-                    >
-                      <Image
-                        width={112}
-                        height={148}
-                        src={item.imageSrc}
-                        alt=""
-                      />
-                    </a>
-                  )}
+                  <Enlarge
+                    className="certificate"
+                    src={item.imageSrc!}
+                    alt={"Certificate for the " + item.title}
+                    title={item.title!}
+                    label="View certificate"
+                    {...certificateSize[item.id]}
+                  />
                   <div>
-                    <span className="dest-meta">{item.dateLine}</span>
                     <h4>{item.title}</h4>
                     <strong>{item.organization}</strong>
+                    <span className="dest-meta">{item.dateLine}</span>
                     <p>{item.description}</p>
                   </div>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section className="dest-section" id="hackathons">
+            <h3>Hackathons</h3>
+            <div className="eventSpread">
+              {hackathons.map((item) => (
+                <article key={item.id}>
+                  <h4>{item.organization}</h4>
+                  <p className="dest-meta">
+                    {item.title && <strong>{item.title} · </strong>}
+                    {item.dateLine}
+                  </p>
+                  <p>{item.description}</p>
+                  {item.projectSlug && (
+                    <div className="dest-actions">
+                      <a href={"#" + item.projectSlug}>
+                        {project(item.projectSlug)?.name} <ArrowRight size={16} />
+                      </a>
+                      <a href={item.link} target="_blank" rel="noopener noreferrer">
+                        LinkedIn post <ArrowUpRight size={16} />
+                      </a>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -398,8 +325,12 @@ export function DistrictExhibit({ district, place, night, children }: Props) {
       return (
         <>
           <Room {...scene} onSelect={lead(["contact-form", "contact-linkedin"])}>
-            <h2>Collaboration Harbour</h2>
-            <p>{personal.status}</p>
+            <h2>Let’s talk.</h2>
+            <p>
+              I’m looking for full-time software and AI engineering roles
+              starting in 2027. If you have one in mind, or a question about
+              something you saw here, write to me.
+            </p>
             <div className="dest-actions">
               <a className="dest-primary" href={"mailto:" + personal.email}>
                 {personal.email} <Mail size={17} />

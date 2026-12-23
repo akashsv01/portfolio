@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { studies } from "@/lib/studies";
+import { brand } from "@/lib/brand";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { StoryLink } from "@/components/world/ProjectNavigation";
 import ProjectStory from "@/components/world/ProjectStory";
@@ -17,7 +18,7 @@ async function find({ params }: Props) {
 }
 export async function generateMetadata(props: Props) {
   const p = await find(props);
-  const title = p.name + " | Akash S Vora";
+  const title = `${p.name} · Akash S Vora | ${brand}`;
   return {
     title,
     description: p.desc,
@@ -42,17 +43,19 @@ export default async function CaseStudy(props: Props) {
       <nav className="project-bar" aria-label="Case study navigation">
         <StoryLink slug={p.slug} />
         <div className="project-crumb">
-          <Link href="/">Akash World</Link>
+          <Link href="/">{brand}</Link>
           <ChevronRight size={14} aria-hidden="true" />
-          <Link href="/#projects" aria-label="Back to Project City">Project City</Link>
+          <Link href="/#projects">Project City</Link>
           <ChevronRight size={14} aria-hidden="true" />
           <span aria-current="page">{p.name}</span>
         </div>
         <div className="project-pager">
           <StoryLink slug={previous.slug} label={"Previous project, " + previous.name}>
             <ChevronLeft size={19} aria-hidden="true" />
+            <span>Previous</span>
           </StoryLink>
           <StoryLink slug={next.slug} label={"Next project, " + next.name}>
+            <span>Next</span>
             <ChevronRight size={19} aria-hidden="true" />
           </StoryLink>
           <ChatSlot/><ThemeToggle />

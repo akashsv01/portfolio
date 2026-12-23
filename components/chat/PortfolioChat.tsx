@@ -1,4 +1,5 @@
 "use client";
+import { brand } from "@/lib/brand";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -81,7 +82,7 @@ export default function PortfolioChat({
         tours: "Guided tours",
       } as Record<string, string>
     )[place] ??
-    "Akash World";
+    brand;
   const prompts = current
     ? [
         "What did Akash contribute to " + current.name + "?",

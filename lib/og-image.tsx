@@ -42,7 +42,7 @@ export async function OgImageResponse() {
         }}
       >
         <div style={{ fontSize: 24, letterSpacing: 4, color: "#94dfff" }}>
-          AKASH WORLD
+          THE VORA ATLAS
         </div>
         <div
           style={{
@@ -56,7 +56,7 @@ export async function OgImageResponse() {
         </div>
         <div style={{ fontSize: 31, marginTop: 15 }}>Software Engineer</div>
         <div style={{ fontSize: 23, marginTop: 14, color: "#b7ddff" }}>
-          AI, automation and backend systems
+          Building thoughtful software for a complex world.
         </div>
       </div>
     </div>,

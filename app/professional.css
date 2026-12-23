@@ -229,24 +229,23 @@
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
-.profileEntry ul {
+.profileEntry ul:not(.tech-list) {
   list-style: disc;
   padding-inline-start: 1.1em;
   margin-top: 14px;
 }
-.profileEntry li {
+.profileEntry ul:not(.tech-list) li {
   padding-inline-start: 0.25em;
 }
 .profileEntry li::marker {
   color: var(--action);
 }
-.profileEntry li + li,
+.profileEntry ul:not(.tech-list) li + li,
 .profileEntry :is(h3, h4, p) + p {
   margin-top: 10px;
 }
 .profileEntry a,
 .profileIndex a,
-.profileRecommendations,
 .techPractice a,
 .profileCertificates strong,
 .profileEmail {
@@ -259,7 +258,6 @@
 .techPractice a:hover {
   text-decoration-color: currentColor;
 }
-.profileRecommendations,
 .profileEvidence a,
 .profileIndex a,
 .techPractice a {
@@ -267,14 +265,46 @@
   padding-block: 8px;
   font-weight: 660;
 }
-.profileFeature img {
+.profileFeature > img {
   width: 100%;
   height: auto;
   border-radius: 8px;
 }
 .profileIndex li {
+  grid-template-columns: 108px minmax(0, 4fr) minmax(0, 7fr);
+  gap: 8px clamp(20px, 2.6vw, 40px);
   padding-block: 16px;
   align-items: center;
+}
+.profileIndex img {
+  width: 108px;
+  height: 72px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.profileFeature .tech-list {
+  margin-top: 18px;
+}
+.profileSchool {
+  display: flex;
+  gap: 18px;
+}
+.profileAwards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px clamp(24px, 3vw, 48px);
+}
+.profileAwards li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 20px;
+}
+.profileAwards :is(h3, .profileMeta) {
+  margin-bottom: 6px;
+}
+.profileBody .profileAwards h3 {
+  font-size: clamp(1.125rem, 1.51vw, 1.375rem);
+  line-height: 1.3;
 }
 .profileIndex a {
   font-size: 1.1em;
@@ -306,6 +336,12 @@
 .profileEvidence {
   flex-wrap: wrap;
   gap: 0 22px;
+}
+.profileBody .profileEvidence a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 .profileEvidence:not(:empty) {
   margin-top: 6px;
@@ -378,24 +414,6 @@
   object-fit: contain;
   color: var(--secondary);
 }
-[data-theme="dark"]
-  .techDomain
-  img:is(
-    [src$="/apachekafka.svg"],
-    [src$="/django.svg"],
-    [src$="/flask.svg"],
-    [src$="/langchain.svg"],
-    [src$="/amazonwebservices.svg"],
-    [src$="/java.svg"],
-    [src$="/mysql.svg"],
-    [src$="/neo4j.svg"]
-  ) {
-  filter: brightness(0) invert(1);
-}
-/* A black disc with a white letter: invert both instead of flattening them. */
-[data-theme="dark"] .techDomain img[src$="/nextjs.svg"] {
-  filter: invert(1);
-}
 .techPractice :is(a, strong) {
   display: inline-block;
   font-weight: 660;
@@ -420,6 +438,19 @@
   }
 }
 @media (max-width: 58rem) {
+  .profileAwards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profileIndex li {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+  .profileIndex img {
+    width: 88px;
+    height: 60px;
+  }
+  .profileIndex li > p {
+    grid-column: 1 / -1;
+  }
   .profileCertificates {
     grid-template-columns: 1fr;
     gap: 20px;
@@ -464,18 +495,17 @@
     mask-image: linear-gradient(transparent, #000 32%);
   }
   .profileNav ul {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 20px;
     padding-block: 4px;
   }
   .profileNav :is(button, a) {
     min-height: 44px;
-    width: 100%;
-    text-align: center;
     font-size: 0.9375rem;
   }
-  .profileEntry,
-  .profileIndex li {
+  .profileEntry {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
@@ -485,18 +515,11 @@
   .profileFeature {
     gap: 18px;
   }
-  .profileFeature img {
+  .profileFeature > img {
     max-width: 440px;
   }
   .profileIndex li {
-    gap: 6px;
-  }
-  .profileIndex li > div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 14px;
-    justify-content: space-between;
+    gap: 8px 16px;
   }
   .profileEvidence a,
   .profileIndex a {
@@ -541,4 +564,9 @@
   .profileNav :is(button, a) {
     font-size: 0.875rem;
   }
+}
+
+/* Coming back from a case study lands on the project that was open. */
+.profileReader [id^="project-"] {
+  scroll-margin-block-start: 84px;
 }

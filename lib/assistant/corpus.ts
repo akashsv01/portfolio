@@ -7,8 +7,10 @@ import { personal, experiences, education, aboutParagraphs } from "../data";
 import { studies, type Study } from "../studies";
 import { skillsNetworkGroups } from "../skills";
 import { certifications } from "../certifications";
-import { buildings, matchesSkill } from "../world";
+import { buildings } from "../world";
+import { matchesSkill } from "../skillMatch";
 import { honors } from "../honors";
+import { toolsIn } from "../technology";
 import { testimonials } from "../../public/data/testimonials.json";
 
 export type EntityType = "person" | "role" | "edu" | "project" | "skill" | "cert" | "honor" | "rec";
@@ -147,10 +149,10 @@ export function buildCorpus() {
       entity: id,
       title: p.name,
       keywords: topics[p.slug],
-      text: [p.name, p.domain, p.role, String(p.year), p.desc, p.problem, p.decision, p.contribution, p.outcome, p.skills.join(", "), p.source ?? "", p.demo ?? "", ...p.flow.map(([a, b]) => a + ": " + b)].join(" "),
+      text: [p.name, p.domain, p.role, String(p.year), p.desc, p.problem, p.decision, p.contribution, p.outcome, p.skills.join(", "), toolsIn(p.slug).join(", "), p.source ?? "", p.demo ?? "", ...p.flow.map(([a, b]) => a + ": " + b)].join(" "),
     });
   }
-  const skillNames = new Set(publicSkills([...skillsNetworkGroups.flatMap((g) => g.items), ...studies.flatMap((p) => p.skills)]));
+  const skillNames = new Set(publicSkills([...skillsNetworkGroups.flatMap((g) => g.items), ...studies.flatMap((p) => [...p.skills, ...toolsIn(p.slug)])]));
   docs.push({ id: "doc:skills", entity: "skills", title: "Technical skills", text: skillsNetworkGroups.map((g) => g.label + " — " + publicSkills(g.items).join(", ")).join(". ") });
   for (const s of skillNames) {
     const id = "skill:" + s;
@@ -172,9 +174,9 @@ export function buildCorpus() {
   for (const h of honors) {
     const id = "honor:" + h.id;
     const aliases = honorAliases[h.id] ?? [];
-    // A placement like “Participant” is not a unique event name.
+    // A result such as “Finalist” is not a unique event name.
     const event = ["sih", "devfest-dc", "microsoft-pl"].includes(h.id);
-    const title = event ? h.organization : h.title;
+    const title = event || !h.title ? h.organization : h.title;
     entities.push({ id, type: "honor", name: title, aliases: [lc(title), ...aliases], destination: "honors" });
     docs.push({ id: "doc:" + id, entity: id, title, text: [h.title, h.organization, h.dateLine, h.description].join(" ") });
   }

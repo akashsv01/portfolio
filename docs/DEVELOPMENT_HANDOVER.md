@@ -1,4 +1,17 @@
-# Akash World development handover
+# The Vora Atlas development handover
+
+## 23 December 2026 · The Vora Atlas
+
+See the [review and results](design-v7/README.md). This section supersedes the notes below where they differ.
+
+- The public name lives in `lib/brand.ts` with the site URL and the Intelligence Lab copy. Older names survive only in `components/world/tour/progress.ts`, which migrates saved tours, and in historical notes.
+- `lib/technology.ts` holds every tool, its logo and its role in each project. `components/ui/Technology.tsx` renders the list. A tool without a logo gets a line icon, so nothing breaks when you add one.
+- `lib/skillMatch.ts` links skills to projects. Keep it out of `lib/world.ts`, which loads on the home page.
+- `IntelligenceLab.tsx` replaces the AI Observatory page. The hash is still `#automation`. The log in it is invented and labelled as an illustration. Do not replace it with real customer data.
+- `CareerPath.tsx`, `Recommendations.tsx` and `Enlarge.tsx` are shared by the island pages and Recruiter View. Recommendation quotes must match the source exactly.
+- `app/navigation.css` owns the single breakpoint between the header links and the Menu (1339 px).
+- `city/ground.ts` loads a small version of the city painting first. Regenerate `bay-*-low.webp` whenever the full paintings change.
+- `app/not-found.tsx` and `app/error.tsx` share `notice.css`.
 
 ## 23 December 2026 · Final craftsmanship pass
 

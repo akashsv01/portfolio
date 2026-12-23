@@ -7,12 +7,6 @@
   .world.v2 .worldHeader .portfolio-chat-fab-btn.compact span {
     display: none;
   }
-  .v2.away .worldHeader nav a:nth-child(6) {
-    display: none;
-  }
-  .v2.away .worldActions .mobileMenu {
-    display: flex;
-  }
 }
 @media (max-width: 1260px) {
   .world.v2 .guideIntro {
@@ -31,9 +25,6 @@
   .signature .pitch {
     max-width: 29vw;
   }
-  .v2.away .worldHeader nav a:nth-child(n + 4) {
-    display: none;
-  }
   .world.v2 .signature h1 {
     font-size: 5.29vw;
   }
@@ -41,12 +32,6 @@
 @media (max-width: 1100px) {
   .world.v2 {
     --nav: 60px;
-  }
-  .v2 .worldHeader nav {
-    display: none;
-  }
-  .v2 .worldHeader .mobileMenu {
-    display: flex;
   }
 }
 @media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {

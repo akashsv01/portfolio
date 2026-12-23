@@ -1,0 +1,57 @@
+.notice {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  min-height: 100dvh;
+  padding: 8vh max(6vw, 20px);
+  color: var(--text);
+  background: linear-gradient(90deg, var(--bg) 48%, transparent 82%), url("/world/day-small.webp") 85% 50% / cover;
+}
+[data-theme="dark"] .notice {
+  background-image: linear-gradient(90deg, var(--bg) 48%, transparent 82%), url("/world/night-small.webp");
+}
+.notice h1 {
+  max-width: 12ch;
+  font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+  font-weight: 720;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+.notice p {
+  max-width: 38ch;
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.notice nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+}
+.notice :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--accent);
+  font-weight: 650;
+}
+.notice nav > :first-child {
+  padding-inline: 22px;
+  color: var(--bg);
+  background: var(--text);
+  border-radius: 999px;
+}
+@media (max-width: 700px) {
+  .notice {
+    align-content: start;
+    background-image: linear-gradient(var(--bg) 58%, transparent), url("/world/day-small.webp");
+    background-position: 60% 100%;
+    background-size: cover, auto 46%;
+    background-repeat: no-repeat;
+    background-color: var(--bg);
+  }
+  [data-theme="dark"] .notice {
+    background-image: linear-gradient(var(--bg) 58%, transparent), url("/world/night-small.webp");
+  }
+}

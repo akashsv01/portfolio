@@ -1,6 +1,7 @@
 import type { Study } from "../studies";
 import { DB_TERMS, usesSkill } from "./corpus";
 import { norm, words, type Facet } from "./context";
+import { stacks, toolsIn } from "../technology";
 
 export const list = (xs: string[]) =>
   xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
@@ -35,7 +36,38 @@ function description(p: Study) {
   return introductions[p.slug] ? "In " + p.name + " (" + p.role + "), " + introductions[p.slug]
     : p.name + " (" + p.role + "). " + describe(p.desc);
 }
-const databases = (p: Study) => p.skills.filter((s) => DB_TERMS.includes(s));
+const databases = (p: Study) => {
+  const stored = toolsIn(p.slug).filter((s) => DB_TERMS.includes(s));
+  return stored.length ? stored : p.skills.filter((s) => DB_TERMS.includes(s));
+};
+const layerRole: Record<string, string> = {
+  Frontend: "for the interface",
+  Backend: "on the backend",
+  "Artificial intelligence": "for the AI features",
+  "Machine learning": "for machine learning",
+  Data: "for data",
+  Hardware: "in the hardware",
+  Deployment: "for deployment",
+  Testing: "for testing",
+};
+/** “Next.js for the interface, FastAPI on the backend …” from the shared record. */
+export const stackSentence = (p: Study) =>
+  p.name + " uses " +
+  list(stacks[p.slug].map(({ layer, tools }) => list(tools.map((t) => lower(t.name))) + " " + layerRole[layer])) + ".";
+/** “In KickOff26, WebSockets send chat …” from the role shown on the project page. */
+export function toolRole(p: Study, name: string) {
+  const tool = stacks[p.slug].flatMap((g) => g.tools).find((t) => t.name === name);
+  if (!tool) return "";
+  const [verb, ...rest] = tool.role.split(" ");
+  const plural = /(WebSockets|models|CNNs|issues)$/.test(name);
+  const form = plural ? verb.replace(/ies$/, "y").replace(/s$/, "") : verb;
+  return ["In " + p.name + ",", lower(name), form.toLowerCase(), ...rest].join(" ");
+}
+/** Plain concepts read as ordinary words inside a sentence. */
+const lower = (name: string) =>
+  /^(Language model|Speech recognition|Tool calling|Multimodal model)/.test(name)
+    ? (/ model$/.test(name) ? "a " : "") + name.toLowerCase()
+    : name;
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/);
 const generic = new Set("akash about explain describe project projects would which where there their please could what under these those does other using compare details software application worked system built overview summary team".split(" "));
 
@@ -52,6 +84,16 @@ function detail(p: Study, question: string) {
   return describe([...new Set(hits.map((h) => h.text))].slice(0, 2).join(" "));
 }
 
+const storageFact = (p: Study) =>
+  [p.decision, ...p.flow.map(([, text]) => text)].flatMap(sentences)
+    .some((s) => /\b(stores?|holds|handles documents|supports graph queries)\b/i.test(s));
+/** “Multimodal phishing detection was a UMD team project.” */
+export const ownership = (p: Study) => {
+  const [kind, note] = p.role.split(" · ");
+  return p.name + " was a " + kind.replace(/^(Solo|Team|Pair)/, (word) => word.toLowerCase()) +
+    (note ? " (" + note.toLowerCase() + ")" : "") + ". ";
+};
+
 export function projectFacet(p: Study, f: Facet[], question: string): string {
   const parts: string[] = [];
   const q = norm(question);
@@ -65,10 +107,11 @@ export function projectFacet(p: Study, f: Facet[], question: string): string {
   if (f.includes("database")) {
     const storage = [p.decision, ...p.flow.map(([, text]) => text)].flatMap(sentences)
       .find((s) => /\b(stores?|holds|handles documents|supports graph queries)\b/i.test(s));
-    parts.push(dbs.length ? p.name + " uses " + list(dbs) + "." + (storage && !f.includes("why") && !f.includes("architecture") ? " " + describe(storage) : "")
+    parts.push(dbs.length === 1 && !storageFact(p) ? toolRole(p, dbs[0]) || p.name + " uses " + dbs[0] + "."
+      : dbs.length ? p.name + " uses " + list(dbs) + "." + (storage && !f.includes("why") && !f.includes("architecture") ? " " + describe(storage) : "")
       : "The project notes for " + p.name + " don’t name a database.");
   }
-  if (f.includes("stack") && !f.includes("database")) parts.push(p.name + " uses " + list(p.skills) + ".");
+  if (f.includes("stack") && !f.includes("database")) parts.push(stackSentence(p));
   if (f.includes("problem") || f.includes("why")) parts.push(describe(p.problem));
   if (f.includes("architecture") || f.includes("why")) {
     const detailed = /\b(walk me through|step by step|in detail|deep dive|break down|each step)\b/.test(q);
@@ -77,7 +120,7 @@ export function projectFacet(p: Study, f: Facet[], question: string): string {
       ? specific : describe(p.decision));
     if (detailed) parts.push(p.flow.map(([step, text]) => "• " + step + " — " + describe(text)).join("\n"));
   }
-  if (f.includes("contribution")) parts.push(p.name + " (" + p.role + ")\n" + describe(p.contribution));
+  if (f.includes("contribution")) parts.push(ownership(p) + describe(p.contribution));
   if (f.includes("results")) parts.push(describe(p.outcome));
   if (f.includes("usage")) parts.push(description(p));
   if (f.includes("demo")) {

@@ -42,26 +42,6 @@
   stroke: #fff8;
   fill: #ffffe324;
 }
-.quickGuide button {
-  background: var(--panel);
-  color: var(--text);
-  border-radius: 22px;
-  min-height: 40px;
-  padding-inline: 14px;
-  font-weight: 630;
-  font-size: 13px;
-}
-.quickGuide a,
-.quickGuide button {
-  display: inline-flex;
-  align-items: center;
-}
-.quickGuide button:hover {
-  color: var(--accent);
-}
-.world .citySheet {
-  animation-duration: 0.32s;
-}
 .world .tourBar {
   display: block;
   position: relative;
@@ -281,9 +261,6 @@
   .world[data-journey] .viewfinder {
     height: clamp(132px, 42vw, 248px);
   }
-  .world[data-journey] .citySheet {
-    padding-bottom: 0;
-  }
   .world .tourBar .forward {
     padding: 0 10px;
   }
@@ -307,15 +284,6 @@
   }
   .world .pin {
     padding: 6px;
-  }
-  .quickGuide {
-    display: flex;
-    margin: 2px 0 0 53px;
-  }
-  .quickGuide a,
-  .quickGuide button {
-    padding: 7px 13px;
-    min-height: 38px;
   }
   body:has(.world:not(.inspecting)) .portfolio-chat-root {
     bottom: 12px;
@@ -345,9 +313,6 @@
   }
   .world .tourBar p {
     font-size: 14px;
-  }
-  .quickGuide {
-    margin-left: 0;
   }
   .world .domainsFilter {
     gap: 0 9px;
@@ -379,11 +344,6 @@
 @media (max-width: 900px), (max-width: 1149px) and (max-aspect-ratio: 5/4) {
   .world .signature .pitch {
     max-width: 39ch;
-  }
-  .world.inspecting .mapTools {
-    top: auto;
-    bottom: auto;
-    inset: 6px auto auto 6px;
   }
   .world.inspecting .pin {
     display: none;
@@ -423,9 +383,6 @@
 }
 .mapFallback a:hover {
   color: var(--accent);
-}
-.world:has(.mapFallback) .mapTools {
-  display: none;
 }
 .world.inspecting .mapFallback {
   margin-left: 4vw;
